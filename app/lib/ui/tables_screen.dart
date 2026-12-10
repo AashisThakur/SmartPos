@@ -27,7 +27,8 @@ class TablesScreen extends StatelessWidget {
             final tables = tSnap.data ?? const [];
             final orders = oSnap.data ?? const [];
             final totals = aSnap.data ?? const {};
-            final byTable = {for (final o in orders) if (o.tableId != null) o.tableId!: o};
+            // oldest open order per table wins, like PosService.openOrderForTable
+            final byTable = {for (final o in orders.reversed) if (o.tableId != null) o.tableId!: o};
             final takeaways = orders.where((o) => o.tableId == null).toList();
             final areas = <String, List<DiningTable>>{};
             for (final t in tables) {

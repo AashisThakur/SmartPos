@@ -82,8 +82,14 @@ Server rules:
 - `payload.client_id` must equal the token's `client_id`, else rejected.
 
 `GET /api/v1/sync/pull?since=<ISO or empty>` →
-`{"server_time": "ISO", "changes": {"outlets": [...], "users": [...], "restaurant_tables": [...], "categories": [...], "items": [...]}}`
-(rows with `server_updated_at > since`). Device stores `server_time` as its next cursor.
+`{"server_time": "ISO", "changes": {"outlets": [...], "users": [...], "restaurant_tables": [...], "categories": [...], "items": [...], "orders": [...], "kots": [...], "order_lines": [...]}}`
+(rows with `server_updated_at > since`; `server_received_at` for `kots`). Device stores `server_time` as its next cursor.
+
+Running orders are shared so every device of a client sees which tables are busy. With an empty
+`since` (first pull) only **open** orders and their `kots` / `order_lines` are returned, not the
+history. The device applies `orders` and `order_lines` only when the pulled `updated_at` is newer
+than its own copy (its unsent edits win locally and reach the server on the next push), inserts
+`kots` if missing, and skips rows whose order it does not have.
 
 `POST /api/v1/bill-blocks/reserve` body `{outlet_id, device_id, fy, size}` → `{id, fy, start_no, end_no}`.
 Blocks for an outlet+fy never overlap; the next block starts after the highest `end_no` reserved so far.

@@ -43,7 +43,12 @@ class SyncService extends ChangeNotifier {
   static const blockSize = 200;
   static const lowWaterMark = 50;
   static const warnAfterDays = 4;
-  static const interval = Duration(seconds: 20);
+  /// Also how long another counter takes to see a table change.
+  static const interval = Duration(seconds: 10);
+
+  /// Bump when the pull starts returning new entities: devices then re-pull
+  /// from scratch once. 2 = running orders are shared between devices.
+  static const pullVersion = '2';
 
   bool standalone = true;
   String? serverUrl;
@@ -62,6 +67,10 @@ class SyncService extends ChangeNotifier {
     _token = await db.getSetting('device_token');
     final last = await db.getSetting('last_sync_at');
     lastSyncAt = last == null ? null : DateTime.parse(last);
+    if (await db.getSetting('pull_version') != pullVersion) {
+      await db.setSetting('pull_cursor', '');
+      await db.setSetting('pull_version', pullVersion);
+    }
     final countExp = db.syncOutbox.id.count();
     _sub = (db.selectOnly(db.syncOutbox)
           ..addColumns([countExp])
@@ -284,8 +293,45 @@ class SyncService extends ChangeNotifier {
       for (final r in rows('items')) {
         await db.into(db.items).insertOnConflictUpdate(MenuItem.fromJson(r, serializer: s));
       }
+      await _applyRunningOrders(rows('orders'), rows('kots'), rows('order_lines'));
       await db.setSetting('pull_cursor', res['server_time'] as String);
     });
+  }
+
+  /// Applies running orders from the other devices of this client, so every
+  /// counter sees the same busy tables. `orders` / `order_lines`: the newer
+  /// `updated_at` wins (this device's unsent edits are kept and pushed later);
+  /// `kots` are insert-only. Rows of an order this device does not have are
+  /// skipped. Runs inside the pull transaction.
+  Future<void> _applyRunningOrders(List<Map<String, dynamic>> orders, List<Map<String, dynamic>> kots,
+      List<Map<String, dynamic>> lines) async {
+    const s = syncSerializer;
+    Future<PosOrder?> localOrder(String id) =>
+        (db.select(db.orders)..where((x) => x.id.equals(id))).getSingleOrNull();
+
+    for (final r in orders) {
+      final o = PosOrder.fromJson({...r, 'opened_by': r['opened_by'] ?? '', 'covers': r['covers'] ?? 1},
+          serializer: s);
+      final mine = await localOrder(o.id);
+      if (mine == null || o.updatedAt.isAfter(mine.updatedAt)) {
+        await db.into(db.orders).insertOnConflictUpdate(o);
+      }
+    }
+    for (final r in kots) {
+      if (await localOrder(r['order_id'] as String) == null) continue;
+      await db.into(db.kots).insert(Kot.fromJson({...r, 'created_by': r['created_by'] ?? ''}, serializer: s),
+          mode: InsertMode.insertOrIgnore);
+    }
+    for (final r in lines) {
+      if (await localOrder(r['order_id'] as String) == null) continue;
+      final l = OrderLine.fromJson(
+          {...r, 'note': r['note'] ?? '', 'created_by': r['created_by'] ?? '', 'status': r['status'] ?? 'active'},
+          serializer: s);
+      final mine = await (db.select(db.orderLines)..where((x) => x.id.equals(l.id))).getSingleOrNull();
+      if (mine == null || l.updatedAt.isAfter(mine.updatedAt)) {
+        await db.into(db.orderLines).insertOnConflictUpdate(l);
+      }
+    }
   }
 
   Future<void> _ensureBillNumbers() async {

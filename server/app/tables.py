@@ -70,7 +70,8 @@ SPECS: Dict[str, tuple] = {
 }
 
 ENTITY_RANK = {name: i for i, name in enumerate(SPECS)}
-PULL_ENTITIES = ("outlets", "users", "restaurant_tables", "categories", "items")
+PULL_ENTITIES = ("outlets", "users", "restaurant_tables", "categories", "items",
+                 "orders", "kots", "order_lines")
 
 
 class CoercionError(ValueError):

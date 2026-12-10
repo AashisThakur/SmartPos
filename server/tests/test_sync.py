@@ -141,7 +141,8 @@ def test_orders_keep_newer_updated_at(client, device_h, raw):
 def test_pull_full_and_cursor(client, device_h):
     r = client.get("/api/v1/sync/pull", headers=device_h).json()
     ch = r["changes"]
-    assert set(ch) == {"outlets", "users", "restaurant_tables", "categories", "items"}
+    assert set(ch) == {"outlets", "users", "restaurant_tables", "categories", "items",
+                       "orders", "kots", "order_lines"}
     assert len(ch["items"]) == 26 and len(ch["restaurant_tables"]) == 14
     assert all(row["client_id"] == CLIENT_ID for rows in ch.values() for row in rows)
     item = ch["items"][0]
@@ -162,6 +163,58 @@ def test_pull_full_and_cursor(client, device_h):
     assert [i["id"] for i in r3["changes"]["items"]] == [item["id"]]
     assert r3["changes"]["items"][0]["price_paise"] == 2200
     assert client.get("/api/v1/sync/pull", params={"since": "garbage"}, headers=device_h).status_code == 400
+
+
+def test_running_orders_are_shared_between_devices(client, device_h):
+    """A table opened on one counter shows as busy on the others; billing frees it everywhere."""
+    t1 = "2025-07-06T07:00:00.000Z"
+    tables = client.get("/api/v1/sync/pull", headers=device_h).json()["changes"]["restaurant_tables"]
+
+    def order(oid, status, updated_at, table_id):
+        return {"id": oid, "client_id": CLIENT_ID, "outlet_id": OUTLET_ID, "device_id": DEVICE_ID,
+                "table_id": table_id, "order_type": "dine_in", "covers": 2, "status": status,
+                "opened_by": USERS["Suresh"]["id"], "opened_at": t1,
+                "closed_at": None if status == "open" else updated_at, "updated_at": updated_at}
+
+    def line(order_id, kot_id=None):
+        it = ITEMS["Mineral Water"]
+        return {"id": new_id(), "client_id": CLIENT_ID, "order_id": order_id, "item_id": it["id"],
+                "item_name": it["name"], "unit_price_paise": it["price_paise"], "tax_rate_bp": it["tax_rate_bp"],
+                "qty": 2, "note": None, "kot_id": kot_id, "status": "active", "created_by": None,
+                "created_at": t1, "updated_at": t1}
+
+    open_id, billed_id, kot_id = new_id(), new_id(), new_id()
+    kot = {"id": kot_id, "client_id": CLIENT_ID, "outlet_id": OUTLET_ID, "order_id": open_id,
+           "device_id": DEVICE_ID, "kot_no": 1, "created_by": USERS["Suresh"]["id"], "created_at": t1}
+    open_line = line(open_id, kot_id)
+    res = push(client, device_h, [
+        change("orders", order(open_id, "open", t1, tables[0]["id"]), "upsert"),
+        change("kots", kot), change("order_lines", open_line, "upsert"),
+        change("orders", order(billed_id, "billed", "2025-07-06T08:00:00.000Z", tables[1]["id"]), "upsert"),
+        change("order_lines", line(billed_id), "upsert"),
+    ])
+    assert not res["rejected"], res["rejected"]
+
+    # a counter enrolled later gets only the open order, with its KOT and lines
+    _, other_h = new_device(client, "Second counter")
+    r = client.get("/api/v1/sync/pull", headers=other_h).json()
+    ch = r["changes"]
+    assert all(o["status"] == "open" for o in ch["orders"])
+    assert open_id in {o["id"] for o in ch["orders"]}
+    assert billed_id not in {o["id"] for o in ch["orders"]}
+    pulled_orders = {o["id"] for o in ch["orders"]}
+    assert all(x["order_id"] in pulled_orders for x in ch["order_lines"] + ch["kots"])
+    assert kot_id in {k["id"] for k in ch["kots"]}
+    got = next(x for x in ch["order_lines"] if x["id"] == open_line["id"])
+    assert got["note"] is None and got["kot_id"] == kot_id and got["updated_at"].endswith("Z")
+
+    # the first counter bills the table -> the second sees the order closed on its next pull
+    time.sleep(0.01)
+    push(client, device_h, [change("orders", order(open_id, "billed", "2025-07-06T09:00:00.000Z",
+                                                   tables[0]["id"]), "upsert")])
+    r2 = client.get("/api/v1/sync/pull", params={"since": r["server_time"]}, headers=other_h).json()["changes"]
+    assert [(o["id"], o["status"]) for o in r2["orders"]] == [(open_id, "billed")]
+    assert r2["kots"] == [] and r2["order_lines"] == []
 
 
 def test_pull_is_tenant_scoped(client, shk_device_h):

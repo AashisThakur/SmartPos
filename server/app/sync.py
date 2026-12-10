@@ -196,6 +196,18 @@ def _parse_since(since: Optional[str]) -> Optional[str]:
     return f"{m.group(1)}+{m.group(2)}" if m else s
 
 
+# Running orders are shared between the devices of a client so every counter sees which
+# tables are busy. Per entity: (change-time column, filter for a device's first pull).
+# A first pull gets only *open* orders with their lines and KOTs, not the whole history;
+# later pulls get every change (including orders being billed or cancelled).
+_OPEN_ORDER = "order_id IN (SELECT id FROM orders WHERE status = 'open')"
+PULL_FILTERS = {
+    "orders": ("server_updated_at", "status = 'open'"),
+    "kots": ("server_received_at", _OPEN_ORDER),
+    "order_lines": ("server_updated_at", _OPEN_ORDER),
+}
+
+
 @router.get("/sync/pull")
 def pull(since: Optional[str] = Query(None), p: Principal = Depends(require_device)):
     since_v = _parse_since(since)
@@ -212,10 +224,12 @@ def pull(since: Optional[str] = Query(None), p: Principal = Depends(require_devi
         cur.execute("UPDATE devices SET last_seen_at = now() WHERE id = %s", (p.device_id,))
         for ent in PULL_ENTITIES:
             cols = ", ".join(SPECS[ent][1])
+            ts_col, first_pull = PULL_FILTERS.get(ent, ("server_updated_at", "TRUE"))
             try:
                 cur.execute(f"""SELECT {cols} FROM {ent}
-                                WHERE (%(since)s::timestamptz IS NULL OR server_updated_at > %(since)s::timestamptz)
-                                ORDER BY server_updated_at, id""", {"since": since_v})
+                                WHERE CASE WHEN %(since)s::timestamptz IS NULL THEN {first_pull}
+                                           ELSE {ts_col} > %(since)s::timestamptz END
+                                ORDER BY {ts_col}, id""", {"since": since_v})
             except psycopg2.Error:
                 raise HTTPException(400, "since must be an ISO-8601 timestamp")
             out[ent] = [jsonable(dict(r)) for r in cur.fetchall()]

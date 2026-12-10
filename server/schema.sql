@@ -387,6 +387,11 @@ CREATE INDEX item_price_history_item_idx ON item_price_history (item_id, changed
 CREATE INDEX orders_outlet_opened_idx    ON orders (outlet_id, opened_at);
 CREATE INDEX order_lines_order_idx       ON order_lines (order_id);
 CREATE INDEX kots_order_idx              ON kots (order_id);
+-- running orders are pulled by every device of the client
+CREATE INDEX orders_pull_idx             ON orders (client_id, server_updated_at);
+CREATE INDEX orders_open_idx             ON orders (client_id) WHERE status = 'open';
+CREATE INDEX order_lines_pull_idx        ON order_lines (client_id, server_updated_at);
+CREATE INDEX kots_pull_idx               ON kots (client_id, server_received_at);
 CREATE INDEX bills_client_created_idx    ON bills (client_id, created_at);
 CREATE INDEX bills_outlet_created_idx    ON bills (outlet_id, created_at);
 CREATE INDEX bills_order_idx             ON bills (order_id);

@@ -202,7 +202,7 @@ class PosService {
 
   Stream<List<PosOrder>> watchOpenOrders() => (db.select(db.orders)
         ..where((o) => o.status.equals('open') & o.outletId.equals(ctx.outletId))
-        ..orderBy([(o) => OrderingTerm.asc(o.openedAt)]))
+        ..orderBy([(o) => OrderingTerm.asc(o.openedAt), (o) => OrderingTerm.asc(o.id)]))
       .watch();
 
   Stream<List<OrderLine>> watchLines(String orderId) => (db.select(db.orderLines)
@@ -243,8 +243,11 @@ class PosService {
   Future<Outlet> outlet() =>
       (db.select(db.outlets)..where((o) => o.id.equals(ctx.outletId))).getSingle();
 
+  /// The table's open order. If two counters opened the same table before
+  /// syncing, every device picks the same one: the oldest.
   Future<PosOrder?> openOrderForTable(String tableId) => (db.select(db.orders)
         ..where((o) => o.tableId.equals(tableId) & o.status.equals('open'))
+        ..orderBy([(o) => OrderingTerm.asc(o.openedAt), (o) => OrderingTerm.asc(o.id)])
         ..limit(1))
       .getSingleOrNull();
 
