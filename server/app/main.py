@@ -6,7 +6,7 @@ from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import __version__, config
@@ -52,6 +52,18 @@ def health():
 def _shutdown():
     close_pool()
 
+
+@app.get("/pos", include_in_schema=False)
+def _pos_slash():
+    return RedirectResponse("/pos/")
+
+
+# Counter app (Flutter web build, base href /pos/) for cashiers and captains.
+# Rebuild with:  cd app && flutter build web --release --base-href /pos/ --pwa-strategy=none
+#                rm -rf ../server/pos_web && cp -r build/web ../server/pos_web
+POS_DIR = Path(__file__).resolve().parent.parent / "pos_web"
+if POS_DIR.is_dir():
+    app.mount("/pos", StaticFiles(directory=str(POS_DIR), html=True), name="pos")
 
 WEB_DIR = Path(__file__).resolve().parent.parent / "web"
 if WEB_DIR.is_dir():

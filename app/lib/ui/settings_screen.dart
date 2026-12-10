@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -32,7 +33,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
       if (!mounted) return;
       setState(() {
         _gstBp = o.gstRateBp;
-        if (url != null) _url.text = url;
+        if (url != null) {
+          _url.text = url;
+        } else if (kIsWeb && Uri.base.scheme == 'https') {
+          _url.text = Uri.base.origin; // hosted web app: the server it was loaded from
+        }
       });
     });
   }

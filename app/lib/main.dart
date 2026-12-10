@@ -23,6 +23,7 @@ Future<void> main() async {
   final pos = PosService(db, ctx);
   final state = AppState(db: db, pos: pos, reports: ReportService(db), sync: SyncService(db, pos));
   await state.load();
+  await runConnectLink(state, Uri.base.queryParameters);
   await runDemoLink(state, Uri.base.queryParameters);
   runApp(MarwarApp(state: state));
 }
@@ -53,6 +54,21 @@ class MarwarApp extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Enrolment link for the hosted web app, e.g. `/pos/?client=MARWAR&key=demo-1234`.
+/// On a standalone device, connects it to the server it was loaded from (or
+/// `&server=https://...`). If the server cannot be reached the app stays
+/// standalone and can still be connected later from Settings.
+Future<void> runConnectLink(AppState state, Map<String, String> q) async {
+  final code = q['client'], key = q['key'];
+  if (code == null || key == null || !state.sync.standalone) return;
+  final url = q['server'] ?? Uri.base.origin;
+  try {
+    await state.sync.connect(url: url, clientCode: code, enrollKey: key);
+  } catch (e) {
+    debugPrint('Connect link failed: $e');
   }
 }
 
