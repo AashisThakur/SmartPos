@@ -22,9 +22,14 @@ BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'marwar_app') THEN
         CREATE ROLE marwar_app NOLOGIN NOSUPERUSER NOINHERIT NOBYPASSRLS;
     END IF;
-    -- Hosted Postgres (Neon, Supabase, ...) connects as a non-superuser that may create
-    -- roles but is not automatically allowed to SET ROLE to them (PostgreSQL 16+).
-    IF NOT pg_has_role(current_user, 'marwar_app', 'MEMBER') THEN
+    -- Hosted Postgres (Neon, Supabase, ...) connects as a non-superuser with CREATEROLE.
+    -- On PostgreSQL 16+ the creator of a role is a member with ADMIN but without SET,
+    -- so SET ROLE marwar_app fails until SET is granted explicitly.
+    IF current_setting('server_version_num')::int >= 160000 THEN
+        IF NOT pg_has_role(current_user, 'marwar_app', 'SET') THEN
+            EXECUTE format('GRANT marwar_app TO %I WITH SET TRUE, INHERIT FALSE', current_user);
+        END IF;
+    ELSIF NOT pg_has_role(current_user, 'marwar_app', 'MEMBER') THEN
         EXECUTE format('GRANT marwar_app TO %I', current_user);
     END IF;
 END$$;
@@ -455,4 +460,8 @@ GRANT SELECT, INSERT, UPDATE ON outlets, users, devices, restaurant_tables, cate
                                 orders, order_lines TO marwar_app;
 GRANT SELECT, INSERT ON item_price_history, kots, bills, bill_lines, payments, voids, audit_log,
                         bill_number_blocks, sync_receipts TO marwar_app;
+-- A non-superuser (hosted Postgres) may only hand ownership to a role that can CREATE in
+-- the schema; grant it just for the ALTER, so marwar_app keeps no CREATE afterwards.
+GRANT CREATE ON SCHEMA pos TO marwar_app;
 ALTER VIEW v_bills OWNER TO marwar_app;
+REVOKE CREATE ON SCHEMA pos FROM marwar_app;
