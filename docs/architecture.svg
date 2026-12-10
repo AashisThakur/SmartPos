@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 800" width="1280" height="800" font-family="Inter, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7A1F2B"/>
+    </marker>
+    <marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7D6E5F"/>
+    </marker>
+    <filter id="sh" x="-5%" y="-5%" width="110%" height="120%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#2B2118" flood-opacity="0.10"/>
+    </filter>
+    <style>
+      .title { font-size: 26px; font-weight: 800; fill: #2B2118; }
+      .sub { font-size: 14px; fill: #7D6E5F; }
+      .zone { font-size: 13px; font-weight: 800; letter-spacing: 1.6px; fill: #7D6E5F; }
+      .h { font-size: 16px; font-weight: 800; fill: #2B2118; }
+      .hw { font-size: 16px; font-weight: 800; fill: #ffffff; }
+      .t { font-size: 12.5px; fill: #4A3D31; }
+      .tw { font-size: 12.5px; fill: #FCE9CF; }
+      .lbl { font-size: 12px; font-weight: 700; fill: #7A1F2B; }
+      .lblg { font-size: 12px; font-weight: 600; fill: #7D6E5F; }
+      .card { fill: #ffffff; stroke: #E6DACA; stroke-width: 1.2; }
+    </style>
+  </defs>
+
+  <rect width="1280" height="800" fill="#F6EFE4"/>
+  <text x="40" y="52" class="title">Marwar POS — system architecture</text>
+  <text x="40" y="76" class="sub">Offline-first: every action is written to the tablet's SQLite first; a background worker syncs to PostgreSQL when the internet is there.</text>
+
+  <!-- ===================== OUTLET ZONE ===================== -->
+  <rect x="30" y="100" width="560" height="560" rx="22" fill="#FBF6EE" stroke="#E6DACA" stroke-dasharray="6 5"/>
+  <text x="54" y="130" class="zone">RESTAURANT OUTLET</text>
+
+  <!-- tablet -->
+  <rect x="54" y="146" width="370" height="490" rx="20" fill="#7A1F2B" filter="url(#sh)"/>
+  <text x="76" y="178" class="hw">Counter tablet · Flutter app</text>
+  <text x="76" y="198" class="tw">Android tablet / Windows PC · one codebase</text>
+
+  <rect x="74" y="214" width="330" height="70" rx="12" class="card"/>
+  <text x="90" y="238" class="h">UI · Hindi / English</text>
+  <text x="90" y="258" class="t">Tables · Order &amp; KOT · Settle · Bills · Void</text>
+  <text x="90" y="275" class="t">Dashboard · Day-end · Menu · Audit · Settings</text>
+
+  <rect x="74" y="296" width="330" height="88" rx="12" class="card"/>
+  <text x="90" y="320" class="h">PosService (one transaction / action)</text>
+  <text x="90" y="340" class="t">Bill maths in paise · GST CGST/SGST · round-off</text>
+  <text x="90" y="357" class="t">Roles &amp; manager PIN · gap-free bill numbers</text>
+  <text x="90" y="374" class="t">Hash-chained audit log per device</text>
+
+  <rect x="74" y="396" width="160" height="128" rx="12" fill="#FCE9CF" stroke="#E8952F"/>
+  <text x="88" y="420" class="h">SQLite (Drift)</text>
+  <text x="88" y="440" class="t">orders · KOTs</text>
+  <text x="88" y="457" class="t">bills · bill_lines</text>
+  <text x="88" y="474" class="t">payments · voids</text>
+  <text x="88" y="491" class="t">audit_log · menu</text>
+  <text x="88" y="512" class="lblg">insert-only triggers</text>
+
+  <rect x="244" y="396" width="160" height="128" rx="12" fill="#FCE9CF" stroke="#E8952F"/>
+  <text x="258" y="420" class="h">sync_outbox</text>
+  <text x="258" y="440" class="t">one row per write</text>
+  <text x="258" y="457" class="t">change_id = UUID</text>
+  <text x="258" y="474" class="t">same transaction as</text>
+  <text x="258" y="491" class="t">the business write</text>
+  <text x="258" y="512" class="lblg">survives 5+ days offline</text>
+
+  <rect x="74" y="536" width="330" height="80" rx="12" class="card"/>
+  <text x="90" y="560" class="h">Sync worker (every 20 s)</text>
+  <text x="90" y="580" class="t">push outbox → pull menu/staff → top up bill-number</text>
+  <text x="90" y="597" class="t">blocks · warning banner on day 4 offline</text>
+
+  <!-- arrows inside tablet -->
+  <line x1="239" y1="284" x2="239" y2="294" stroke="#ffffff" stroke-width="2"/>
+  <line x1="154" y1="384" x2="154" y2="394" stroke="#ffffff" stroke-width="2"/>
+  <line x1="324" y1="384" x2="324" y2="394" stroke="#ffffff" stroke-width="2"/>
+  <line x1="324" y1="524" x2="324" y2="534" stroke="#ffffff" stroke-width="2"/>
+
+  <!-- printer -->
+  <rect x="446" y="300" width="124" height="110" rx="14" class="card" filter="url(#sh)"/>
+  <text x="460" y="326" class="h">Thermal</text>
+  <text x="460" y="344" class="h">printer</text>
+  <text x="460" y="366" class="t">ESC/POS</text>
+  <text x="460" y="383" class="t">LAN · BT · USB</text>
+  <text x="460" y="400" class="t">KOT + bill</text>
+  <line x1="404" y1="340" x2="444" y2="340" stroke="#7A1F2B" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- UPI -->
+  <rect x="446" y="440" width="124" height="96" rx="14" fill="#ffffff" stroke="#C9B9A3" stroke-dasharray="5 4"/>
+  <text x="460" y="466" class="h">UPI QR</text>
+  <text x="460" y="486" class="t">Razorpay /</text>
+  <text x="460" y="503" class="t">Cashfree</text>
+  <text x="460" y="522" class="lblg">stub · M6</text>
+
+  <!-- ===================== CLOUD ZONE ===================== -->
+  <rect x="690" y="100" width="560" height="560" rx="22" fill="#FBF6EE" stroke="#E6DACA" stroke-dasharray="6 5"/>
+  <text x="714" y="130" class="zone">SERVER · INDIA VPS / AWS MUMBAI (OR ON-PREMISES)</text>
+
+  <rect x="714" y="146" width="512" height="200" rx="18" fill="#2B2118" filter="url(#sh)"/>
+  <text x="736" y="178" class="hw">FastAPI (Python)</text>
+  <text x="736" y="198" class="tw">stateless · uvicorn · JWT HS256 (client_id in token)</text>
+  <rect x="734" y="214" width="150" height="114" rx="10" fill="#3A2E24"/>
+  <text x="746" y="236" class="hw" style="font-size:14px">Auth</text>
+  <text x="746" y="256" class="tw">device enrolment</text>
+  <text x="746" y="273" class="tw">owner/manager PIN</text>
+  <text x="746" y="290" class="tw">role checks</text>
+  <rect x="894" y="214" width="150" height="114" rx="10" fill="#3A2E24"/>
+  <text x="906" y="236" class="hw" style="font-size:14px">Sync</text>
+  <text x="906" y="256" class="tw">receipts by change_id</text>
+  <text x="906" y="273" class="tw">re-checks bill maths</text>
+  <text x="906" y="290" class="tw">LWW for menu</text>
+  <text x="906" y="307" class="tw">bill-number blocks</text>
+  <rect x="1054" y="214" width="152" height="114" rx="10" fill="#3A2E24"/>
+  <text x="1066" y="236" class="hw" style="font-size:14px">Reports</text>
+  <text x="1066" y="256" class="tw">summary · EOD</text>
+  <text x="1066" y="273" class="tw">bill register</text>
+  <text x="1066" y="290" class="tw">audit verify</text>
+  <text x="1066" y="307" class="tw">read-only, in SQL</text>
+
+  <rect x="714" y="380" width="330" height="256" rx="18" fill="#FCE9CF" stroke="#E8952F" filter="url(#sh)"/>
+  <text x="736" y="410" class="h">PostgreSQL · schema "pos"</text>
+  <text x="736" y="434" class="t">clients · outlets · users · devices · tables</text>
+  <text x="736" y="452" class="t">categories · items · item_price_history</text>
+  <text x="736" y="470" class="t">orders · order_lines · kots</text>
+  <text x="736" y="488" class="t">bills · bill_lines · payments · voids</text>
+  <text x="736" y="506" class="t">audit_log · bill_number_blocks · sync_receipts</text>
+  <rect x="734" y="522" width="290" height="98" rx="10" fill="#ffffff" stroke="#E6DACA"/>
+  <text x="748" y="544" class="lbl">Row-level security per client</text>
+  <text x="748" y="562" class="t">SET LOCAL ROLE marwar_app +</text>
+  <text x="748" y="579" class="t">app.client_id from the signed token</text>
+  <text x="748" y="600" class="lbl">Insert-only triggers on money tables</text>
+
+  <line x1="900" y1="346" x2="900" y2="378" stroke="#7A1F2B" stroke-width="2.2" marker-end="url(#arr)"/>
+
+  <rect x="1064" y="380" width="162" height="256" rx="18" class="card" filter="url(#sh)"/>
+  <text x="1080" y="410" class="h">Owner web</text>
+  <text x="1080" y="430" class="h">dashboard</text>
+  <text x="1080" y="456" class="t">any browser</text>
+  <text x="1080" y="476" class="t">KPIs · trends</text>
+  <text x="1080" y="494" class="t">hours · staff</text>
+  <text x="1080" y="512" class="t">bills · EOD</text>
+  <text x="1080" y="530" class="t">audit chain</text>
+  <text x="1080" y="556" class="lblg">no CDN, inline</text>
+  <text x="1080" y="572" class="lblg">SVG charts</text>
+  <line x1="1145" y1="378" x2="1145" y2="348" stroke="#7A1F2B" stroke-width="2.2" marker-end="url(#arr)"/>
+
+  <!-- ===================== LEGEND / RULES ===================== -->
+  <rect x="30" y="680" width="1220" height="96" rx="18" fill="#ffffff" stroke="#E6DACA"/>
+  <text x="54" y="710" class="h">Rules that hold everywhere</text>
+  <text x="54" y="734" class="t">• Money in integer paise, rates in basis points  • Bills are insert-only; the only change is a void with reason + manager PIN</text>
+  <text x="54" y="754" class="t">• Bill numbers gap-free per device from server-reserved blocks (MRW/2026-27/000123)  • Writes idempotent by UUID  • Menu/settings last-write-wins by server time</text>
+  <text x="54" y="772" class="t" style="fill:#7D6E5F">• Same contract on both sides: shared/SYNC_CONTRACT.md · shared/seed.json</text>
+  <!-- ===================== NETWORK ===================== -->
+  <path d="M406,576 H640 V240 H712" fill="none" stroke="#7A1F2B" stroke-width="2.4" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <rect x="596" y="300" width="88" height="200" rx="10" fill="#ffffff" stroke="#E6DACA"/>
+  <text x="640" y="324" class="lbl" text-anchor="middle">HTTPS</text>
+  <text x="640" y="340" class="lbl" text-anchor="middle">JSON · JWT</text>
+  <text x="640" y="368" class="t" text-anchor="middle">push</text>
+  <text x="640" y="384" class="t" text-anchor="middle">outbox</text>
+  <text x="640" y="400" class="lblg" text-anchor="middle">idempotent</text>
+  <text x="640" y="428" class="t" text-anchor="middle">pull</text>
+  <text x="640" y="444" class="t" text-anchor="middle">menu, staff</text>
+  <text x="640" y="472" class="t" text-anchor="middle">reserve bill</text>
+  <text x="640" y="488" class="t" text-anchor="middle">numbers</text>
+
+</svg>

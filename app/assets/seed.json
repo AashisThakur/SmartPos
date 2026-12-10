@@ -1,0 +1,578 @@
+{
+ "_comment": "Shared demo seed. Same fixed UUIDs on device (Flutter asset) and server (seed script). PINs are plain here only for the demo; both sides store sha256(user_id + ':' + pin).",
+ "client": {
+  "id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+  "name": "Marwar Bhojnalaya",
+  "code": "MARWAR",
+  "enroll_key": "demo-1234"
+ },
+ "outlet": {
+  "id": "799b4d5e-e17d-5130-8667-f28fe7dbaac9",
+  "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+  "name": "Sardarpura, Jodhpur",
+  "address": "3rd C Road, Sardarpura, Jodhpur 342003",
+  "gstin": "08ABCDE1234F1Z5",
+  "phone": "+91 291 260 0000",
+  "bill_prefix": "MRW",
+  "gst_rate_bp": 500
+ },
+ "users": [
+  {
+   "name": "Ashish",
+   "role": "owner",
+   "pin": "1111",
+   "id": "5b9a742f-86f6-53a7-8cd0-51080f594778",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "outlet_id": "799b4d5e-e17d-5130-8667-f28fe7dbaac9",
+   "active": true
+  },
+  {
+   "name": "Meena",
+   "role": "manager",
+   "pin": "2222",
+   "id": "d495987d-b34d-583a-9041-d89299931f4c",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "outlet_id": "799b4d5e-e17d-5130-8667-f28fe7dbaac9",
+   "active": true
+  },
+  {
+   "name": "Ravi",
+   "role": "cashier",
+   "pin": "3333",
+   "id": "ecacbafa-dff1-56e7-b24f-1a21c686c7cd",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "outlet_id": "799b4d5e-e17d-5130-8667-f28fe7dbaac9",
+   "active": true
+  },
+  {
+   "name": "Suresh",
+   "role": "captain",
+   "pin": "4444",
+   "id": "257fd9c5-60fb-5676-b221-befa5104c88e",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "outlet_id": "799b4d5e-e17d-5130-8667-f28fe7dbaac9",
+   "active": true
+  }
+ ],
+ "devices": [
+  {
+   "id": "7ae41003-fa56-5485-be6d-c7a6dab02624",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "outlet_id": "799b4d5e-e17d-5130-8667-f28fe7dbaac9",
+   "name": "Counter 1",
+   "platform": "android"
+  }
+ ],
+ "restaurant_tables": [
+  {
+   "id": "6c1fe218-8482-553f-a7bf-0545d47c5c2e",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "outlet_id": "799b4d5e-e17d-5130-8667-f28fe7dbaac9",
+   "name": "T1",
+   "area": "Main Hall",
+   "seats": 4,
+   "sort_order": 1,
+   "active": true
+  },
+  {
+   "id": "ff6cf7fd-8962-5fbf-84e6-479134fedc19",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "outlet_id": "799b4d5e-e17d-5130-8667-f28fe7dbaac9",
+   "name": "T2",
+   "area": "Main Hall",
+   "seats": 4,
+   "sort_order": 2,
+   "active": true
+  },
+  {
+   "id": "561bc4f0-2ac5-57d6-aeb4-6e59c4ec644b",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "outlet_id": "799b4d5e-e17d-5130-8667-f28fe7dbaac9",
+   "name": "T3",
+   "area": "Main Hall",
+   "seats": 4,
+   "sort_order": 3,
+   "active": true
+  },
+  {
+   "id": "c395a108-9ecd-52af-b111-7b662cd68458",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "outlet_id": "799b4d5e-e17d-5130-8667-f28fe7dbaac9",
+   "name": "T4",
+   "area": "Main Hall",
+   "seats": 4,
+   "sort_order": 4,
+   "active": true
+  },
+  {
+   "id": "46ab52f1-d5a5-5dcd-83ab-5f19fa9ad950",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "outlet_id": "799b4d5e-e17d-5130-8667-f28fe7dbaac9",
+   "name": "T5",
+   "area": "Main Hall",
+   "seats": 4,
+   "sort_order": 5,
+   "active": true
+  },
+  {
+   "id": "d1ed8306-8319-589e-ac83-e4585fc3ad45",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "outlet_id": "799b4d5e-e17d-5130-8667-f28fe7dbaac9",
+   "name": "T6",
+   "area": "Main Hall",
+   "seats": 4,
+   "sort_order": 6,
+   "active": true
+  },
+  {
+   "id": "ea1d5aeb-363a-52dc-abfe-d556c4b93573",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "outlet_id": "799b4d5e-e17d-5130-8667-f28fe7dbaac9",
+   "name": "T7",
+   "area": "Main Hall",
+   "seats": 4,
+   "sort_order": 7,
+   "active": true
+  },
+  {
+   "id": "235e04e6-26b2-53ae-9fda-d8c41f364625",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "outlet_id": "799b4d5e-e17d-5130-8667-f28fe7dbaac9",
+   "name": "T8",
+   "area": "Main Hall",
+   "seats": 4,
+   "sort_order": 8,
+   "active": true
+  },
+  {
+   "id": "c4d0ab3e-dace-5be5-a6dd-f7f5ca7eda1e",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "outlet_id": "799b4d5e-e17d-5130-8667-f28fe7dbaac9",
+   "name": "C1",
+   "area": "Courtyard",
+   "seats": 6,
+   "sort_order": 9,
+   "active": true
+  },
+  {
+   "id": "ac6ca0cb-c2f3-5bf9-95a2-8a435220e52a",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "outlet_id": "799b4d5e-e17d-5130-8667-f28fe7dbaac9",
+   "name": "C2",
+   "area": "Courtyard",
+   "seats": 6,
+   "sort_order": 10,
+   "active": true
+  },
+  {
+   "id": "c940b70d-1f94-50c6-8af1-1467b8f86a4e",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "outlet_id": "799b4d5e-e17d-5130-8667-f28fe7dbaac9",
+   "name": "C3",
+   "area": "Courtyard",
+   "seats": 6,
+   "sort_order": 11,
+   "active": true
+  },
+  {
+   "id": "bd9144d7-953e-52e0-b52c-71eec64e4d60",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "outlet_id": "799b4d5e-e17d-5130-8667-f28fe7dbaac9",
+   "name": "C4",
+   "area": "Courtyard",
+   "seats": 6,
+   "sort_order": 12,
+   "active": true
+  },
+  {
+   "id": "3cc876e1-a318-5a4d-87a3-c9461b9b9ab1",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "outlet_id": "799b4d5e-e17d-5130-8667-f28fe7dbaac9",
+   "name": "F1",
+   "area": "Family",
+   "seats": 8,
+   "sort_order": 13,
+   "active": true
+  },
+  {
+   "id": "60175757-569a-5c79-82ec-7b1fe9dc6eba",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "outlet_id": "799b4d5e-e17d-5130-8667-f28fe7dbaac9",
+   "name": "F2",
+   "area": "Family",
+   "seats": 8,
+   "sort_order": 14,
+   "active": true
+  }
+ ],
+ "categories": [
+  {
+   "id": "052311dc-90bd-5186-8ac0-a07962012355",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "name": "Starters",
+   "name_hi": "स्टार्टर",
+   "color": "#E07A2E",
+   "sort_order": 1,
+   "active": true
+  },
+  {
+   "id": "6b3743d8-c5a9-5871-89c1-3dc7c2f4739f",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "name": "Rajasthani Thali & Mains",
+   "name_hi": "राजस्थानी थाली और मेन",
+   "color": "#B5452B",
+   "sort_order": 2,
+   "active": true
+  },
+  {
+   "id": "a479845a-3066-56da-b3c8-a2c42ffda4fb",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "name": "Breads",
+   "name_hi": "रोटी",
+   "color": "#C99A3B",
+   "sort_order": 3,
+   "active": true
+  },
+  {
+   "id": "e42f50a1-f9c3-5ba9-bff6-478604d6eb76",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "name": "Rice",
+   "name_hi": "चावल",
+   "color": "#6B8E4E",
+   "sort_order": 4,
+   "active": true
+  },
+  {
+   "id": "3f0e5cf9-4bf7-5556-8210-1a28e26d3ecc",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "name": "Sweets",
+   "name_hi": "मिठाई",
+   "color": "#C2477A",
+   "sort_order": 5,
+   "active": true
+  },
+  {
+   "id": "9f044da4-43be-5ca1-b45b-5a104d2c5bb3",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "name": "Beverages",
+   "name_hi": "पेय",
+   "color": "#2E7DA6",
+   "sort_order": 6,
+   "active": true
+  }
+ ],
+ "items": [
+  {
+   "id": "58be4960-57c3-5ac5-9bd8-77206f110331",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "category_id": "052311dc-90bd-5186-8ac0-a07962012355",
+   "name": "Mirchi Vada",
+   "name_hi": "मिर्ची वड़ा",
+   "price_paise": 6000,
+   "tax_rate_bp": 500,
+   "is_veg": true,
+   "active": true,
+   "sort_order": 1
+  },
+  {
+   "id": "4b68fa58-d6c9-5154-81c1-1ef709c9b33b",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "category_id": "052311dc-90bd-5186-8ac0-a07962012355",
+   "name": "Pyaaz Kachori",
+   "name_hi": "प्याज़ कचौरी",
+   "price_paise": 5000,
+   "tax_rate_bp": 500,
+   "is_veg": true,
+   "active": true,
+   "sort_order": 2
+  },
+  {
+   "id": "f90b1f7e-d1ca-55f4-971b-f0346b049b39",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "category_id": "052311dc-90bd-5186-8ac0-a07962012355",
+   "name": "Mawa Kachori",
+   "name_hi": "मावा कचौरी",
+   "price_paise": 7000,
+   "tax_rate_bp": 500,
+   "is_veg": true,
+   "active": true,
+   "sort_order": 3
+  },
+  {
+   "id": "25343a6a-9266-5068-b82f-a46ff886ab40",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "category_id": "052311dc-90bd-5186-8ac0-a07962012355",
+   "name": "Paneer Tikka",
+   "name_hi": "पनीर टिक्का",
+   "price_paise": 24000,
+   "tax_rate_bp": 500,
+   "is_veg": true,
+   "active": true,
+   "sort_order": 4
+  },
+  {
+   "id": "af2063fa-7cf0-5315-a5b7-5ecf47147a02",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "category_id": "052311dc-90bd-5186-8ac0-a07962012355",
+   "name": "Chicken Seekh Kebab",
+   "name_hi": "चिकन सीख कबाब",
+   "price_paise": 28000,
+   "tax_rate_bp": 500,
+   "is_veg": false,
+   "active": true,
+   "sort_order": 5
+  },
+  {
+   "id": "460df2d4-aac9-56e2-8bf7-90c98993d096",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "category_id": "6b3743d8-c5a9-5871-89c1-3dc7c2f4739f",
+   "name": "Marwari Thali",
+   "name_hi": "मारवाड़ी थाली",
+   "price_paise": 38000,
+   "tax_rate_bp": 500,
+   "is_veg": true,
+   "active": true,
+   "sort_order": 1
+  },
+  {
+   "id": "bc0d7d10-7291-5001-a433-d1a0e59860fc",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "category_id": "6b3743d8-c5a9-5871-89c1-3dc7c2f4739f",
+   "name": "Dal Baati Churma",
+   "name_hi": "दाल बाटी चूरमा",
+   "price_paise": 26000,
+   "tax_rate_bp": 500,
+   "is_veg": true,
+   "active": true,
+   "sort_order": 2
+  },
+  {
+   "id": "9bac7fca-852b-5710-838a-6ae9f4967667",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "category_id": "6b3743d8-c5a9-5871-89c1-3dc7c2f4739f",
+   "name": "Gatte ki Sabzi",
+   "name_hi": "गट्टे की सब्ज़ी",
+   "price_paise": 21000,
+   "tax_rate_bp": 500,
+   "is_veg": true,
+   "active": true,
+   "sort_order": 3
+  },
+  {
+   "id": "904f513f-f881-5af8-9125-eb038c7facf5",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "category_id": "6b3743d8-c5a9-5871-89c1-3dc7c2f4739f",
+   "name": "Ker Sangri",
+   "name_hi": "केर सांगरी",
+   "price_paise": 24000,
+   "tax_rate_bp": 500,
+   "is_veg": true,
+   "active": true,
+   "sort_order": 4
+  },
+  {
+   "id": "9256a7a7-adba-5d81-9a8e-fca08c0ff5c0",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "category_id": "6b3743d8-c5a9-5871-89c1-3dc7c2f4739f",
+   "name": "Paneer Butter Masala",
+   "name_hi": "पनीर बटर मसाला",
+   "price_paise": 26000,
+   "tax_rate_bp": 500,
+   "is_veg": true,
+   "active": true,
+   "sort_order": 5
+  },
+  {
+   "id": "2d4b574a-62fb-589e-be27-d283c40a71f8",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "category_id": "6b3743d8-c5a9-5871-89c1-3dc7c2f4739f",
+   "name": "Laal Maas",
+   "name_hi": "लाल मांस",
+   "price_paise": 42000,
+   "tax_rate_bp": 500,
+   "is_veg": false,
+   "active": true,
+   "sort_order": 6
+  },
+  {
+   "id": "c2aa9496-fe0a-55ef-9cb5-2b0d912d6a1e",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "category_id": "6b3743d8-c5a9-5871-89c1-3dc7c2f4739f",
+   "name": "Safed Maas",
+   "name_hi": "सफ़ेद मांस",
+   "price_paise": 42000,
+   "tax_rate_bp": 500,
+   "is_veg": false,
+   "active": true,
+   "sort_order": 7
+  },
+  {
+   "id": "07c1a910-cf89-5073-839b-e90001f3a08f",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "category_id": "a479845a-3066-56da-b3c8-a2c42ffda4fb",
+   "name": "Bajre ki Roti",
+   "name_hi": "बाजरे की रोटी",
+   "price_paise": 3000,
+   "tax_rate_bp": 500,
+   "is_veg": true,
+   "active": true,
+   "sort_order": 1
+  },
+  {
+   "id": "b0308502-5696-5566-81ac-73d61e4dc4a8",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "category_id": "a479845a-3066-56da-b3c8-a2c42ffda4fb",
+   "name": "Missi Roti",
+   "name_hi": "मिस्सी रोटी",
+   "price_paise": 4000,
+   "tax_rate_bp": 500,
+   "is_veg": true,
+   "active": true,
+   "sort_order": 2
+  },
+  {
+   "id": "3fe372ec-3761-5c97-b97e-b6dffaf5c852",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "category_id": "a479845a-3066-56da-b3c8-a2c42ffda4fb",
+   "name": "Butter Naan",
+   "name_hi": "बटर नान",
+   "price_paise": 6000,
+   "tax_rate_bp": 500,
+   "is_veg": true,
+   "active": true,
+   "sort_order": 3
+  },
+  {
+   "id": "ca155d3f-287a-54f8-9634-ed8124cf4cd8",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "category_id": "a479845a-3066-56da-b3c8-a2c42ffda4fb",
+   "name": "Tandoori Roti",
+   "name_hi": "तंदूरी रोटी",
+   "price_paise": 2500,
+   "tax_rate_bp": 500,
+   "is_veg": true,
+   "active": true,
+   "sort_order": 4
+  },
+  {
+   "id": "587f7340-a659-53a6-8536-dcba8bea712e",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "category_id": "e42f50a1-f9c3-5ba9-bff6-478604d6eb76",
+   "name": "Jeera Rice",
+   "name_hi": "जीरा राइस",
+   "price_paise": 16000,
+   "tax_rate_bp": 500,
+   "is_veg": true,
+   "active": true,
+   "sort_order": 1
+  },
+  {
+   "id": "68373db2-c99d-50cd-ba74-dedb10593d9e",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "category_id": "e42f50a1-f9c3-5ba9-bff6-478604d6eb76",
+   "name": "Veg Pulao",
+   "name_hi": "वेज पुलाव",
+   "price_paise": 19000,
+   "tax_rate_bp": 500,
+   "is_veg": true,
+   "active": true,
+   "sort_order": 2
+  },
+  {
+   "id": "f5bffd57-c258-5f6a-a809-d2f5dc03e258",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "category_id": "e42f50a1-f9c3-5ba9-bff6-478604d6eb76",
+   "name": "Mutton Biryani",
+   "name_hi": "मटन बिरयानी",
+   "price_paise": 38000,
+   "tax_rate_bp": 500,
+   "is_veg": false,
+   "active": true,
+   "sort_order": 3
+  },
+  {
+   "id": "fdacc909-3171-5867-962d-370f6f22e876",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "category_id": "3f0e5cf9-4bf7-5556-8210-1a28e26d3ecc",
+   "name": "Ghewar",
+   "name_hi": "घेवर",
+   "price_paise": 12000,
+   "tax_rate_bp": 500,
+   "is_veg": true,
+   "active": true,
+   "sort_order": 1
+  },
+  {
+   "id": "9ded3e14-52e7-57ad-960a-2eb9f257ffe4",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "category_id": "3f0e5cf9-4bf7-5556-8210-1a28e26d3ecc",
+   "name": "Moong Dal Halwa",
+   "name_hi": "मूंग दाल हलवा",
+   "price_paise": 14000,
+   "tax_rate_bp": 500,
+   "is_veg": true,
+   "active": true,
+   "sort_order": 2
+  },
+  {
+   "id": "b9bd322d-1634-5aee-86a1-2e9d330ad8c8",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "category_id": "3f0e5cf9-4bf7-5556-8210-1a28e26d3ecc",
+   "name": "Malpua with Rabdi",
+   "name_hi": "मालपुआ रबड़ी",
+   "price_paise": 15000,
+   "tax_rate_bp": 500,
+   "is_veg": true,
+   "active": true,
+   "sort_order": 3
+  },
+  {
+   "id": "2551cd53-9675-562d-acca-f12d0fdf3570",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "category_id": "9f044da4-43be-5ca1-b45b-5a104d2c5bb3",
+   "name": "Masala Chaas",
+   "name_hi": "मसाला छाछ",
+   "price_paise": 5000,
+   "tax_rate_bp": 500,
+   "is_veg": true,
+   "active": true,
+   "sort_order": 1
+  },
+  {
+   "id": "7994b90e-8650-5082-8932-c14ba72aef92",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "category_id": "9f044da4-43be-5ca1-b45b-5a104d2c5bb3",
+   "name": "Makhaniya Lassi",
+   "name_hi": "मखनिया लस्सी",
+   "price_paise": 9000,
+   "tax_rate_bp": 500,
+   "is_veg": true,
+   "active": true,
+   "sort_order": 2
+  },
+  {
+   "id": "65e7cb92-5565-5f67-9c1c-5f3a28694bcd",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "category_id": "9f044da4-43be-5ca1-b45b-5a104d2c5bb3",
+   "name": "Masala Chai",
+   "name_hi": "मसाला चाय",
+   "price_paise": 3000,
+   "tax_rate_bp": 500,
+   "is_veg": true,
+   "active": true,
+   "sort_order": 3
+  },
+  {
+   "id": "55c1aca9-d29a-561b-b23e-7e912c465777",
+   "client_id": "544756ee-b514-5fcf-9a15-a601a8c0622a",
+   "category_id": "9f044da4-43be-5ca1-b45b-5a104d2c5bb3",
+   "name": "Mineral Water",
+   "name_hi": "मिनरल वाटर",
+   "price_paise": 2000,
+   "tax_rate_bp": 500,
+   "is_veg": true,
+   "active": true,
+   "sort_order": 4
+  }
+ ]
+}

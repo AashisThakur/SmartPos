@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marwar POS — billing that never waits for the internet</title>
+<style>
+  :root { --maroon:#7A1F2B; --maroon-d:#561520; --saffron:#E8952F; --saffron-soft:#FCE9CF; --sand:#F6EFE4; --ink:#2B2118; --muted:#7D6E5F; --line:#E6DACA; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Inter, "Segoe UI", Roboto, "Noto Sans Devanagari", Helvetica, Arial, sans-serif; color:var(--ink); background:var(--sand); line-height:1.55; }
+  a { color: var(--maroon); }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 28px; }
+  header.hero { background: linear-gradient(135deg, var(--maroon), var(--maroon-d)); color:#fff; position:relative; overflow:hidden; }
+  header.hero::before { content:""; position:absolute; inset:0; opacity:.07;
+    background-image: radial-gradient(circle at 28px 28px, transparent 26px, #fff 27px, transparent 28px);
+    background-size:56px 56px; }
+  nav { display:flex; align-items:center; gap:14px; padding:22px 0; position:relative; }
+  .logo { width:44px; height:44px; border-radius:13px; background:linear-gradient(135deg,var(--saffron),#D9772A); display:grid; place-items:center; }
+  nav b { font-size:20px; letter-spacing:-.3px; } nav span.pos { color:var(--saffron); font-weight:700; letter-spacing:3px; font-size:13px; margin-left:4px; }
+  nav .sp { flex:1 }
+  nav a.cta { color:#fff; text-decoration:none; border:1.5px solid rgba(255,255,255,.5); padding:8px 16px; border-radius:999px; font-weight:600; font-size:14px; }
+  .hero-grid { display:grid; grid-template-columns: 1.05fr 1fr; gap:48px; align-items:center; padding: 40px 0 70px; position:relative; }
+  h1 { font-size: 50px; line-height:1.08; margin:0 0 18px; letter-spacing:-1.4px; }
+  h1 em { font-style:normal; color: var(--saffron); }
+  .lead { font-size: 19px; color: var(--saffron-soft); margin:0 0 28px; }
+  .hi { font-size: 17px; opacity:.85; margin:-14px 0 28px; }
+  .chips { display:flex; flex-wrap:wrap; gap:10px; }
+  .chip { background: rgba(255,255,255,.12); padding:8px 14px; border-radius:999px; font-size:14px; font-weight:600; }
+  .shot { border-radius:16px; box-shadow: 0 30px 60px rgba(0,0,0,.35); width:100%; display:block; border:6px solid #1d1510; }
+  section { padding: 76px 0; }
+  h2 { font-size: 34px; letter-spacing:-.8px; margin: 0 0 12px; }
+  .sub { color: var(--muted); font-size:18px; margin:0 0 40px; max-width: 760px; }
+  .grid3 { display:grid; grid-template-columns: repeat(3, 1fr); gap:20px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:20px; padding:26px; }
+  .card h3 { margin: 12px 0 6px; font-size:18px; }
+  .card p { margin:0; color: var(--muted); font-size:15px; }
+  .ic { width:46px; height:46px; border-radius:14px; display:grid; place-items:center; background: var(--saffron-soft); font-size:22px; }
+  .problem { background:#fff; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .pain { display:grid; grid-template-columns: repeat(4,1fr); gap:18px; }
+  .pain div { border-left: 4px solid var(--saffron); padding: 4px 0 4px 16px; }
+  .pain b { display:block; font-size:17px; margin-bottom:4px; }
+  .pain span { color: var(--muted); font-size:15px; }
+  .gallery { display:grid; grid-template-columns: 1fr 1fr; gap:26px; }
+  figure { margin:0; background:#fff; border:1px solid var(--line); border-radius:20px; padding:14px; }
+  figure img { width:100%; border-radius:12px; display:block; border:1px solid var(--line); }
+  figcaption { padding: 12px 6px 4px; font-weight:700; }
+  figcaption span { display:block; font-weight:400; color: var(--muted); font-size:14.5px; }
+  .wide { grid-column: 1 / -1; }
+  .trust { background: var(--ink); color:#fff; }
+  .trust .sub { color:#cbbba8; }
+  .trust .card { background:#3A2E24; border-color:#4a3c30; }
+  .trust .card p { color:#d9cbb8; }
+  .trust .ic { background: rgba(232,149,47,.18); }
+  .arch img { width:100%; border-radius:20px; border:1px solid var(--line); background:#fff; }
+  table { width:100%; border-collapse: collapse; background:#fff; border-radius:16px; overflow:hidden; border:1px solid var(--line); }
+  th, td { text-align:left; padding:14px 18px; border-bottom:1px solid var(--line); font-size:15px; }
+  th { background: var(--saffron-soft); font-size:13px; text-transform:uppercase; letter-spacing:.8px; color: var(--maroon); }
+  .ok { color:#2E7D4F; font-weight:700; } .next { color: var(--saffron); font-weight:700; }
+  .stats { display:flex; gap:36px; margin-top:34px; position:relative; }
+  .stats div b { display:block; font-size:30px; letter-spacing:-.5px; }
+  .stats div span { color: var(--saffron-soft); font-size:14px; }
+  footer { padding: 40px 0 60px; color: var(--muted); font-size:14px; }
+  @media (max-width: 900px) {
+    .hero-grid, .gallery, .grid3, .pain { grid-template-columns: 1fr; }
+    h1 { font-size: 38px; }
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <nav>
+      <div class="logo"><svg width="26" height="26" viewBox="0 0 26 26"><path d="M7 21V12Q7 6 13 5Q19 6 19 12V21" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="13" cy="14.5" r="2.4" fill="#fff"/></svg></div>
+      <b>Marwar</b><span class="pos">POS</span>
+      <div class="sp"></div>
+      <a class="cta" href="#demo">See it working</a>
+    </nav>
+    <div class="hero-grid">
+      <div>
+        <h1>Billing that <em>never waits</em> for the internet.</h1>
+        <p class="lead">A restaurant POS for Indian restaurants: tables, KOT, GST billing, a manager PIN on every discount and void, and an owner dashboard.</p>
+        <p class="hi">तेज़ बिलिंग। बिना इंटरनेट भी। हिन्दी और English में।</p>
+        <div class="chips">
+          <span class="chip">Android tablet + Windows</span><span class="chip">Works 5+ days offline</span>
+          <span class="chip">GST · CGST/SGST</span><span class="chip">Hindi / English</span>
+        </div>
+        <div class="stats">
+          <div><b>0 sec</b><span>waiting for the network</span></div>
+          <div><b>100%</b><span>discounts and voids approved by a manager</span></div>
+          <div><b>1 tap</b><span>day-end report</span></div>
+        </div>
+      </div>
+      <img class="shot" src="../docs/img/app-tables.png" alt="Floor plan with running tables">
+    </div>
+  </div>
+</header>
+
+<section class="problem">
+  <div class="wrap">
+    <h2>Common problems at the counter today</h2>
+    <p class="sub">Most counters run on a billing app that stops when the internet does, plus a notebook and trust.</p>
+    <div class="pain">
+      <div><b>The internet drops at peak time</b><span>The queue grows while the billing screen spins.</span></div>
+      <div><b>Discounts nobody approved</b><span>"Regular guest" discounts add up with no record of who allowed them.</span></div>
+      <div><b>Deleted bills</b><span>Cash bills disappear after the guest leaves.</span></div>
+      <div><b>Totals by hand at night</b><span>The day-end is built from paper slips and memory.</span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>What Marwar POS does</h2>
+    <p class="sub">Every action is saved on the tablet first, so service never stops. It syncs to the cloud when the connection comes back.</p>
+    <div class="grid3">
+      <div class="card"><div class="ic">🍽️</div><h3>Tables &amp; KOT</h3><p>A live floor plan shows running amounts and how long each table has been seated. Numbered KOTs go to the kitchen in one tap.</p></div>
+      <div class="card"><div class="ic">🧾</div><h3>GST bills, gap-free numbers</h3><p>CGST/SGST split, round-off to the rupee, and bill numbers like MRW/2026-27/000123 with no gaps.</p></div>
+      <div class="card"><div class="ic">🔐</div><h3>Manager PIN</h3><p>Discounts, voids and items cancelled after the KOT need a manager's PIN and a reason, and are logged.</p></div>
+      <div class="card"><div class="ic">📶</div><h3>Offline first</h3><p>Billing keeps going for at least 5 days without internet, with a warning on day 4. Sync never creates duplicates.</p></div>
+      <div class="card"><div class="ic">📊</div><h3>Owner dashboard</h3><p>Sales, peak hours, best dishes, payment split and staff performance, on the counter and in any browser.</p></div>
+      <div class="card"><div class="ic">🖨️</div><h3>Thermal printing</h3><p>58/80 mm ESC/POS KOTs and bills over LAN. Bluetooth and USB are coming next.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="demo" style="padding-top:0">
+  <div class="wrap">
+    <h2>See it working</h2>
+    <p class="sub">Screens from the working app, with two weeks of demo sales at "Marwar Bhojnalaya, Sardarpura".</p>
+    <div class="gallery">
+      <figure><img src="../docs/img/app-order.png" alt="Order screen"><figcaption>Order &amp; KOT<span>Category rail, veg/non-veg marks, Hindi names, live cart with sent items.</span></figcaption></figure>
+      <figure><img src="../docs/img/app-settle.png" alt="Settle dialog"><figcaption>Settle in seconds<span>UPI, cash with change due, or card. Discounts need a reason and a manager's PIN.</span></figcaption></figure>
+      <figure><img src="../docs/img/app-bills.png" alt="Bills"><figcaption>Bills that can't be edited<span>Reprint as a duplicate, or void with a reason. Nothing is ever deleted.</span></figcaption></figure>
+      <figure><img src="../docs/img/app-hindi.png" alt="Hindi UI"><figcaption>हिन्दी में भी<span>Each staff member picks a language. Captains can't bill; the app enforces roles.</span></figcaption></figure>
+      <figure class="wide"><img src="../docs/img/dashboard-overview-full.png" alt="Owner web dashboard"><figcaption>Owner web dashboard<span>Every outlet and device in one view, with comparison to the previous period and the day-end report.</span></figcaption></figure>
+      <figure><img src="../docs/img/app-day-end.png" alt="Day end"><figcaption>Day-end in one tap<span>First and last bill, taxes, payment split, and every void and discount with its reason.</span></figcaption></figure>
+      <figure><img src="../docs/img/app-dashboard.png" alt="In-app dashboard"><figcaption>Dashboard on the counter<span>The owner sees the same numbers on the tablet, even offline.</span></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="trust">
+  <div class="wrap">
+    <h2>Built so the numbers can be trusted</h2>
+    <p class="sub">The software is designed so that leakage cannot happen silently.</p>
+    <div class="grid3">
+      <div class="card"><div class="ic">🧱</div><h3>Bills are permanent</h3><p>The database itself refuses to edit or delete a bill. The only correction is a void, approved and explained.</p></div>
+      <div class="card"><div class="ic">⛓️</div><h3>Tamper-evident audit log</h3><p>Each action is chained to the previous one with a cryptographic hash. Change one entry and the chain breaks visibly.</p></div>
+      <div class="card"><div class="ic">🏢</div><h3>Each restaurant's data is separate</h3><p>Database-level row security keeps each client's data apart, and it is tested.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="arch">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <p class="sub">A Flutter app on the counter with SQLite, and FastAPI with PostgreSQL in an Indian data centre or on a PC in the restaurant.</p>
+    <img src="../docs/architecture.png" alt="Architecture diagram">
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <h2>Roadmap</h2>
+    <p class="sub">Phase 1 is built and tested. Next comes a pilot at one outlet.</p>
+    <table>
+      <tr><th>Phase</th><th>What</th><th>Status</th></tr>
+      <tr><td>1</td><td>Counter app, KOT, GST billing, roles &amp; PIN, voids, audit, offline sync, dashboards, day-end</td><td class="ok">Built · 78 automated tests</td></tr>
+      <tr><td>2</td><td>Bluetooth/USB printers, kitchen-printer routing, production hosting</td><td class="next">Next</td></tr>
+      <tr><td>3</td><td>UPI with Razorpay / Cashfree, hardening, pilot at one outlet</td><td class="next">Planned</td></tr>
+      <tr><td>Later</td><td>Swiggy &amp; Zomato orders, inventory, loyalty, WhatsApp day-end reports</td><td>Later milestones</td></tr>
+    </table>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">Marwar POS · Phase 1 · December 2026 · Demo data is fictional.</div>
+</footer>
+</body>
+</html>

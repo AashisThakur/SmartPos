@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Marwar POS · Owner dashboard</title>
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <!-- Login -->
+  <section id="login" class="login" hidden>
+    <div class="login-art" aria-hidden="true">
+      <div class="login-art-inner">
+        <img src="logo.svg" alt="" class="login-logo">
+        <h1>Marwar&nbsp;POS</h1>
+        <p>Every bill, every rupee, every outlet — at a glance.</p>
+        <ul class="login-points">
+          <li>Works offline at the counter, syncs when online</li>
+          <li>GST-ready bills with tamper-evident audit trail</li>
+          <li>Live sales, staff and item insights for owners</li>
+        </ul>
+      </div>
+    </div>
+    <form id="login-form" class="login-card" autocomplete="off">
+      <h2>Owner sign in</h2>
+      <p class="muted">Use your restaurant code, name and PIN.</p>
+      <label>Restaurant code<input name="client_code" required placeholder="MARWAR" autocapitalize="characters"></label>
+      <label>Your name<input name="user_name" required placeholder="Ashish"></label>
+      <label>PIN<input name="pin" required type="password" inputmode="numeric" maxlength="8" placeholder="••••"></label>
+      <p id="login-error" class="form-error" role="alert"></p>
+      <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+      <p class="muted small">Owner and manager accounts only.</p>
+    </form>
+  </section>
+
+  <!-- App shell -->
+  <div id="shell" class="shell" hidden>
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="logo.svg" alt="" width="36" height="36">
+        <div><strong>Marwar POS</strong><span id="client-name">—</span></div>
+      </div>
+      <nav class="nav" aria-label="Main">
+        <a href="#/overview" data-view="overview"><svg viewBox="0 0 24 24"><path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 4v4h6V4z"/></svg><span>Overview</span></a>
+        <a href="#/bills" data-view="bills"><svg viewBox="0 0 24 24"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6M9 15h4"/></svg><span>Bills</span></a>
+        <a href="#/eod" data-view="eod"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9M12 7v5l3 2M17 3l4 4"/></svg><span>End of day</span></a>
+        <a href="#/audit" data-view="audit"><svg viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6zM8.5 12l2.5 2.5 4.5-5"/></svg><span>Audit log</span></a>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="who"><span class="avatar" id="avatar">A</span><div><strong id="user-name">—</strong><span id="user-role">owner</span></div></div>
+        <button id="logout" class="btn btn-ghost-light" type="button">Sign out</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title">Overview</h1>
+          <p id="page-sub" class="muted">—</p>
+        </div>
+        <div class="filters" id="range-filter">
+          <div class="seg" role="group" aria-label="Date range">
+            <button type="button" data-preset="today">Today</button>
+            <button type="button" data-preset="yesterday">Yesterday</button>
+            <button type="button" data-preset="7d">7 days</button>
+            <button type="button" data-preset="30d">30 days</button>
+          </div>
+          <div class="custom-range">
+            <input type="date" id="date-from" aria-label="From date">
+            <span>→</span>
+            <input type="date" id="date-to" aria-label="To date">
+          </div>
+        </div>
+        <div class="filters" id="eod-filter" hidden>
+          <input type="date" id="eod-date" aria-label="Business date">
+          <button class="btn btn-primary" type="button" id="print-eod">
+            <svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg>Print Z-report</button>
+        </div>
+      </header>
+
+      <div id="view" class="view"></div>
+    </main>
+  </div>
+
+  <!-- Bill drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+  <aside id="drawer" class="drawer" aria-hidden="true" aria-label="Bill details"></aside>
+  <div id="tooltip" class="tooltip" role="status" hidden></div>
+
+  <script src="charts.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

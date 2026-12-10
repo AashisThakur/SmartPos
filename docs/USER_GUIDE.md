@@ -1,0 +1,78 @@
+# User guide
+
+## Signing in
+
+Tap your name, then enter your 4-digit PIN. The language switch (English / हिन्दी)
+is at the top right and stays as you leave it. The sidebar shows only what your
+role is allowed to use.
+
+## Captain: taking an order
+
+1. **Tables**: free tables are white; running tables are saffron and show the
+   amount so far, the number of guests and how long they have been seated.
+2. Tap a table. Set **Guests** with the stepper at the top.
+3. Tap dishes to add them. Filter by category on the left, or search in English or
+   Hindi. A badge on a dish shows how many are in the order.
+4. **Send KOT** sends all new items to the kitchen as one numbered ticket. The
+   ticket prints if a printer is set up; tap **KOT** in the confirmation to see it.
+5. Items not yet sent can be changed with − / +. To cancel an item the kitchen
+   already has, tap ⊗; this needs a manager PIN and a reason.
+
+## Cashier: billing
+
+1. Open the table (or **New takeaway**) and tap **Bill**. Any unsent items are sent
+   to the kitchen automatically.
+2. **Discount** (optional): choose Percent or Flat and enter a reason. A manager or
+   owner approves with their PIN.
+3. **Payment**: UPI (QR shown; in the MVP this is a demo QR), Cash (enter the amount
+   received; change is calculated) or Card.
+4. **Settle & Print** saves the bill with the next bill number, frees the table
+   and shows the receipt. Use **Print** for another copy.
+
+## Manager
+
+- **Bills**: search by bill number or table. Open a bill to reprint it (marked
+  "DUPLICATE") or **Void** it (PIN and reason; the bill stays on record marked VOID
+  and is excluded from sales).
+- **Day End**: the day's first and last bill, gross sales, discounts, CGST and
+  SGST, round-off, net sales, payment split, voids and discounts with their reasons.
+  Use the arrows to see past days, and **Print day-end report** to print it.
+- **Menu**: change a price (old bills keep their price; the change is recorded)
+  or switch a dish off when it runs out.
+- **Audit**: every sensitive action with before/after values. The banner confirms
+  the hash chain is intact.
+
+## Owner
+
+- **Dashboard**: net sales, bills, average bill, guests, discounts and voids; sales
+  trend; sales by hour; payment split; top dishes; staff performance; category
+  share. Ranges: Today, Yesterday, 7 days, 30 days.
+- **Owner web dashboard** (server): the same numbers across all devices and
+  outlets, from any browser.
+- **Settings**: GST rate (0 / 5 / 12 / 18 %), printer IP and paper width
+  (58 / 80 mm), server connection, demo data.
+
+## Offline
+
+Billing does not need the internet. The top bar shows the sync state. If the
+device has not synced for 4 days, a banner asks you to connect. Each device holds
+a reserve of bill numbers, so it can keep billing for at least 5 days offline.
+
+---
+
+# 10-minute pitch demo script
+
+Setup: open the web build (or the Windows app) on a large screen; keep the server
+dashboard open in a second tab.
+
+| Min | Show | Say |
+|---|---|---|
+| 0–1 | Login screen, switch to हिन्दी and back | "Every staff member signs in with a PIN. Hindi or English, per counter." |
+| 1–3 | Sign in as **Suresh (captain)**, open **T1**, add 2 Marwari Thali, 4 Bajre ki Roti and 2 Chaas, then **Send KOT** | "The captain orders; the kitchen gets a numbered KOT. Note: no internet needed." |
+| 3–5 | Sign out, sign in as **Ravi (cashier)**, open T1, **Bill**, 10 % discount (asks for Meena's PIN 2222), UPI, **Settle & Print** | "The discount needed a manager. GST is split into CGST and SGST, rounded to the rupee, with a gap-free bill number." |
+| 5–6 | **Bills**, open that bill, **Void** (PIN 2222, reason) | "Bills can never be edited, only voided with a reason and an approver." |
+| 6–7 | Sign in as **Meena**, open **Audit** | "Every sensitive action, who approved it, before and after, in a tamper-evident chain." |
+| 7–8 | **Day End** | "The closing report the owner usually builds by hand, in one tap." |
+| 8–10 | Sign in as **Ashish (owner)**, open **Dashboard**, then the **web dashboard** tab | "Peak hours, best dishes, which cashier gives the most discounts: on the counter and in the owner's browser, on laptop or tablet." |
+
+The demo links in the root README jump straight to any of these screens.
