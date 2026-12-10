@@ -184,8 +184,12 @@ class _BrandPanel extends StatelessWidget {
                 ]),
               ),
             const Spacer(),
-            Text('Marwar Bhojnalaya · Sardarpura, Jodhpur',
-                style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 13)),
+            // this counter's restaurant and outlet
+            FutureBuilder<List<String>>(
+              future: Future.wait([context.app.pos.brandName(), context.app.pos.outlet().then((o) => o.name)]),
+              builder: (context, snap) => Text((snap.data ?? const []).where((x) => x.isNotEmpty).toSet().join(' · '),
+                  style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 13)),
+            ),
           ]),
         ),
       ]),

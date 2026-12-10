@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import re
 import uuid
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
@@ -67,3 +68,22 @@ def ist_day_bounds(d: date):
 
 def today_ist() -> date:
     return datetime.now(IST).date()
+
+
+_GSTIN_CHARS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+_GSTIN_RE = re.compile(r"^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$")
+
+
+def gstin_valid(g: str) -> bool:
+    """Format plus the GSTN check character (catches most typing mistakes)."""
+    if not _GSTIN_RE.match(g):
+        return False
+    total = 0
+    for i, ch in enumerate(g[:14]):
+        p = _GSTIN_CHARS.index(ch) * (2 if i % 2 else 1)
+        total += p // 36 + p % 36
+    return g[14] == _GSTIN_CHARS[(36 - total % 36) % 36]
+
+
+def fssai_valid(f: str) -> bool:
+    return bool(re.fullmatch(r"[0-9]{14}", f))

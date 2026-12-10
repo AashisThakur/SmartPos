@@ -150,7 +150,7 @@ def eod(date_: Optional[date] = Query(None, alias="date"), outlet_id: Optional[s
         p: Principal = Depends(require_owner)):
     prm = _params(date_, date_, outlet_id)
     with transaction(p.client_id) as cur:
-        cur.execute("""SELECT id::text, name, address, gstin, phone, bill_prefix, gst_rate_bp FROM outlets
+        cur.execute("""SELECT id::text, name, address, gstin, fssai, phone, bill_prefix, gst_rate_bp FROM outlets
                        WHERE (%(outlet)s::uuid IS NULL OR id = %(outlet)s::uuid) ORDER BY name""", prm)
         outlets = cur.fetchall()
         cur.execute("SELECT name, code FROM clients")

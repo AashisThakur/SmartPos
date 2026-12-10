@@ -9,7 +9,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import __version__, config
+from . import __version__, config, migrate
+from .admin import router as admin_router
 from .db import close_pool, transaction
 from .reports import router as reports_router
 from .routes_auth import router as auth_router
@@ -32,6 +33,12 @@ app.add_middleware(
 app.include_router(auth_router)
 app.include_router(sync_router)
 app.include_router(reports_router)
+app.include_router(admin_router)
+
+
+@app.on_event("startup")
+def _startup():
+    migrate.run()
 
 
 @app.get("/api/v1/health")
@@ -51,6 +58,11 @@ def health():
 @app.on_event("shutdown")
 def _shutdown():
     close_pool()
+
+
+@app.get("/admin", include_in_schema=False)
+def _admin_page():
+    return RedirectResponse("/admin.html")
 
 
 @app.get("/pos", include_in_schema=False)

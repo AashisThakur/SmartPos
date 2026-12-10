@@ -66,6 +66,7 @@ CREATE TABLE outlets (
     name              text NOT NULL,
     address           text,
     gstin             text CHECK (gstin IS NULL OR gstin = '' OR gstin ~ '^[0-9A-Z]{15}$'),
+    fssai             text DEFAULT '' CHECK (fssai IS NULL OR fssai = '' OR fssai ~ '^[0-9]{14}$'),
     phone             text,
     bill_prefix       text NOT NULL DEFAULT 'INV' CHECK (bill_prefix <> ''),
     gst_rate_bp       integer NOT NULL DEFAULT 500 CHECK (gst_rate_bp BETWEEN 0 AND 10000),

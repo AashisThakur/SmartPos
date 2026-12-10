@@ -20,7 +20,9 @@ class DeviceAuthIn(BaseModel):
     enroll_key: str
     device_id: str
     device_name: str = "POS device"
-    outlet_id: str
+    # Optional: a counter joining a new restaurant does not know its outlets yet.
+    # Unknown or missing -> the restaurant's first outlet.
+    outlet_id: Optional[str] = None
     platform: Optional[str] = None
 
 
@@ -40,18 +42,23 @@ def _client_by_code(cur, code: str):
 @router.post("/auth/device")
 def auth_device(body: DeviceAuthIn):
     try:
-        device_id, outlet_id = parse_uuid(body.device_id), parse_uuid(body.outlet_id)
+        device_id = parse_uuid(body.device_id)
+        outlet_id = parse_uuid(body.outlet_id) if body.outlet_id else None
     except ValueError:
         raise HTTPException(400, "device_id and outlet_id must be UUIDs")
     with transaction(admin=True) as cur:
         c = _client_by_code(cur, body.client_code)
-        if not c or not constant_time_eq(c["enroll_key"], body.enroll_key):
+        if not c or not constant_time_eq(c["enroll_key"], body.enroll_key.strip()):
             raise HTTPException(401, "unknown client code or wrong enroll key")
         client_id = c["id"]
         enter_tenant(cur, client_id)
-        cur.execute("SELECT 1 FROM outlets WHERE id = %s", (outlet_id,))
+        cur.execute("SELECT id::text FROM outlets WHERE id = %s", (outlet_id,))
         if not cur.fetchone():
-            raise HTTPException(400, "outlet does not belong to this client")
+            cur.execute("SELECT id::text FROM outlets ORDER BY name, id LIMIT 1")
+            first = cur.fetchone()
+            if not first:
+                raise HTTPException(400, "this restaurant has no outlet yet")
+            outlet_id = first["id"]
         try:
             cur.execute("""
                 INSERT INTO devices (id, client_id, outlet_id, name, platform, last_seen_at)
@@ -62,7 +69,8 @@ def auth_device(body: DeviceAuthIn):
         except psycopg2.Error:
             # device id already registered by another tenant (RLS blocks the update)
             raise HTTPException(409, "device id already registered elsewhere")
-    return {"token": device_token(device_id, client_id), "client_id": client_id,
+    return {"token": device_token(device_id, client_id), "client_id": client_id, "outlet_id": outlet_id,
+            "client": {"id": client_id, "name": c["name"], "code": c["code"]},
             "server_time": iso(now_utc())}
 
 
@@ -112,7 +120,7 @@ def me(p: Principal = Depends(get_principal)):
     with transaction(p.client_id) as cur:
         cur.execute("SELECT id::text, name, code FROM clients")
         client = cur.fetchone()
-        cur.execute("SELECT id::text, name, address, gstin, phone, bill_prefix, gst_rate_bp FROM outlets ORDER BY name")
+        cur.execute("SELECT id::text, name, address, gstin, fssai, phone, bill_prefix, gst_rate_bp FROM outlets ORDER BY name")
         outlets = cur.fetchall()
         cur.execute("SELECT id::text, name, platform, outlet_id::text, last_seen_at FROM devices ORDER BY name")
         devices = cur.fetchall()

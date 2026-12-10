@@ -37,6 +37,7 @@ uvicorn app.main:app --port 8000
 
 - Owner dashboard: http://localhost:8000. Sign in with client `MARWAR`, user `Ashish`, PIN `1111`. On the dev server, `?demo=1` signs you in automatically.
 - API docs (OpenAPI): http://localhost:8000/docs
+- Restaurants admin: start the server with `MARWAR_ADMIN_KEY=<12+ characters>` and open http://localhost:8000/admin. See [docs/ONBOARDING.md](docs/ONBOARDING.md).
 
 ### 2. App (Flutter 3.32+)
 
@@ -51,8 +52,9 @@ flutter build web --release          # browser demo (uses sqlite3.wasm)
 ```
 
 The app works with **no server**. On first launch it loads the demo restaurant
-(standalone mode). To connect it, go to **Settings → Sync**, enter the server URL,
-client code `MARWAR` and enrolment key `demo-1234`.
+(standalone mode). To connect it, open the restaurant's counter link from the admin
+page, or go to **Settings → Sync** and enter the server URL, restaurant code and counter
+key (demo restaurant: `MARWAR` and `demo-1234`).
 
 ### Demo logins
 
@@ -76,9 +78,9 @@ Serve `app/build/web` (for example `python3 -m http.server 8090` inside it), the
 
 | Suite | Command | Result |
 |---|---|---|
-| App: bill maths, POS flows, receipts, batching | `cd app && flutter test` | 27 passed |
+| App: bill maths, POS flows, receipts, sync, staff, menu, onboarding | `cd app && flutter test` | 52 passed |
 | App ↔ server end to end | `MARWAR_E2E_URL=http://localhost:8000 flutter test test/e2e_sync_test.dart` | 1 passed |
-| Server: maths, sync, RLS, reports, audit | `cd server && python3 -m pytest` | 50 passed |
+| Server: maths, sync, RLS, reports, audit, admin | `cd server && python3 -m pytest` | 68 passed |
 | Static analysis | `cd app && flutter analyze` | no issues |
 
 ## Documentation
@@ -86,6 +88,7 @@ Serve `app/build/web` (for example `python3 -m http.server 8090` inside it), the
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): components, data flow, decisions, security, deployment
 - [docs/DATA_MODEL.md](docs/DATA_MODEL.md): entity-relationship diagram and table reference
 - [docs/API.md](docs/API.md): REST endpoints
+- [docs/ONBOARDING.md](docs/ONBOARDING.md): setting up a new restaurant, from the admin page to the first bill
 - [docs/USER_GUIDE.md](docs/USER_GUIDE.md): daily use per role, plus a 10-minute pitch demo script
 - [docs/PHASE1_STATUS.md](docs/PHASE1_STATUS.md): what is done, acceptance checks, what comes next
 - [server/README.md](server/README.md): server setup and environment variables in detail

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../data/db.dart';
 import '../printing/transport.dart';
 import '../services/demo_data.dart';
 import '../services/pos_service.dart';
@@ -16,8 +17,9 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   final _url = TextEditingController(text: 'http://localhost:8000');
-  final _code = TextEditingController(text: 'MARWAR');
-  final _key = TextEditingController(text: 'demo-1234');
+  final _code = TextEditingController();
+  final _key = TextEditingController();
+  bool _changeConnection = false;
   late final _printer = TextEditingController(text: context.app.printerHost);
   double? _demoProgress;
   bool _connecting = false;
@@ -30,9 +32,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
       final app = context.app;
       final o = await app.pos.outlet();
       final url = await app.db.getSetting('server_url');
+      final code = await app.db.getSetting('client_code');
       if (!mounted) return;
       setState(() {
         _gstBp = o.gstRateBp;
+        if (code != null) _code.text = code;
         if (url != null) {
           _url.text = url;
         } else if (kIsWeb && Uri.base.scheme == 'https') {
@@ -44,7 +48,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<void> _connect() async {
     final s = context.s;
-    final ok = await showDialog<bool>(
+    final app = context.app;
+    // re-joining the same restaurant (new key or address) keeps everything
+    final rejoin = !app.sync.standalone &&
+        _code.text.trim().toUpperCase() == (await app.db.getSetting('client_code'))?.toUpperCase();
+    if (!mounted) return;
+    final ok = rejoin ||
+        (await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(s.t('connect')),
@@ -54,12 +64,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
           FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(s.t('connect'))),
         ],
       ),
-    );
-    if (ok != true || !mounted) return;
+    )) == true;
+    if (!ok || !mounted) return;
     setState(() => _connecting = true);
     try {
-      await context.app.sync.connect(url: _url.text, clientCode: _code.text, enrollKey: _key.text);
-      if (mounted) context.toast(s.f('connected_to', {'url': _url.text}));
+      final switched = await app.sync.connect(url: _url.text, clientCode: _code.text, enrollKey: _key.text);
+      final brand = await app.pos.brandName();
+      if (mounted) {
+        setState(() => _changeConnection = false);
+        context.toast(s.f('connected_to', {'url': brand.isEmpty ? _url.text : brand}));
+      }
+      // the signed-in person belonged to the previous restaurant
+      if (switched) app.logout();
     } catch (e) {
       if (mounted) context.toast('$e', error: true);
     } finally {
@@ -194,16 +210,30 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           label: Text(s.t('sync_now')),
                         ),
                         const SizedBox(width: 10),
-                        if (canAdmin) TextButton(onPressed: sync.disconnect, child: const Text('Disconnect')),
+                        if (canAdmin)
+                          TextButton(
+                            onPressed: () => setState(() => _changeConnection = !_changeConnection),
+                            child: Text(s.t('change_connection')),
+                          ),
+                        if (canAdmin) TextButton(onPressed: sync.disconnect, child: Text(s.t('disconnect'))),
                       ]),
-                    ] else if (canAdmin) ...[
-                      Text('${sync.pending} local changes are queued in the outbox and will sync once a server is connected.',
-                          style: const TextStyle(color: Brand.muted, fontSize: 12.5)),
+                    ],
+                    if (canAdmin && (sync.standalone || _changeConnection)) ...[
+                      if (sync.standalone)
+                        Text(s.f('outbox_waiting', {'n': sync.pending}), style: const TextStyle(color: Brand.muted, fontSize: 12.5))
+                      else
+                        Text(s.t('change_connection_help'), style: const TextStyle(color: Brand.muted, fontSize: 12.5)),
                       const SizedBox(height: 12),
                       TextField(controller: _url, decoration: InputDecoration(labelText: s.t('server_url'), isDense: true)),
                       const SizedBox(height: 10),
                       Row(children: [
-                        Expanded(child: TextField(controller: _code, decoration: InputDecoration(labelText: s.t('client_code'), isDense: true))),
+                        Expanded(
+                          child: TextField(
+                            controller: _code,
+                            textCapitalization: TextCapitalization.characters,
+                            decoration: InputDecoration(labelText: s.t('client_code'), isDense: true),
+                          ),
+                        ),
                         const SizedBox(width: 10),
                         Expanded(child: TextField(controller: _key, decoration: InputDecoration(labelText: s.t('enroll_key'), isDense: true))),
                       ]),
@@ -221,7 +251,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               },
             ),
           ),
-          if (canAdmin)
+          if (canAdmin && app.sync.standalone)
             _box(
               SectionCard(
                 title: s.t('demo_data'),
@@ -244,18 +274,37 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ),
           _box(
-            SectionCard(
-              title: s.t('device'),
-              child: FutureBuilder(
-                future: app.pos.outlet(),
-                builder: (context, snap) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  _kv(s.t('outlet'), snap.data?.name ?? ''),
-                  _kv('GSTIN', snap.data?.gstin ?? ''),
-                  _kv(s.t('device'), app.pos.ctx.deviceId.substring(0, 8)),
-                  _kv('Client', app.pos.ctx.clientId.substring(0, 8)),
-                  _kv('Version', '1.0.0 · Phase 1'),
-                ]),
-              ),
+            StreamBuilder<Outlet>(
+              stream: (app.db.select(app.db.outlets)..where((o) => o.id.equals(app.pos.ctx.outletId))).watchSingle(),
+              builder: (context, snap) {
+                final o = snap.data;
+                return SectionCard(
+                  title: s.t('restaurant_details'),
+                  trailing: o != null && app.user!.role == 'owner'
+                      ? TextButton.icon(
+                          key: const Key('edit_outlet'),
+                          onPressed: () => showDialog<void>(context: context, builder: (_) => _OutletDialog(outlet: o)),
+                          icon: const Icon(Icons.edit_outlined, size: 16),
+                          label: Text(s.t('edit')),
+                        )
+                      : null,
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    FutureBuilder(
+                      future: app.pos.brandName(),
+                      builder: (context, b) => _kv(s.t('restaurant'), b.data ?? ''),
+                    ),
+                    _kv(s.t('outlet'), o?.name ?? ''),
+                    _kv(s.t('address'), o?.address ?? ''),
+                    _kv(s.t('phone'), o?.phone ?? ''),
+                    _kv('GSTIN', o?.gstin ?? ''),
+                    _kv('FSSAI', o?.fssai ?? ''),
+                    _kv(s.t('bill_prefix'), o?.billPrefix ?? ''),
+                    const Divider(height: 20),
+                    _kv(s.t('device'), app.pos.ctx.deviceId.substring(0, 8)),
+                    _kv('Version', '1.0.0 · Phase 1'),
+                  ]),
+                );
+              },
             ),
           ),
         ]),
@@ -272,4 +321,100 @@ class _SettingsScreenState extends State<SettingsScreen> {
           Expanded(child: Text(v, style: const TextStyle(fontWeight: FontWeight.w600))),
         ]),
       );
+}
+
+class _OutletDialog extends StatefulWidget {
+  const _OutletDialog({required this.outlet});
+  final Outlet outlet;
+  @override
+  State<_OutletDialog> createState() => _OutletDialogState();
+}
+
+class _OutletDialogState extends State<_OutletDialog> {
+  late final _name = TextEditingController(text: widget.outlet.name);
+  late final _address = TextEditingController(text: widget.outlet.address);
+  late final _phone = TextEditingController(text: widget.outlet.phone);
+  late final _gstin = TextEditingController(text: widget.outlet.gstin);
+  late final _fssai = TextEditingController(text: widget.outlet.fssai);
+  late final _prefix = TextEditingController(text: widget.outlet.billPrefix);
+  String? _error;
+  bool _saving = false;
+
+  Future<void> _save() async {
+    final app = context.app;
+    final s = context.s;
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      await app.pos.updateOutlet(app.user!,
+          name: _name.text,
+          address: _address.text,
+          phone: _phone.text,
+          gstin: _gstin.text,
+          fssai: _fssai.text,
+          billPrefix: _prefix.text);
+      if (!mounted) return;
+      Navigator.pop(context);
+      context.toast(s.t('details_saved'));
+    } on PosException catch (e) {
+      if (mounted) setState(() => _error = s.t(e.code));
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.s;
+    InputDecoration d(String label, [String? help]) => InputDecoration(labelText: label, helperText: help, helperMaxLines: 2);
+    return AlertDialog(
+      title: Text(s.t('restaurant_details')),
+      content: SizedBox(
+        width: 460,
+        child: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            TextField(key: const Key('outlet_name'), controller: _name, maxLength: 60, decoration: d(s.t('outlet_name_label'))),
+            TextField(controller: _address, maxLength: 200, maxLines: 2, minLines: 1, decoration: d(s.t('address'))),
+            TextField(controller: _phone, maxLength: 30, keyboardType: TextInputType.phone, decoration: d(s.t('phone'))),
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(
+                child: TextField(
+                  key: const Key('outlet_gstin'),
+                  controller: _gstin,
+                  maxLength: 15,
+                  textCapitalization: TextCapitalization.characters,
+                  decoration: d('GSTIN'),
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: TextField(
+                  controller: _fssai,
+                  maxLength: 14,
+                  keyboardType: TextInputType.number,
+                  decoration: d(s.t('fssai_label')),
+                ),
+              ),
+            ]),
+            TextField(
+              controller: _prefix,
+              maxLength: 8,
+              textCapitalization: TextCapitalization.characters,
+              decoration: d(s.t('bill_prefix'), s.t('bill_prefix_help')),
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: 12),
+              Text(_error!, style: const TextStyle(color: Brand.danger, fontWeight: FontWeight.w600)),
+            ],
+          ]),
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: _saving ? null : () => Navigator.pop(context), child: Text(s.t('cancel'))),
+        FilledButton(key: const Key('outlet_save'), onPressed: _saving ? null : _save, child: Text(s.t('save'))),
+      ],
+    );
+  }
 }

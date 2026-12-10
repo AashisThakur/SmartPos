@@ -310,6 +310,16 @@ class $OutletsTable extends Outlets with TableInfo<$OutletsTable, Outlet> {
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
+  static const VerificationMeta _fssaiMeta = const VerificationMeta('fssai');
+  @override
+  late final GeneratedColumn<String> fssai = GeneratedColumn<String>(
+    'fssai',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   static const VerificationMeta _phoneMeta = const VerificationMeta('phone');
   @override
   late final GeneratedColumn<String> phone = GeneratedColumn<String>(
@@ -362,6 +372,7 @@ class $OutletsTable extends Outlets with TableInfo<$OutletsTable, Outlet> {
     name,
     address,
     gstin,
+    fssai,
     phone,
     billPrefix,
     gstRateBp,
@@ -410,6 +421,12 @@ class $OutletsTable extends Outlets with TableInfo<$OutletsTable, Outlet> {
       context.handle(
         _gstinMeta,
         gstin.isAcceptableOrUnknown(data['gstin']!, _gstinMeta),
+      );
+    }
+    if (data.containsKey('fssai')) {
+      context.handle(
+        _fssaiMeta,
+        fssai.isAcceptableOrUnknown(data['fssai']!, _fssaiMeta),
       );
     }
     if (data.containsKey('phone')) {
@@ -467,6 +484,10 @@ class $OutletsTable extends Outlets with TableInfo<$OutletsTable, Outlet> {
         DriftSqlType.string,
         data['${effectivePrefix}gstin'],
       )!,
+      fssai: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}fssai'],
+      )!,
       phone: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}phone'],
@@ -498,6 +519,7 @@ class Outlet extends DataClass implements Insertable<Outlet> {
   final String name;
   final String address;
   final String gstin;
+  final String fssai;
   final String phone;
   final String billPrefix;
   final int gstRateBp;
@@ -508,6 +530,7 @@ class Outlet extends DataClass implements Insertable<Outlet> {
     required this.name,
     required this.address,
     required this.gstin,
+    required this.fssai,
     required this.phone,
     required this.billPrefix,
     required this.gstRateBp,
@@ -521,6 +544,7 @@ class Outlet extends DataClass implements Insertable<Outlet> {
     map['name'] = Variable<String>(name);
     map['address'] = Variable<String>(address);
     map['gstin'] = Variable<String>(gstin);
+    map['fssai'] = Variable<String>(fssai);
     map['phone'] = Variable<String>(phone);
     map['bill_prefix'] = Variable<String>(billPrefix);
     map['gst_rate_bp'] = Variable<int>(gstRateBp);
@@ -535,6 +559,7 @@ class Outlet extends DataClass implements Insertable<Outlet> {
       name: Value(name),
       address: Value(address),
       gstin: Value(gstin),
+      fssai: Value(fssai),
       phone: Value(phone),
       billPrefix: Value(billPrefix),
       gstRateBp: Value(gstRateBp),
@@ -553,6 +578,7 @@ class Outlet extends DataClass implements Insertable<Outlet> {
       name: serializer.fromJson<String>(json['name']),
       address: serializer.fromJson<String>(json['address']),
       gstin: serializer.fromJson<String>(json['gstin']),
+      fssai: serializer.fromJson<String>(json['fssai']),
       phone: serializer.fromJson<String>(json['phone']),
       billPrefix: serializer.fromJson<String>(json['bill_prefix']),
       gstRateBp: serializer.fromJson<int>(json['gst_rate_bp']),
@@ -568,6 +594,7 @@ class Outlet extends DataClass implements Insertable<Outlet> {
       'name': serializer.toJson<String>(name),
       'address': serializer.toJson<String>(address),
       'gstin': serializer.toJson<String>(gstin),
+      'fssai': serializer.toJson<String>(fssai),
       'phone': serializer.toJson<String>(phone),
       'bill_prefix': serializer.toJson<String>(billPrefix),
       'gst_rate_bp': serializer.toJson<int>(gstRateBp),
@@ -581,6 +608,7 @@ class Outlet extends DataClass implements Insertable<Outlet> {
     String? name,
     String? address,
     String? gstin,
+    String? fssai,
     String? phone,
     String? billPrefix,
     int? gstRateBp,
@@ -591,6 +619,7 @@ class Outlet extends DataClass implements Insertable<Outlet> {
     name: name ?? this.name,
     address: address ?? this.address,
     gstin: gstin ?? this.gstin,
+    fssai: fssai ?? this.fssai,
     phone: phone ?? this.phone,
     billPrefix: billPrefix ?? this.billPrefix,
     gstRateBp: gstRateBp ?? this.gstRateBp,
@@ -603,6 +632,7 @@ class Outlet extends DataClass implements Insertable<Outlet> {
       name: data.name.present ? data.name.value : this.name,
       address: data.address.present ? data.address.value : this.address,
       gstin: data.gstin.present ? data.gstin.value : this.gstin,
+      fssai: data.fssai.present ? data.fssai.value : this.fssai,
       phone: data.phone.present ? data.phone.value : this.phone,
       billPrefix: data.billPrefix.present
           ? data.billPrefix.value
@@ -620,6 +650,7 @@ class Outlet extends DataClass implements Insertable<Outlet> {
           ..write('name: $name, ')
           ..write('address: $address, ')
           ..write('gstin: $gstin, ')
+          ..write('fssai: $fssai, ')
           ..write('phone: $phone, ')
           ..write('billPrefix: $billPrefix, ')
           ..write('gstRateBp: $gstRateBp, ')
@@ -635,6 +666,7 @@ class Outlet extends DataClass implements Insertable<Outlet> {
     name,
     address,
     gstin,
+    fssai,
     phone,
     billPrefix,
     gstRateBp,
@@ -649,6 +681,7 @@ class Outlet extends DataClass implements Insertable<Outlet> {
           other.name == this.name &&
           other.address == this.address &&
           other.gstin == this.gstin &&
+          other.fssai == this.fssai &&
           other.phone == this.phone &&
           other.billPrefix == this.billPrefix &&
           other.gstRateBp == this.gstRateBp &&
@@ -661,6 +694,7 @@ class OutletsCompanion extends UpdateCompanion<Outlet> {
   final Value<String> name;
   final Value<String> address;
   final Value<String> gstin;
+  final Value<String> fssai;
   final Value<String> phone;
   final Value<String> billPrefix;
   final Value<int> gstRateBp;
@@ -672,6 +706,7 @@ class OutletsCompanion extends UpdateCompanion<Outlet> {
     this.name = const Value.absent(),
     this.address = const Value.absent(),
     this.gstin = const Value.absent(),
+    this.fssai = const Value.absent(),
     this.phone = const Value.absent(),
     this.billPrefix = const Value.absent(),
     this.gstRateBp = const Value.absent(),
@@ -684,6 +719,7 @@ class OutletsCompanion extends UpdateCompanion<Outlet> {
     required String name,
     this.address = const Value.absent(),
     this.gstin = const Value.absent(),
+    this.fssai = const Value.absent(),
     this.phone = const Value.absent(),
     this.billPrefix = const Value.absent(),
     this.gstRateBp = const Value.absent(),
@@ -699,6 +735,7 @@ class OutletsCompanion extends UpdateCompanion<Outlet> {
     Expression<String>? name,
     Expression<String>? address,
     Expression<String>? gstin,
+    Expression<String>? fssai,
     Expression<String>? phone,
     Expression<String>? billPrefix,
     Expression<int>? gstRateBp,
@@ -711,6 +748,7 @@ class OutletsCompanion extends UpdateCompanion<Outlet> {
       if (name != null) 'name': name,
       if (address != null) 'address': address,
       if (gstin != null) 'gstin': gstin,
+      if (fssai != null) 'fssai': fssai,
       if (phone != null) 'phone': phone,
       if (billPrefix != null) 'bill_prefix': billPrefix,
       if (gstRateBp != null) 'gst_rate_bp': gstRateBp,
@@ -725,6 +763,7 @@ class OutletsCompanion extends UpdateCompanion<Outlet> {
     Value<String>? name,
     Value<String>? address,
     Value<String>? gstin,
+    Value<String>? fssai,
     Value<String>? phone,
     Value<String>? billPrefix,
     Value<int>? gstRateBp,
@@ -737,6 +776,7 @@ class OutletsCompanion extends UpdateCompanion<Outlet> {
       name: name ?? this.name,
       address: address ?? this.address,
       gstin: gstin ?? this.gstin,
+      fssai: fssai ?? this.fssai,
       phone: phone ?? this.phone,
       billPrefix: billPrefix ?? this.billPrefix,
       gstRateBp: gstRateBp ?? this.gstRateBp,
@@ -762,6 +802,9 @@ class OutletsCompanion extends UpdateCompanion<Outlet> {
     }
     if (gstin.present) {
       map['gstin'] = Variable<String>(gstin.value);
+    }
+    if (fssai.present) {
+      map['fssai'] = Variable<String>(fssai.value);
     }
     if (phone.present) {
       map['phone'] = Variable<String>(phone.value);
@@ -789,6 +832,7 @@ class OutletsCompanion extends UpdateCompanion<Outlet> {
           ..write('name: $name, ')
           ..write('address: $address, ')
           ..write('gstin: $gstin, ')
+          ..write('fssai: $fssai, ')
           ..write('phone: $phone, ')
           ..write('billPrefix: $billPrefix, ')
           ..write('gstRateBp: $gstRateBp, ')
@@ -11153,6 +11197,7 @@ typedef $$OutletsTableCreateCompanionBuilder =
       required String name,
       Value<String> address,
       Value<String> gstin,
+      Value<String> fssai,
       Value<String> phone,
       Value<String> billPrefix,
       Value<int> gstRateBp,
@@ -11166,6 +11211,7 @@ typedef $$OutletsTableUpdateCompanionBuilder =
       Value<String> name,
       Value<String> address,
       Value<String> gstin,
+      Value<String> fssai,
       Value<String> phone,
       Value<String> billPrefix,
       Value<int> gstRateBp,
@@ -11204,6 +11250,11 @@ class $$OutletsTableFilterComposer
 
   ColumnFilters<String> get gstin => $composableBuilder(
     column: $table.gstin,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fssai => $composableBuilder(
+    column: $table.fssai,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -11262,6 +11313,11 @@ class $$OutletsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get fssai => $composableBuilder(
+    column: $table.fssai,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get phone => $composableBuilder(
     column: $table.phone,
     builder: (column) => ColumnOrderings(column),
@@ -11306,6 +11362,9 @@ class $$OutletsTableAnnotationComposer
 
   GeneratedColumn<String> get gstin =>
       $composableBuilder(column: $table.gstin, builder: (column) => column);
+
+  GeneratedColumn<String> get fssai =>
+      $composableBuilder(column: $table.fssai, builder: (column) => column);
 
   GeneratedColumn<String> get phone =>
       $composableBuilder(column: $table.phone, builder: (column) => column);
@@ -11355,6 +11414,7 @@ class $$OutletsTableTableManager
                 Value<String> name = const Value.absent(),
                 Value<String> address = const Value.absent(),
                 Value<String> gstin = const Value.absent(),
+                Value<String> fssai = const Value.absent(),
                 Value<String> phone = const Value.absent(),
                 Value<String> billPrefix = const Value.absent(),
                 Value<int> gstRateBp = const Value.absent(),
@@ -11366,6 +11426,7 @@ class $$OutletsTableTableManager
                 name: name,
                 address: address,
                 gstin: gstin,
+                fssai: fssai,
                 phone: phone,
                 billPrefix: billPrefix,
                 gstRateBp: gstRateBp,
@@ -11379,6 +11440,7 @@ class $$OutletsTableTableManager
                 required String name,
                 Value<String> address = const Value.absent(),
                 Value<String> gstin = const Value.absent(),
+                Value<String> fssai = const Value.absent(),
                 Value<String> phone = const Value.absent(),
                 Value<String> billPrefix = const Value.absent(),
                 Value<int> gstRateBp = const Value.absent(),
@@ -11390,6 +11452,7 @@ class $$OutletsTableTableManager
                 name: name,
                 address: address,
                 gstin: gstin,
+                fssai: fssai,
                 phone: phone,
                 billPrefix: billPrefix,
                 gstRateBp: gstRateBp,

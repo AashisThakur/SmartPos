@@ -13,6 +13,8 @@ TEST_DSN = os.environ.get("MARWAR_TEST_DATABASE_URL", "dbname=marwar_pos_test")
 os.environ["MARWAR_DATABASE_URL"] = TEST_DSN
 os.environ["MARWAR_JWT_SECRET"] = "test-secret-not-for-production"
 os.environ["MARWAR_DEV_MODE"] = "0"
+ADMIN_KEY = "test-admin-key-0123"
+os.environ["MARWAR_ADMIN_KEY"] = ADMIN_KEY
 
 SERVER = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SERVER))

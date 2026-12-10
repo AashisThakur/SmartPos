@@ -283,6 +283,9 @@ class _OrderScreenState extends State<OrderScreen> {
                   } else if (_categoryId != null) {
                     items = items.where((i) => i.categoryId == _categoryId).toList();
                   }
+                  if (items.isEmpty && _query.isEmpty && _categoryId == null && snap.hasData) {
+                    return EmptyState(icon: Icons.restaurant_menu_outlined, text: context.s.t('no_menu_yet'));
+                  }
                   return GridView.builder(
                     padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                     gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(

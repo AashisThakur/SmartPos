@@ -70,7 +70,10 @@ role is allowed to use.
 - **Owner web dashboard** (server): the same numbers across all devices and
   outlets, from any browser.
 - **Settings**: GST rate (0 / 5 / 12 / 18 %), printer IP and paper width
-  (58 / 80 mm), server connection, demo data.
+  (58 / 80 mm), server connection (**Change connection** takes a new counter
+  key without losing unsent bills), and **Restaurant details**: the name,
+  address, phone, GSTIN, FSSAI number and bill prefix printed on bills. Demo
+  data can only be generated on a device that is not connected to a server.
 
 ## Offline
 

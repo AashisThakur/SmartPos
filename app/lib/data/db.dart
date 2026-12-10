@@ -19,6 +19,7 @@ class Outlets extends Table {
   TextColumn get name => text()();
   TextColumn get address => text().withDefault(const Constant(''))();
   TextColumn get gstin => text().withDefault(const Constant(''))();
+  TextColumn get fssai => text().withDefault(const Constant(''))(); // added in schema 2
   TextColumn get phone => text().withDefault(const Constant(''))();
   TextColumn get billPrefix => text().withDefault(const Constant('INV'))();
   IntColumn get gstRateBp => integer().withDefault(const Constant(500))();
@@ -344,7 +345,7 @@ class AppDatabase extends _$AppDatabase {
       ));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -368,6 +369,9 @@ class AppDatabase extends _$AppDatabase {
               'CREATE INDEX idx_outbox_pending ON sync_outbox (sent_at, created_at)');
           await customStatement(
               'CREATE INDEX idx_orders_status ON orders (status, table_id)');
+        },
+        onUpgrade: (m, from, to) async {
+          if (from < 2) await m.addColumn(outlets, outlets.fssai);
         },
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');

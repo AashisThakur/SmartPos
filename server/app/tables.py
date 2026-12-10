@@ -12,7 +12,7 @@ from typing import Any, Dict
 SPECS: Dict[str, tuple] = {
     "outlets": ("master", {
         "id": "uuid", "client_id": "uuid", "name": "text", "address": "text", "gstin": "text",
-        "phone": "text", "bill_prefix": "text", "gst_rate_bp": "int", "updated_at": "ts"}),
+        "fssai": "text", "phone": "text", "bill_prefix": "text", "gst_rate_bp": "int", "updated_at": "ts"}),
     "users": ("master", {
         "id": "uuid", "client_id": "uuid", "outlet_id": "uuid", "name": "text", "role": "text",
         "pin_hash": "text", "active": "bool", "updated_at": "ts"}),

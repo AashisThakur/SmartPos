@@ -17,11 +17,12 @@ hardening, listed at the end.
 | Discounts with manager PIN | ✅ Percent or flat, reason required, approver recorded | `settle_dialog`, `PosService.settle` |
 | GST at a configurable rate | ✅ 0/5/12/18 %; CGST/SGST split; round-off | Settings, `bill_math.dart` |
 | Void with audit | ✅ Manager PIN and reason; hash-chained audit log | `bills_screen`, `audit_screen` |
+| New restaurant onboarding | ✅ Admin page creates the restaurant, outlet (GSTIN, FSSAI, bill prefix) and first owner; a counter joins from one link and replaces the demo data; owners edit restaurant details | `server/app/admin.py`, `/admin`, `SyncService.connect` |
 | Menu and table setup | ✅ Add and edit dishes, categories and tables; paste a menu from Excel/CSV with a preview; switch off instead of delete; audited and synced | `menu_screen`, `table_setup_screen`, `menu_import.dart` |
 | Roles: owner, manager, cashier, captain | ✅ PIN login, per-role navigation and permissions | `Perms` |
 | Thermal printing | 🟡 ESC/POS generation and preview done; LAN printing done; Bluetooth/USB not yet | `app/lib/printing` |
 | Offline sync | ✅ Outbox, idempotent push, pull, bill-number blocks, day-4 warning; tested end to end against the real server | `sync_service.dart`, `e2e_sync_test.dart` |
-| Backend, PostgreSQL, multi-client separation | ✅ FastAPI, RLS, insert-only triggers, 53 tests | `server/` |
+| Backend, PostgreSQL, multi-client separation | ✅ FastAPI, RLS, insert-only triggers, 68 tests | `server/` |
 | Owner dashboard (sales, items, hours, staff) | ✅ In the app and on the web | `dashboard_screen`, `server/web` |
 | End-of-day report | ✅ In the app (with print) and on the web | `eod_screen`, `/reports/eod` |
 | UPI payments | 🟡 Demo QR only (as planned: wired in M6) | `settle_dialog` |

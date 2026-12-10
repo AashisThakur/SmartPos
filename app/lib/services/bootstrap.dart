@@ -36,6 +36,7 @@ Future<void> importSeed(AppDatabase db, Map<String, dynamic> seed) async {
           name: o['name'],
           address: o['address'] ?? '',
           gstin: o['gstin'] ?? '',
+          fssai: o['fssai'] ?? '',
           phone: o['phone'] ?? '',
           billPrefix: o['bill_prefix'] ?? 'INV',
           gstRateBp: o['gst_rate_bp'] ?? 500,

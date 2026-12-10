@@ -44,6 +44,7 @@ NOLOGIN role `marwar_app`) and to `SET ROLE marwar_app` (any superuser, or grant
 | `MARWAR_JWT_SECRET` | `marwar-dev-secret-change-me` | HS256 signing secret — **set in production** |
 | `MARWAR_DEV_MODE` | on iff the default secret is used | enables `POST /api/v1/dev/demo-login` and the dashboard's `?demo=1` |
 | `MARWAR_CORS_ORIGINS` | `*` | comma-separated allowed origins (Flutter web build, etc.) |
+| `MARWAR_ADMIN_KEY` | unset (admin off) | opens `/admin` to create restaurants; at least 12 characters |
 | `MARWAR_DEVICE_TOKEN_DAYS` | `90` | device token lifetime |
 | `MARWAR_USER_TOKEN_HOURS` | `12` | owner/manager token lifetime |
 | `MARWAR_DB_POOL_MAX` | `16` | max DB connections |

@@ -120,56 +120,131 @@ class SyncService extends ChangeNotifier {
     final code = await db.getSetting('client_code');
     final key = await db.getSetting('enroll_key');
     if (code == null || key == null) return;
-    await _authenticate(code, key);
+    final j = await _enrol(code, key, deviceId: pos.ctx.deviceId, outletId: pos.ctx.outletId);
+    if (j['client_id'] != pos.ctx.clientId) {
+      throw SyncException('This device belongs to a different client');
+    }
+    await _saveToken(j['token'] as String);
   }
 
-  Future<String> _authenticate(String clientCode, String enrollKey) async {
+  Future<void> _saveToken(String token) async {
+    _token = token;
+    await db.setSetting('device_token', token);
+  }
+
+  /// POST /auth/device. The server answers with the restaurant (client) and
+  /// outlet this device belongs to.
+  Future<Map<String, dynamic>> _enrol(String clientCode, String enrollKey,
+      {required String deviceId, String? outletId}) async {
     final r = await _http
         .post(_u('/auth/device'),
             headers: {'Content-Type': 'application/json'},
             body: jsonEncode({
               'client_code': clientCode,
               'enroll_key': enrollKey,
-              'device_id': pos.ctx.deviceId,
+              'device_id': deviceId,
               'device_name': 'Counter',
-              'outlet_id': pos.ctx.outletId,
+              'outlet_id': ?outletId,
               'platform': kIsWeb ? 'web' : defaultTargetPlatform.name,
             }))
         .timeout(const Duration(seconds: 20));
+    if (r.statusCode == 401) throw SyncException('Wrong restaurant code or counter key');
     if (r.statusCode >= 300) throw SyncException('Enrolment failed: ${r.statusCode} ${r.body}');
-    final j = jsonDecode(r.body) as Map<String, dynamic>;
-    if (j['client_id'] != pos.ctx.clientId) {
-      throw SyncException('This device belongs to a different client');
-    }
-    _token = j['token'] as String;
-    await db.setSetting('device_token', _token!);
-    return _token!;
+    return jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
   }
 
-  /// Enrols this device with a server. Removes local demo transactions so
-  /// bill numbers come from server-reserved blocks from now on.
-  Future<void> connect({required String url, required String clientCode, required String enrollKey}) async {
+  /// Connects this device to a restaurant on a server. Returns true when the
+  /// device now belongs to a different restaurant than before (whoever is
+  /// signed in should sign in again).
+  ///
+  /// - Already connected to the same restaurant (new key or server address):
+  ///   the device keeps its id and its unsent bills.
+  /// - Otherwise this is a new device on the server: fresh id, fresh audit
+  ///   chain, server-reserved bill numbers; local demo bills are removed. When
+  ///   the restaurant is a different one, its staff, menu and tables replace
+  ///   the demo ones, downloaded first so a failed download changes nothing.
+  Future<bool> connect({required String url, required String clientCode, required String enrollKey}) async {
+    final code = clientCode.trim().toUpperCase(), key = enrollKey.trim();
+    final oldUrl = serverUrl, oldToken = _token;
+    var saved = false; // after this the new connection is stored: no rollback
     serverUrl = url.trim();
-    // An enrolled tablet is a new device on the server: fresh id, fresh
-    // audit chain, server-reserved bill numbers.
-    final oldCtx = pos.ctx;
-    pos.ctx = DeviceContext(clientId: oldCtx.clientId, outletId: oldCtx.outletId, deviceId: newId());
     try {
-      await _authenticate(clientCode.trim(), enrollKey.trim());
+      if (!standalone && code == (await db.getSetting('client_code'))?.toUpperCase()) {
+        final j = await _enrol(code, key, deviceId: pos.ctx.deviceId, outletId: pos.ctx.outletId);
+        if (j['client_id'] != pos.ctx.clientId) throw SyncException('This device belongs to a different client');
+        await _saveToken(j['token'] as String);
+        await _saveConnection(code, key);
+        saved = true;
+        await syncNow(throwErrors: true);
+        return false;
+      }
+
+      final deviceId = newId();
+      final j = await _enrol(code, key, deviceId: deviceId, outletId: pos.ctx.outletId);
+      final clientId = j['client_id'] as String;
+      final outletId = (j['outlet_id'] as String?) ?? pos.ctx.outletId;
+      final switching = clientId != pos.ctx.clientId;
+      _token = j['token'] as String;
+      Map<String, dynamic>? first;
+      if (switching) {
+        first = await _json(_http.get(_u('/sync/pull', {'since': ''}), headers: _headers));
+        final users = ((first['changes'] as Map?)?['users'] as List?) ?? const [];
+        if (!users.any((u) => (u as Map)['active'] == true)) {
+          throw SyncException('This restaurant has no staff yet');
+        }
+      }
+      final ctx = DeviceContext(clientId: clientId, outletId: outletId, deviceId: deviceId);
+      await db.transaction(() async {
+        await resetTransactions(db);
+        if (switching) {
+          await _replaceRestaurant(ctx, (j['client'] as Map?)?.cast<String, dynamic>() ?? {'name': code, 'code': code});
+        }
+        await db.setSetting('client_id', clientId);
+        await db.setSetting('outlet_id', outletId);
+        await db.setSetting('device_id', deviceId);
+        await db.setSetting('device_token', _token!);
+        await db.setSetting('pull_cursor', '');
+        await _saveConnection(code, key);
+        if (first != null) await _applyPull(first);
+      });
+      saved = true;
+      pos.ctx = ctx;
+      standalone = false;
+      await syncNow(throwErrors: true);
+      _startTimer();
+      return switching;
     } catch (_) {
-      pos.ctx = oldCtx;
+      if (!saved) {
+        serverUrl = oldUrl;
+        _token = oldToken;
+      }
       rethrow;
     }
-    await resetTransactions(db);
-    await db.setSetting('device_id', pos.ctx.deviceId);
+  }
+
+  Future<void> _saveConnection(String code, String key) async {
     await db.setSetting('server_url', serverUrl!);
-    await db.setSetting('client_code', clientCode.trim());
-    await db.setSetting('enroll_key', enrollKey.trim());
+    await db.setSetting('client_code', code);
+    await db.setSetting('enroll_key', key);
     await db.setSetting('standalone', '0');
-    await db.setSetting('pull_cursor', '');
-    standalone = false;
-    await syncNow(throwErrors: true);
-    _startTimer();
+  }
+
+  /// Removes the previous restaurant's staff, menu and tables (transactions are
+  /// already gone) and records the new restaurant and this device.
+  Future<void> _replaceRestaurant(DeviceContext ctx, Map<String, dynamic> client) async {
+    final tables = <TableInfo>[db.items, db.categories, db.restaurantTables, db.users, db.devices, db.outlets, db.clients];
+    for (final TableInfo t in tables) {
+      await db.customStatement('DELETE FROM ${t.actualTableName}');
+    }
+    await db.into(db.clients).insert(Client(
+        id: ctx.clientId, name: '${client['name'] ?? client['code']}', code: '${client['code'] ?? ''}'));
+    await db.into(db.devices).insert(Device(
+        id: ctx.deviceId,
+        clientId: ctx.clientId,
+        outletId: ctx.outletId,
+        name: 'Counter',
+        platform: kIsWeb ? 'web' : defaultTargetPlatform.name));
+    db.notifyUpdates({for (final TableInfo t in tables) TableUpdate.onTable(t)});
   }
 
   Future<void> disconnect() async {
@@ -274,10 +349,25 @@ class SyncService extends ChangeNotifier {
   Future<void> _pull() async {
     final since = await db.getSetting('pull_cursor') ?? '';
     final res = await _json(_http.get(_u('/sync/pull', {'since': since}), headers: _headers));
+    await db.transaction(() => _applyPull(res));
+  }
+
+  /// Writes a pull response; the caller runs it inside a transaction.
+  Future<void> _applyPull(Map<String, dynamic> res) async {
     final ch = (res['changes'] as Map<String, dynamic>?) ?? const {};
-    List<Map<String, dynamic>> rows(String k) => ((ch[k] as List?) ?? const []).cast<Map<String, dynamic>>();
+    // optional text columns may be NULL on the server; the device stores ''
+    const blanks = {
+      'outlets': ['address', 'gstin', 'fssai', 'phone'],
+      'restaurant_tables': ['area'],
+      'categories': ['name_hi'],
+      'items': ['name_hi'],
+    };
+    List<Map<String, dynamic>> rows(String k) => [
+          for (final r in ((ch[k] as List?) ?? const []).cast<Map<String, dynamic>>())
+            {...r, for (final c in blanks[k] ?? const <String>[]) if (r[c] == null) c: ''}
+        ];
     const s = syncSerializer;
-    await db.transaction(() async {
+    {
       for (final r in rows('outlets')) {
         await db.into(db.outlets).insertOnConflictUpdate(Outlet.fromJson(r, serializer: s));
       }
@@ -295,7 +385,7 @@ class SyncService extends ChangeNotifier {
       }
       await _applyRunningOrders(rows('orders'), rows('kots'), rows('order_lines'));
       await db.setSetting('pull_cursor', res['server_time'] as String);
-    });
+    }
   }
 
   /// Applies running orders from the other devices of this client, so every

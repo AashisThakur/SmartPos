@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 
 import '../core/bill_math.dart';
 import '../core/format.dart';
+import '../core/gstin.dart';
 import '../core/menu_import.dart';
 import '../data/db.dart';
 
@@ -1096,6 +1097,54 @@ class PosService {
 
     await db.transaction(run);
     return res;
+  }
+
+  /// Restaurant details printed on bills. Owners only. GSTIN and FSSAI are
+  /// checked when they change, so an older value never blocks other edits.
+  Future<Outlet> updateOutlet(
+    User by, {
+    required String name,
+    required String address,
+    required String phone,
+    required String gstin,
+    required String fssai,
+    required String billPrefix,
+  }) async {
+    if (by.role != 'owner') throw PosException('permission_denied');
+    return db.transaction(() async {
+      final o = await outlet();
+      final u = o.copyWith(
+        name: name.trim().replaceAll(RegExp(r'\s+'), ' '),
+        address: address.trim(),
+        phone: phone.trim(),
+        gstin: gstin.trim().toUpperCase().replaceAll(' ', ''),
+        fssai: fssai.trim().replaceAll(' ', ''),
+        billPrefix: billPrefix.trim().toUpperCase(),
+        updatedAt: now(),
+      );
+      if (u.name.isEmpty || u.name.length > 60) throw PosException('outlet_name_required');
+      if (u.address.length > 200 || u.phone.length > 30) throw PosException('outlet_text_too_long');
+      if (u.gstin != o.gstin && u.gstin.isNotEmpty && !gstinValid(u.gstin)) throw PosException('gstin_invalid');
+      if (u.fssai != o.fssai && u.fssai.isNotEmpty && !fssaiValid(u.fssai)) throw PosException('fssai_invalid');
+      if (u.billPrefix != o.billPrefix && !RegExp(r'^[A-Z0-9]{1,8}$').hasMatch(u.billPrefix)) {
+        throw PosException('bill_prefix_invalid');
+      }
+      Map<String, Object?> f(Outlet x) => {
+            'name': x.name,
+            'address': x.address,
+            'phone': x.phone,
+            'gstin': x.gstin,
+            'fssai': x.fssai,
+            'bill_prefix': x.billPrefix,
+          };
+      final keys = _changed(f(o), f(u));
+      if (keys.isEmpty) return o;
+      await db.update(db.outlets).replace(u);
+      await _enqueue('outlets', u.id, 'upsert', u);
+      await audit(by.id, 'outlet_updated', 'outlets', o.id,
+          before: {for (final k in keys) k: f(o)[k]}, after: {for (final k in keys) k: f(u)[k]});
+      return u;
+    });
   }
 
   Future<void> updateGstRate(int bp, User by) {

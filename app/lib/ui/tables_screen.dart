@@ -67,6 +67,8 @@ class TablesScreen extends StatelessWidget {
                     label: Text(s.t('new_takeaway')),
                   ),
                 ]),
+                if (tables.isEmpty && takeaways.isEmpty)
+                  EmptyState(icon: Icons.table_restaurant_outlined, text: s.t('no_tables_yet')),
                 if (takeaways.isNotEmpty) ...[
                   _AreaTitle(s.t('takeaway')),
                   Wrap(spacing: 16, runSpacing: 16, children: [

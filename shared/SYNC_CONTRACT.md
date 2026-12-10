@@ -58,7 +58,8 @@ Integrity rules:
 
 ## Auth
 
-`POST /api/v1/auth/device` body `{client_code, enroll_key, device_id, device_name, outlet_id, platform}` → `{token, client_id, server_time}`.
+`POST /api/v1/auth/device` body `{client_code, enroll_key, device_id, device_name, outlet_id?, platform}` → `{token, client_id, outlet_id, client: {id, name, code}, server_time}`.
+`outlet_id` may be left out (a counter joining a new restaurant does not know it); a missing or foreign one gives the restaurant's first outlet. When `client_id` differs from the device's, the device downloads the restaurant (`pull` with an empty cursor) and only then replaces its local staff, menu, tables and outlet; a device already enrolled with the same client code keeps its id and unsent changes.
 
 `POST /api/v1/auth/login` body `{client_code, user_name, pin}` (owner/manager only) → `{token, client_id, user: {id,name,role}}`.
 

@@ -87,6 +87,7 @@ List<RLine> billReceipt({
     if (outlet.address.isNotEmpty) RLine(outlet.address, align: RAlign.center),
     if (outlet.phone.isNotEmpty) RLine('Ph: ${outlet.phone}', align: RAlign.center),
     if (outlet.gstin.isNotEmpty) RLine('GSTIN: ${outlet.gstin}', align: RAlign.center),
+    if (outlet.fssai.isNotEmpty) RLine('FSSAI Lic. No: ${outlet.fssai}', align: RAlign.center),
     const RLine('TAX INVOICE', bold: true, align: RAlign.center),
     if (duplicate) const RLine('** DUPLICATE **', align: RAlign.center),
     if (voided != null) const RLine('*** VOID ***', bold: true, big: true, align: RAlign.center),

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Marwar POS · Restaurants</title>
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="app.css">
+  <style>
+    .adm { max-width: 1180px; margin: 0 auto; padding: 28px 24px 60px; display: grid; gap: 20px; }
+    .adm-top { display: flex; align-items: center; gap: 14px; }
+    .adm-top img { border-radius: 10px; }
+    .adm-top h1 { font-size: 22px; }
+    .adm-top .spacer { flex: 1; }
+    .adm-grid { display: grid; gap: 20px; }
+    .new-card { max-width: 760px; }
+    form.stack { display: grid; gap: 12px; }
+    form.stack label { display: grid; gap: 5px; font-weight: 600; font-size: 13px; color: var(--ink-2); }
+    form.stack input, form.stack select { padding: 9px 12px; font-size: 14px; width: 100%; min-width: 0; }
+    form.stack .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    form.stack .row > label { min-width: 0; }
+    form.stack .actions { display: flex; gap: 12px; align-items: center; }
+    form.stack fieldset { border: 0; padding: 0; margin: 6px 0 0; display: grid; gap: 12px; }
+    form.stack legend { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+    .hint { font-weight: 400; color: var(--muted); font-size: 12px; }
+    input.bad { border-color: var(--bad); box-shadow: 0 0 0 3px var(--bad-50); }
+    .handover { background: var(--good-50); border: 1px solid #cfe5d7; border-radius: var(--radius); padding: 18px 20px; display: grid; gap: 10px; }
+    .handover h3 { color: var(--good); font-size: 16px; }
+    .copyrow { display: grid; grid-template-columns: 150px 1fr auto; gap: 10px; align-items: center; }
+    .copyrow code { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; font-size: 13px; overflow-wrap: anywhere; }
+    .lock { max-width: 420px; margin: 12vh auto 0; }
+  </style>
+</head>
+<body>
+  <section id="lock" class="lock card" hidden>
+    <form id="key-form" class="stack" autocomplete="off">
+      <div class="adm-top"><img src="logo.svg" alt="" width="36" height="36"><h1>Restaurants admin</h1></div>
+      <p class="muted">For the Marwar POS team. Enter the admin key (the <code>MARWAR_ADMIN_KEY</code> setting of the server).</p>
+      <label>Admin key<input id="key" type="password" required autocomplete="off"></label>
+      <p id="key-error" class="form-error" role="alert"></p>
+      <button class="btn btn-primary btn-block" type="submit">Open</button>
+    </form>
+  </section>
+
+  <div id="main" class="adm" hidden>
+    <div class="adm-top">
+      <img src="logo.svg" alt="" width="36" height="36">
+      <div><h1>Restaurants</h1><p class="muted small">Create a restaurant, then send the owner its counter link.</p></div>
+      <div class="spacer"></div>
+      <a class="btn" href="/">Owner dashboard</a>
+      <button id="lock-btn" class="btn" type="button">Lock</button>
+    </div>
+
+    <div id="handover" class="handover" hidden></div>
+
+    <div class="adm-grid">
+      <section class="card new-card">
+        <div class="card-head"><h3>New restaurant</h3><span class="sub">The owner adds the menu, tables and staff from the counter.</span></div>
+        <form id="new-form" class="stack" autocomplete="off" novalidate>
+          <label>Restaurant name<input name="name" required maxlength="60" placeholder="Shree Annapurna Bhojnalaya"></label>
+          <div class="row">
+            <label>Code <span class="hint">used to sign in; blank = from name</span><input name="code" maxlength="32" placeholder="ANNAPURNA" style="text-transform:uppercase"></label>
+            <label>Bill prefix <span class="hint">blank = from code</span><input name="bill_prefix" maxlength="8" placeholder="ANP" style="text-transform:uppercase"></label>
+          </div>
+          <fieldset>
+            <legend>Outlet (printed on bills)</legend>
+            <label>Outlet name <span class="hint">blank = restaurant name</span><input name="outlet_name" maxlength="60" placeholder="Annapurna, MI Road"></label>
+            <label>Address<input name="address" maxlength="200" placeholder="12 MI Road, Jaipur 302001"></label>
+            <div class="row">
+              <label>Phone<input name="phone" maxlength="30" inputmode="tel" placeholder="+91 98290 00000"></label>
+              <label>GST rate
+                <select name="gst_rate_bp"><option value="500" selected>5 % (most restaurants)</option><option value="1800">18 %</option><option value="1200">12 %</option><option value="0">0 %</option></select>
+              </label>
+            </div>
+            <div class="row">
+              <label>GSTIN <span class="hint">optional</span><input name="gstin" maxlength="15" placeholder="08ABCDE1234F1Z0" style="text-transform:uppercase"></label>
+              <label>FSSAI licence <span class="hint">optional</span><input name="fssai" maxlength="14" inputmode="numeric" placeholder="14 digits"></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>First owner</legend>
+            <div class="row">
+              <label>Owner name<input name="owner_name" required maxlength="40" placeholder="Ramesh"></label>
+              <label>4-digit PIN<input name="owner_pin" required maxlength="4" inputmode="numeric" type="password" placeholder="••••"></label>
+            </div>
+          </fieldset>
+          <div class="actions"><button class="btn btn-primary" type="submit">Create restaurant</button>
+          <p id="new-error" class="form-error" role="alert"></p></div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h3>All restaurants</h3><span id="count" class="sub"></span></div>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Restaurant</th><th>Code</th><th class="num">Staff</th><th class="num">Dishes</th><th class="num">Tables</th><th class="num">Counters</th><th class="num">Bills</th><th>Last seen</th><th></th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+  <script src="admin.js"></script>
+</body>
+</html>

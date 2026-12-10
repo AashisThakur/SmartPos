@@ -9,7 +9,7 @@ for the token's `client_id`.
 
 | Method | Path | Body | Returns |
 |---|---|---|---|
-| POST | `/auth/device` | `{client_code, enroll_key, device_id, device_name, outlet_id, platform}` | `{token, client_id, server_time}`; device token, valid 90 days |
+| POST | `/auth/device` | `{client_code, enroll_key, device_id, device_name, outlet_id?, platform}` | `{token, client_id, outlet_id, client:{id,name,code}, server_time}`; device token, valid 90 days. `outlet_id` is optional: missing or not this restaurant's gives its first outlet |
 | POST | `/auth/login` | `{client_code, user_name, pin}` | `{token, client_id, user:{id,name,role}}`; owner or manager only, valid 12 h |
 | GET | `/me` | none | Current user/device, client and outlets |
 | POST | `/dev/demo-login` | none | Dev mode only: an owner token for the demo dashboard |
@@ -19,12 +19,23 @@ for the token's `client_id`.
 | Method | Path | Notes |
 |---|---|---|
 | POST | `/sync/push` | `{device_id, changes:[{change_id, entity, op, payload, created_at}]}` → `{accepted[], rejected[{change_id,error}], server_time}`. Idempotent by `change_id`. A bill must arrive in the same batch as all of its `bill_lines`; the server recomputes the maths and rejects mismatches. |
-| GET | `/sync/pull?since=<ISO>` | `{server_time, changes:{outlets, users, restaurant_tables, categories, items}}` |
+| GET | `/sync/pull?since=<ISO>` | `{server_time, changes:{outlets, users, restaurant_tables, categories, items, orders, kots, order_lines}}`; orders and their lines only while open |
 | POST | `/bill-blocks/reserve` | `{outlet_id, device_id, fy, size}` → `{id, fy, start_no, end_no}`; blocks never overlap |
 
 Entity rules: insert-only entities use `ON CONFLICT (id) DO NOTHING`. `orders` and
 `order_lines` keep the newer `updated_at`. Master data is last-write-wins by server
 receipt time. A payload whose `client_id` differs from the token's is rejected.
+
+## Admin (header `X-Admin-Key`)
+
+Switched off (404) unless the server has `MARWAR_ADMIN_KEY` set (12+ characters). The
+page at `/admin` uses these endpoints.
+
+| Method | Path | Body | Returns |
+|---|---|---|---|
+| GET | `/admin/clients` | none | Every restaurant with its counter key and counts: outlets, active staff, dishes, tables, counters, bills, last seen |
+| POST | `/admin/clients` | `{name, code?, outlet_name?, address?, phone?, gstin?, fssai?, bill_prefix?, gst_rate_bp, owner_name, owner_pin}` | `201 {id, name, code, enroll_key, outlet_id, bill_prefix, owner}`. Creates the client, its outlet and first owner in one transaction. Errors: `400 {field, message}`, `409` code taken |
+| POST | `/admin/clients/{id}/enroll-key` | none | `{code, enroll_key}`: a new counter key; the old one stops enrolling counters |
 
 ## Reports (owner or manager token)
 

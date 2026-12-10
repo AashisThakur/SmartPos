@@ -13,6 +13,8 @@ class DemoDataGenerator {
 
   Future<int> generate({int days = 14, void Function(double)? onProgress}) async {
     final db = pos.db;
+    // never on a counter connected to a real restaurant: the bills would sync
+    if (await db.getSetting('standalone') == '0') throw PosException('demo_needs_standalone');
     final hasBills = await (db.select(db.bills)..limit(1)).get();
     if (hasBills.isNotEmpty) throw PosException('bills_exist');
 
