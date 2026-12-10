@@ -39,6 +39,14 @@ role is allowed to use.
   Use the arrows to see past days, and **Print day-end report** to print it.
 - **Menu**: change a price (old bills keep their price; the change is recorded)
   or switch a dish off when it runs out.
+- **Staff**: **Add staff** with a name, role and 4-digit PIN; **Edit staff** to
+  change the name, role or PIN (leave the PIN blank to keep it); switch someone
+  off when they leave (they disappear from the sign-in screen, their past bills
+  stay). Managers manage cashiers and captains; only an owner changes managers
+  and owners. Managers and owners need different PINs, because approvals use the
+  PIN alone, so promoting someone or switching a manager back on asks for a new
+  PIN. Nobody can switch themselves off or change their own role. Changes reach
+  the other counters and the web dashboard on the next sync.
 - **Audit**: every sensitive action with before/after values. The banner confirms
   the hash chain is intact.
 

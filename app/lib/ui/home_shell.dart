@@ -12,6 +12,7 @@ import 'login_screen.dart';
 import 'menu_screen.dart';
 import 'order_screen.dart';
 import 'settings_screen.dart';
+import 'staff_screen.dart';
 import 'tables_screen.dart';
 import 'theme.dart';
 import 'widgets/common.dart';
@@ -30,6 +31,7 @@ final _dests = <_Dest>[
   _Dest('nav_dashboard', Icons.insights_outlined, () => const DashboardScreen(), minRole: 'manager'),
   _Dest('nav_reports', Icons.summarize_outlined, () => const EodScreen(), minRole: 'manager'),
   _Dest('nav_menu', Icons.restaurant_menu_outlined, () => const MenuScreen(), minRole: 'manager'),
+  _Dest('nav_staff', Icons.badge_outlined, () => const StaffScreen(), minRole: 'manager'),
   _Dest('nav_audit', Icons.policy_outlined, () => const AuditScreen(), minRole: 'manager'),
   _Dest('nav_settings', Icons.tune_outlined, () => const SettingsScreen()),
 ];

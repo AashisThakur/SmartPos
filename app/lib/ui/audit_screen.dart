@@ -43,6 +43,8 @@ class _AuditScreenState extends State<AuditScreen> {
     'kot_item_cancelled': (Icons.remove_shopping_cart_outlined, Brand.danger),
     'item_updated': (Icons.edit_outlined, Color(0xFF2477BD)),
     'gst_rate_changed': (Icons.percent, Color(0xFF8455C7)),
+    'user_added': (Icons.person_add_alt_1_outlined, Color(0xFF2477BD)),
+    'user_updated': (Icons.manage_accounts_outlined, Color(0xFF8455C7)),
     'login': (Icons.login, Brand.muted),
   };
 

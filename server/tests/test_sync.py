@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 import psycopg2
 import pytest
 
-from app.util import IST, iso
+from app.util import IST, iso, pin_hash
 from tests.conftest import (CLIENT_ID, DEVICE_ID, ITEMS, OUTLET_ID, SHK_DEVICE, SHK_ID, USERS, change,
                             ist, make_bill, new_device, new_id, payment, push)
 
@@ -215,6 +215,23 @@ def test_running_orders_are_shared_between_devices(client, device_h):
     r2 = client.get("/api/v1/sync/pull", params={"since": r["server_time"]}, headers=other_h).json()["changes"]
     assert [(o["id"], o["status"]) for o in r2["orders"]] == [(open_id, "billed")]
     assert r2["kots"] == [] and r2["order_lines"] == []
+
+
+def test_staff_added_on_a_counter_can_use_the_dashboard(client, device_h):
+    """Staff screen: a manager added on a device signs in on the web; switched off, they cannot."""
+    uid = new_id()
+    user = {"id": uid, "client_id": CLIENT_ID, "outlet_id": OUTLET_ID, "name": "Kavita M", "role": "manager",
+            "pin_hash": pin_hash(uid, "8181"), "active": True, "updated_at": iso(datetime.now(IST))}
+    assert not push(client, device_h, [change("users", user, "upsert")])["rejected"]
+    login = {"client_code": "MARWAR", "user_name": "kavita m", "pin": "8181"}
+    assert client.post("/api/v1/auth/login", json=login).status_code == 200
+    assert client.post("/api/v1/auth/login", json=dict(login, pin="8182")).status_code == 401
+    # other counters get the new person on their next pull
+    names = {u["name"] for u in client.get("/api/v1/sync/pull", headers=device_h).json()["changes"]["users"]}
+    assert "Kavita M" in names
+    off = dict(user, active=False, updated_at=iso(datetime.now(IST)))
+    assert not push(client, device_h, [change("users", off, "upsert")])["rejected"]
+    assert client.post("/api/v1/auth/login", json=login).status_code == 401
 
 
 def test_pull_is_tenant_scoped(client, shk_device_h):

@@ -50,6 +50,13 @@ class Perms {
   static bool canApprove(String role) => rank(role) >= 2;
   static bool canSeeReports(String role) => rank(role) >= 2;
   static bool canEditMenu(String role) => rank(role) >= 2;
+  static bool canManageStaff(String role) => rank(role) >= 2;
+
+  /// Owners manage everyone; managers manage cashiers and captains.
+  static bool canManageRole(String actorRole, String targetRole) =>
+      actorRole == 'owner' || (canManageStaff(actorRole) && rank(targetRole) < rank('manager'));
+
+  static const roles = ['owner', 'manager', 'cashier', 'captain'];
 }
 
 class PosException implements Exception {
@@ -191,6 +198,94 @@ class PosService {
       return u;
     }
     return null;
+  }
+
+  // ------------------------------------------------------------------ staff
+
+  /// Everyone, active first, then by role (owner → captain) and name.
+  Stream<List<User>> watchStaff() => db.select(db.users).watch().map((all) => [...all]
+    ..sort((a, b) {
+      if (a.active != b.active) return a.active ? -1 : 1;
+      final r = Perms.rank(b.role).compareTo(Perms.rank(a.role));
+      return r != 0 ? r : a.name.toLowerCase().compareTo(b.name.toLowerCase());
+    }));
+
+  /// Adds a staff member who can sign in with [pin] (4 digits).
+  Future<User> addStaff({required String name, required String role, required String pin, required User by}) {
+    return db.transaction(() async {
+      final u = User(
+        id: newId(),
+        clientId: ctx.clientId,
+        outletId: ctx.outletId,
+        name: name.trim(),
+        role: role,
+        pinHash: '',
+        active: true,
+        updatedAt: now(),
+      );
+      await _checkStaff(u, by, pin: pin, old: null);
+      final row = u.copyWith(pinHash: hashPin(u.id, pin));
+      await db.into(db.users).insert(row);
+      await _enqueue('users', row.id, 'upsert', row);
+      await audit(by.id, 'user_added', 'users', row.id, after: {'name': row.name, 'role': row.role});
+      return row;
+    });
+  }
+
+  /// Changes a staff member. A null [pin] keeps the current PIN. Nobody can
+  /// switch themselves off or change their own role, so an owner always remains.
+  Future<User> updateStaff(User user, User by, {String? name, String? role, String? pin, bool? active}) {
+    return db.transaction(() async {
+      final current = await (db.select(db.users)..where((u) => u.id.equals(user.id))).getSingle();
+      if (!Perms.canManageRole(by.role, current.role)) throw PosException('permission_denied');
+      final u = current.copyWith(
+        name: name?.trim() ?? current.name,
+        role: role ?? current.role,
+        active: active ?? current.active,
+        pinHash: pin == null ? current.pinHash : hashPin(current.id, pin),
+        updatedAt: now(),
+      );
+      if (current.id == by.id && (u.role != current.role || !u.active)) {
+        throw PosException('cannot_change_self');
+      }
+      await _checkStaff(u, by, pin: pin, old: current);
+      final pinChanged = u.pinHash != current.pinHash;
+      if (u == current.copyWith(updatedAt: u.updatedAt)) return current; // nothing changed
+      await db.update(db.users).replace(u);
+      await _enqueue('users', u.id, 'upsert', u);
+      // Never log the PIN or its hash; only that it changed.
+      await audit(by.id, 'user_updated', 'users', u.id,
+          before: {'name': current.name, 'role': current.role, 'active': current.active},
+          after: {'name': u.name, 'role': u.role, 'active': u.active, if (pinChanged) 'pin_changed': true});
+      return u;
+    });
+  }
+
+  /// Validates [u] as it will be saved. [old] is the stored row (null when adding).
+  Future<void> _checkStaff(User u, User by, {required String? pin, required User? old}) async {
+    if (!Perms.canManageRole(by.role, u.role) || !Perms.roles.contains(u.role)) {
+      throw PosException('permission_denied');
+    }
+    if (u.name.isEmpty || u.name.length > 40) throw PosException('staff_name_required');
+    if ((old == null || pin != null) && (pin == null || !RegExp(r'^\d{4}$').hasMatch(pin))) {
+      throw PosException('pin_4_digits');
+    }
+    if (!u.active) return;
+    final others = (await activeUsers()).where((o) => o.id != u.id).toList();
+    if (others.any((o) => o.name.toLowerCase() == u.name.toLowerCase())) throw PosException('staff_name_taken');
+    // Approvals are by PIN alone, so active managers and owners need distinct PINs.
+    // PINs are hashed per user, so an existing PIN cannot be compared: whoever
+    // becomes an active approver (promoted or switched back on) needs a new PIN.
+    if (Perms.canApprove(u.role)) {
+      final wasApprover = old != null && old.active && Perms.canApprove(old.role);
+      if (pin == null) {
+        if (!wasApprover) throw PosException('new_pin_needed');
+        return;
+      }
+      if (others.any((o) => Perms.canApprove(o.role) && o.pinHash == hashPin(o.id, pin))) {
+        throw PosException('approver_pin_taken');
+      }
+    }
   }
 
   // ------------------------------------------------------------------ queries
