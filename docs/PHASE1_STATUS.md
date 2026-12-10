@@ -17,10 +17,11 @@ hardening, listed at the end.
 | Discounts with manager PIN | ✅ Percent or flat, reason required, approver recorded | `settle_dialog`, `PosService.settle` |
 | GST at a configurable rate | ✅ 0/5/12/18 %; CGST/SGST split; round-off | Settings, `bill_math.dart` |
 | Void with audit | ✅ Manager PIN and reason; hash-chained audit log | `bills_screen`, `audit_screen` |
+| Menu and table setup | ✅ Add and edit dishes, categories and tables; paste a menu from Excel/CSV with a preview; switch off instead of delete; audited and synced | `menu_screen`, `table_setup_screen`, `menu_import.dart` |
 | Roles: owner, manager, cashier, captain | ✅ PIN login, per-role navigation and permissions | `Perms` |
 | Thermal printing | 🟡 ESC/POS generation and preview done; LAN printing done; Bluetooth/USB not yet | `app/lib/printing` |
 | Offline sync | ✅ Outbox, idempotent push, pull, bill-number blocks, day-4 warning; tested end to end against the real server | `sync_service.dart`, `e2e_sync_test.dart` |
-| Backend, PostgreSQL, multi-client separation | ✅ FastAPI, RLS, insert-only triggers, 50 tests | `server/` |
+| Backend, PostgreSQL, multi-client separation | ✅ FastAPI, RLS, insert-only triggers, 53 tests | `server/` |
 | Owner dashboard (sales, items, hours, staff) | ✅ In the app and on the web | `dashboard_screen`, `server/web` |
 | End-of-day report | ✅ In the app (with print) and on the web | `eod_screen`, `/reports/eod` |
 | UPI payments | 🟡 Demo QR only (as planned: wired in M6) | `settle_dialog` |
@@ -59,6 +60,8 @@ hardening, listed at the end.
    "close block" record so the gap can be explained to an auditor.
 6. **Menu edits on the device** sync last-write-wins by server time, as the brief
    specifies. Two managers editing the same dish offline: the later sync wins.
+   Dish, category and table names are checked for duplicates on the device only,
+   so two counters adding the same new dish while offline end up with two.
 7. **Order-line cancellations made on two devices for the same table** keep the
    newer `updated_at`. In the MVP one device owns each table.
 

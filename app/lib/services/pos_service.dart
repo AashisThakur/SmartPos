@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 
 import '../core/bill_math.dart';
 import '../core/format.dart';
+import '../core/menu_import.dart';
 import '../data/db.dart';
 
 /// Serialises rows for the sync API: ISO-8601 UTC timestamps, plain bools/ints.
@@ -73,6 +74,19 @@ class KotTicket {
   final String tableLabel;
   final String orderType;
   final List<OrderLine> lines;
+}
+
+class MenuImportResult {
+  int categoriesAdded = 0, categoriesUpdated = 0, dishesAdded = 0, dishesUpdated = 0, dishesUnchanged = 0;
+  int pricesChanged = 0;
+  bool get anyChange => categoriesAdded + categoriesUpdated + dishesAdded + dishesUpdated > 0;
+  Map<String, int> toJson() => {
+        'categories_added': categoriesAdded,
+        'categories_updated': categoriesUpdated,
+        'dishes_added': dishesAdded,
+        'dishes_updated': dishesUpdated,
+        'prices_changed': pricesChanged,
+      };
 }
 
 class BillResult {
@@ -290,8 +304,8 @@ class PosService {
 
   // ------------------------------------------------------------------ queries
 
-  Stream<List<DiningTable>> watchTables() => (db.select(db.restaurantTables)
-        ..where((t) => t.active.equals(true) & t.outletId.equals(ctx.outletId))
+  Stream<List<DiningTable>> watchTables({bool activeOnly = true}) => (db.select(db.restaurantTables)
+        ..where((t) => (activeOnly ? t.active.equals(true) : const Constant(true)) & t.outletId.equals(ctx.outletId))
         ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]))
       .watch();
 
@@ -321,10 +335,11 @@ class PosService {
     return q.watch().map((rows) => {for (final r in rows) r.read<String>('oid'): r.read<int>('amt')});
   }
 
-  Stream<List<Category>> watchCategories() => (db.select(db.categories)
-        ..where((c) => c.active.equals(true))
-        ..orderBy([(c) => OrderingTerm.asc(c.sortOrder)]))
-      .watch();
+  Stream<List<Category>> watchCategories({bool activeOnly = true}) {
+    final q = db.select(db.categories)..orderBy([(c) => OrderingTerm.asc(c.sortOrder)]);
+    if (activeOnly) q.where((c) => c.active.equals(true));
+    return q.watch();
+  }
 
   Stream<List<MenuItem>> watchItems({bool activeOnly = true}) {
     final q = db.select(db.items)..orderBy([(i) => OrderingTerm.asc(i.sortOrder)]);
@@ -750,34 +765,337 @@ class PosService {
 
   // ------------------------------------------------------------------ menu
 
-  Future<void> updateItem(MenuItem item, User by, {int? pricePaise, bool? active}) {
+  /// Colours offered for new categories (the seed menu uses the same family).
+  static const categoryColors = [
+    '#E07A2E', '#B5452B', '#C99A3B', '#6B8E4E', '#C2477A', '#2E7DA6', '#7A1F2B', '#8455C7',
+  ];
+
+  static bool _same(String a, String b) => a.trim().toLowerCase() == b.trim().toLowerCase();
+
+  Future<int> _nextSort(TableInfo t, GeneratedColumn<int> sortCol) async {
+    final m = sortCol.max();
+    final r = await (db.selectOnly(t)..addColumns([m])).getSingle();
+    return (r.read(m) ?? 0) + 1;
+  }
+
+  /// Quick edits from the menu list: price or on/off.
+  Future<void> updateItem(MenuItem item, User by, {int? pricePaise, bool? active}) => saveMenuItem(
+        item: item,
+        name: item.name,
+        nameHi: item.nameHi,
+        categoryId: item.categoryId,
+        pricePaise: pricePaise ?? item.pricePaise,
+        isVeg: item.isVeg,
+        active: active ?? item.active,
+        by: by,
+      );
+
+  /// Adds a dish ([item] null) or changes one. Dishes are never deleted, only
+  /// switched off, so old bills and reports keep pointing at them.
+  Future<MenuItem> saveMenuItem({
+    MenuItem? item,
+    required String name,
+    String nameHi = '',
+    required String categoryId,
+    required int pricePaise,
+    bool isVeg = true,
+    bool? active,
+    required User by,
+  }) async {
     if (!Perms.canEditMenu(by.role)) throw PosException('permission_denied');
     return db.transaction(() async {
       final t = now();
-      final u = item.copyWith(
-        pricePaise: pricePaise ?? item.pricePaise,
-        active: active ?? item.active,
-        updatedAt: t,
-      );
-      await db.update(db.items).replace(u);
-      await _enqueue('items', u.id, 'upsert', u);
-      if (pricePaise != null && pricePaise != item.pricePaise) {
-        final ph = PriceChange(
-          id: newId(),
-          clientId: ctx.clientId,
-          itemId: item.id,
-          oldPricePaise: item.pricePaise,
-          newPricePaise: pricePaise,
-          changedBy: by.id,
-          changedAt: t,
-        );
-        await db.into(db.itemPriceHistory).insert(ph);
-        await _enqueue('item_price_history', ph.id, 'insert', ph);
+      final old = item == null ? null : await (db.select(db.items)..where((i) => i.id.equals(item.id))).getSingle();
+      final u = old == null
+          ? MenuItem(
+              id: newId(),
+              clientId: ctx.clientId,
+              categoryId: categoryId,
+              name: name.trim(),
+              nameHi: nameHi.trim(),
+              pricePaise: pricePaise,
+              taxRateBp: (await outlet()).gstRateBp,
+              isVeg: isVeg,
+              active: active ?? true,
+              sortOrder: await _nextSort(db.items, db.items.sortOrder),
+              updatedAt: t,
+            )
+          : old.copyWith(
+              categoryId: categoryId,
+              name: name.trim(),
+              nameHi: nameHi.trim(),
+              pricePaise: pricePaise,
+              isVeg: isVeg,
+              active: active ?? old.active,
+              updatedAt: t,
+            );
+      await _checkItem(u);
+      final before = old == null ? null : _itemFields(old);
+      final after = _itemFields(u);
+      if (before != null && _changed(before, after).isEmpty) return old!;
+      await _putItem(old, u, by);
+      if (before == null) {
+        await audit(by.id, 'item_added', 'items', u.id, after: after);
+      } else {
+        final keys = _changed(before, after);
+        await audit(by.id, 'item_updated', 'items', u.id,
+            before: {for (final k in keys) k: before[k]}, after: {for (final k in keys) k: after[k]});
       }
-      await audit(by.id, 'item_updated', 'items', item.id,
-          before: {'price_paise': item.pricePaise, 'active': item.active},
-          after: {'price_paise': u.pricePaise, 'active': u.active});
+      return u;
     });
+  }
+
+  Map<String, Object?> _itemFields(MenuItem i) => {
+        'name': i.name,
+        'name_hi': i.nameHi,
+        'category_id': i.categoryId,
+        'price_paise': i.pricePaise,
+        'is_veg': i.isVeg,
+        'active': i.active,
+      };
+
+  static List<String> _changed(Map<String, Object?> a, Map<String, Object?> b) =>
+      [for (final k in b.keys) if (a[k] != b[k]) k];
+
+  Future<void> _checkItem(MenuItem u) async {
+    if (u.name.isEmpty || u.name.length > maxDishName) throw PosException('dish_name_required');
+    if (u.nameHi.length > maxDishName) throw PosException('dish_name_required');
+    if (u.pricePaise < 0 || u.pricePaise > maxPricePaise) throw PosException('price_invalid');
+    final cat = await (db.select(db.categories)..where((c) => c.id.equals(u.categoryId))).getSingleOrNull();
+    if (cat == null) throw PosException('category_missing');
+    if (!u.active) return;
+    final others = await (db.select(db.items)..where((i) => i.active.equals(true) & i.id.isNotValue(u.id))).get();
+    if (others.any((o) => _same(o.name, u.name))) throw PosException('dish_name_taken');
+  }
+
+  Future<void> _putItem(MenuItem? old, MenuItem u, User by) async {
+    await db.into(db.items).insertOnConflictUpdate(u);
+    await _enqueue('items', u.id, 'upsert', u);
+    if (old != null && old.pricePaise != u.pricePaise) {
+      final ph = PriceChange(
+        id: newId(),
+        clientId: ctx.clientId,
+        itemId: u.id,
+        oldPricePaise: old.pricePaise,
+        newPricePaise: u.pricePaise,
+        changedBy: by.id,
+        changedAt: u.updatedAt,
+      );
+      await db.into(db.itemPriceHistory).insert(ph);
+      await _enqueue('item_price_history', ph.id, 'insert', ph);
+    }
+  }
+
+  /// Adds a category ([category] null) or changes one. Switching a category
+  /// off hides its dishes from ordering.
+  Future<Category> saveCategory({
+    Category? category,
+    required String name,
+    String nameHi = '',
+    String? color,
+    bool? active,
+    required User by,
+  }) async {
+    if (!Perms.canEditMenu(by.role)) throw PosException('permission_denied');
+    return db.transaction(() async {
+      final t = now();
+      final old = category == null
+          ? null
+          : await (db.select(db.categories)..where((c) => c.id.equals(category.id))).getSingle();
+      final u = old == null
+          ? Category(
+              id: newId(),
+              clientId: ctx.clientId,
+              name: name.trim(),
+              nameHi: nameHi.trim(),
+              color: color ?? await _nextColor(),
+              sortOrder: await _nextSort(db.categories, db.categories.sortOrder),
+              active: active ?? true,
+              updatedAt: t,
+            )
+          : old.copyWith(
+              name: name.trim(),
+              nameHi: nameHi.trim(),
+              color: color ?? old.color,
+              active: active ?? old.active,
+              updatedAt: t,
+            );
+      await _checkCategory(u);
+      Map<String, Object?> f(Category c) => {'name': c.name, 'name_hi': c.nameHi, 'color': c.color, 'active': c.active};
+      final before = old == null ? null : f(old);
+      final keys = before == null ? const <String>[] : _changed(before, f(u));
+      if (before != null && keys.isEmpty) return old!;
+      await db.into(db.categories).insertOnConflictUpdate(u);
+      await _enqueue('categories', u.id, 'upsert', u);
+      if (before == null) {
+        await audit(by.id, 'category_added', 'categories', u.id, after: f(u));
+      } else {
+        await audit(by.id, 'category_updated', 'categories', u.id,
+            before: {for (final k in keys) k: before[k]}, after: {for (final k in keys) k: f(u)[k]});
+      }
+      return u;
+    });
+  }
+
+  Future<String> _nextColor() async {
+    final n = (await db.select(db.categories).get()).length;
+    return categoryColors[n % categoryColors.length];
+  }
+
+  Future<void> _checkCategory(Category u) async {
+    if (u.name.isEmpty || u.name.length > maxCategoryName) throw PosException('category_name_required');
+    if (u.nameHi.length > maxCategoryName) throw PosException('category_name_required');
+    if (!RegExp(r'^#[0-9A-Fa-f]{6}$').hasMatch(u.color)) throw PosException('permission_denied', 'bad colour');
+    if (!u.active) return;
+    final others =
+        await (db.select(db.categories)..where((c) => c.active.equals(true) & c.id.isNotValue(u.id))).get();
+    if (others.any((o) => _same(o.name, u.name))) throw PosException('category_name_taken');
+  }
+
+  /// Adds a table ([table] null) or changes one. A table with a running order
+  /// cannot be switched off.
+  Future<DiningTable> saveTable({
+    DiningTable? table,
+    required String name,
+    String area = '',
+    int seats = 4,
+    bool? active,
+    required User by,
+  }) async {
+    if (!Perms.canEditMenu(by.role)) throw PosException('permission_denied');
+    return db.transaction(() async {
+      final t = now();
+      final old = table == null
+          ? null
+          : await (db.select(db.restaurantTables)..where((x) => x.id.equals(table.id))).getSingle();
+      final u = old == null
+          ? DiningTable(
+              id: newId(),
+              clientId: ctx.clientId,
+              outletId: ctx.outletId,
+              name: name.trim(),
+              area: area.trim(),
+              seats: seats,
+              sortOrder: await _nextSort(db.restaurantTables, db.restaurantTables.sortOrder),
+              active: active ?? true,
+              updatedAt: t,
+            )
+          : old.copyWith(name: name.trim(), area: area.trim(), seats: seats, active: active ?? old.active, updatedAt: t);
+      if (u.name.isEmpty || u.name.length > 20) throw PosException('table_name_required');
+      if (u.area.length > 30) throw PosException('table_area_too_long');
+      if (u.seats < 1 || u.seats > 99) throw PosException('seats_invalid');
+      if (u.active) {
+        final others = await (db.select(db.restaurantTables)
+              ..where((x) => x.active.equals(true) & x.outletId.equals(u.outletId) & x.id.isNotValue(u.id)))
+            .get();
+        if (others.any((o) => _same(o.name, u.name))) throw PosException('table_name_taken');
+      } else if (old != null && old.active && await openOrderForTable(u.id) != null) {
+        throw PosException('table_busy');
+      }
+      Map<String, Object?> f(DiningTable x) => {'name': x.name, 'area': x.area, 'seats': x.seats, 'active': x.active};
+      final before = old == null ? null : f(old);
+      final keys = before == null ? const <String>[] : _changed(before, f(u));
+      if (before != null && keys.isEmpty) return old!;
+      await db.into(db.restaurantTables).insertOnConflictUpdate(u);
+      await _enqueue('restaurant_tables', u.id, 'upsert', u);
+      if (before == null) {
+        await audit(by.id, 'table_added', 'restaurant_tables', u.id, after: f(u));
+      } else {
+        await audit(by.id, 'table_updated', 'restaurant_tables', u.id,
+            before: {for (final k in keys) k: before[k]}, after: {for (final k in keys) k: f(u)[k]});
+      }
+      return u;
+    });
+  }
+
+  /// Applies a pasted menu: new categories and dishes are added; a dish whose
+  /// name already exists gets the sheet's category, price and veg mark (and is
+  /// switched on). Nothing is deleted. With [dryRun] only the counts are worked out.
+  Future<MenuImportResult> importMenu(List<MenuRow> rows, User by, {bool dryRun = false}) async {
+    if (!Perms.canEditMenu(by.role)) throw PosException('permission_denied');
+    final res = MenuImportResult();
+    Future<void> run() async {
+      final t = now();
+      final cats = await db.select(db.categories).get();
+      final items = await db.select(db.items).get();
+      final gst = (await outlet()).gstRateBp;
+      var catSort = await _nextSort(db.categories, db.categories.sortOrder);
+      var itemSort = await _nextSort(db.items, db.items.sortOrder);
+      // active rows win over switched-off ones with the same name
+      T? find<T>(List<T> xs, String name, String Function(T) n, bool Function(T) active) {
+        final m = xs.where((x) => _same(n(x), name)).toList()..sort((a, b) => (active(a) ? 0 : 1) - (active(b) ? 0 : 1));
+        return m.isEmpty ? null : m.first;
+      }
+
+      for (final r in rows) {
+        var cat = find(cats, r.category, (c) => c.name, (c) => c.active);
+        if (cat == null || !cat.active) {
+          final c = cat == null
+              ? Category(
+                  id: newId(),
+                  clientId: ctx.clientId,
+                  name: r.category,
+                  nameHi: '',
+                  color: categoryColors[cats.length % categoryColors.length],
+                  sortOrder: catSort++,
+                  active: true,
+                  updatedAt: t)
+              : cat.copyWith(active: true, updatedAt: t);
+          if (cat == null) {
+            cats.add(c);
+            res.categoriesAdded++;
+          } else {
+            cats[cats.indexOf(cat)] = c;
+            res.categoriesUpdated++;
+          }
+          cat = c;
+          if (!dryRun) {
+            await db.into(db.categories).insertOnConflictUpdate(c);
+            await _enqueue('categories', c.id, 'upsert', c);
+          }
+        }
+        final old = find(items, r.name, (i) => i.name, (i) => i.active);
+        final MenuItem u;
+        if (old == null) {
+          u = MenuItem(
+              id: newId(),
+              clientId: ctx.clientId,
+              categoryId: cat.id,
+              name: r.name,
+              nameHi: r.nameHi,
+              pricePaise: r.pricePaise,
+              taxRateBp: gst,
+              isVeg: r.isVeg,
+              active: true,
+              sortOrder: itemSort++,
+              updatedAt: t);
+          items.add(u);
+          res.dishesAdded++;
+        } else {
+          u = old.copyWith(
+              categoryId: cat.id,
+              nameHi: r.nameHi.isEmpty ? old.nameHi : r.nameHi,
+              pricePaise: r.pricePaise,
+              isVeg: r.isVeg,
+              active: true,
+              updatedAt: t);
+          if (_changed(_itemFields(old), _itemFields(u)).isEmpty) {
+            res.dishesUnchanged++;
+            continue;
+          }
+          items[items.indexOf(old)] = u;
+          res.dishesUpdated++;
+          if (old.pricePaise != u.pricePaise) res.pricesChanged++;
+        }
+        if (!dryRun) await _putItem(old, u, by);
+      }
+      if (!dryRun && res.anyChange) {
+        await audit(by.id, 'menu_imported', 'items', '', after: res.toJson());
+      }
+    }
+
+    await db.transaction(run);
+    return res;
   }
 
   Future<void> updateGstRate(int bp, User by) {

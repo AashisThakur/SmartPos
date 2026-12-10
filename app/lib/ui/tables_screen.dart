@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../core/format.dart';
 import '../data/db.dart';
+import '../services/pos_service.dart';
 import 'order_screen.dart';
+import 'table_setup_screen.dart';
 import 'theme.dart';
 import 'widgets/common.dart';
 
@@ -49,6 +51,16 @@ class TablesScreen extends StatelessWidget {
                   const SizedBox(width: 14),
                   _Legend(color: Brand.saffron, label: s.t('occupied')),
                   const SizedBox(width: 22),
+                  if (Perms.canEditMenu(context.app.user!.role)) ...[
+                    OutlinedButton.icon(
+                      key: const Key('manage_tables'),
+                      onPressed: () => Navigator.of(context)
+                          .push(MaterialPageRoute(builder: (_) => const TableSetupScreen())),
+                      icon: const Icon(Icons.edit_outlined),
+                      label: Text(s.t('manage_tables')),
+                    ),
+                    const SizedBox(width: 10),
+                  ],
                   FilledButton.icon(
                     onPressed: () => _open(context),
                     icon: const Icon(Icons.add),
@@ -69,7 +81,7 @@ class TablesScreen extends StatelessWidget {
                   ]),
                 ],
                 for (final e in areas.entries) ...[
-                  _AreaTitle(e.key),
+                  _AreaTitle(e.key.isEmpty ? s.t('nav_tables') : e.key),
                   Wrap(spacing: 16, runSpacing: 16, children: [
                     for (final t in e.value)
                       _TableCard(

@@ -272,7 +272,8 @@ class _OrderScreenState extends State<OrderScreen> {
                   for (final l in (lSnap.data ?? const <OrderLine>[]).where((l) => l.status == 'active')) {
                     inCart[l.itemId] = (inCart[l.itemId] ?? 0) + l.qty;
                   }
-                  var items = [...?snap.data]
+                  // dishes in a switched-off category are hidden too
+                  var items = [...?snap.data?.where((i) => catOrder.containsKey(i.categoryId))]
                     ..sort((a, b) {
                       final c = (catOrder[a.categoryId] ?? 99).compareTo(catOrder[b.categoryId] ?? 99);
                       return c != 0 ? c : a.sortOrder.compareTo(b.sortOrder);

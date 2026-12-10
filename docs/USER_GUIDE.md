@@ -37,8 +37,20 @@ role is allowed to use.
 - **Day End**: the day's first and last bill, gross sales, discounts, CGST and
   SGST, round-off, net sales, payment split, voids and discounts with their reasons.
   Use the arrows to see past days, and **Print day-end report** to print it.
-- **Menu**: change a price (old bills keep their price; the change is recorded)
-  or switch a dish off when it runs out.
+- **Menu**: **Add dish** (English and Hindi name, category, price, veg or
+  non-veg) and **Add category** (name and colour). Tap a dish to change it; a new
+  price applies to new orders only, and old bills keep theirs (every change is in
+  price history and the audit log). Switch a dish off when it runs out, or a whole
+  category off to hide all its dishes. Dishes and categories are never deleted.
+- **Import from Excel**: in Excel or Google Sheets, copy your menu rows with the
+  columns Category, Dish, Hindi name (optional), Price, Veg (veg or non-veg; blank
+  means veg) and paste them in. **Check** shows what will be added and changed and
+  lists any line it could not read; **Import** applies it. A dish already on the
+  menu (same name) gets the sheet's category, price and veg mark; nothing is
+  deleted. A CSV file opened in a text editor can be pasted the same way.
+- **Tables**: on the floor plan, **Manage tables** adds tables (name, area,
+  seats; "T5" with "How many" 3 adds T5, T6 and T7), renames them or switches
+  them off. A table with a running order cannot be switched off.
 - **Staff**: **Add staff** with a name, role and 4-digit PIN; **Edit staff** to
   change the name, role or PIN (leave the PIN blank to keep it); switch someone
   off when they leave (they disappear from the sign-in screen, their past bills

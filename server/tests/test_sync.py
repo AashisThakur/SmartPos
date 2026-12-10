@@ -234,6 +234,27 @@ def test_staff_added_on_a_counter_can_use_the_dashboard(client, device_h):
     assert client.post("/api/v1/auth/login", json=login).status_code == 401
 
 
+def test_menu_and_tables_added_on_a_counter_reach_other_counters(client, device_h):
+    """Menu and table setup: a new category, dish and table pushed by one device are pulled by another."""
+    now = iso(datetime.now(IST))
+    cat = {"id": new_id(), "client_id": CLIENT_ID, "name": "Chaat", "name_hi": "चाट", "color": "#8455C7",
+           "sort_order": 7, "active": True, "updated_at": now}
+    dish = {"id": new_id(), "client_id": CLIENT_ID, "category_id": cat["id"], "name": "Papdi Chaat",
+            "name_hi": "", "price_paise": 9000, "tax_rate_bp": 500, "is_veg": True, "active": True,
+            "sort_order": 40, "updated_at": now}
+    table = {"id": new_id(), "client_id": CLIENT_ID, "outlet_id": OUTLET_ID, "name": "R1", "area": "Rooftop",
+             "seats": 6, "sort_order": 20, "active": True, "updated_at": now}
+    # dependency order is applied by the server even if the batch lists the dish first
+    res = push(client, device_h, [change("items", dish, "upsert"), change("categories", cat, "upsert"),
+                                  change("restaurant_tables", table, "upsert")])
+    assert not res["rejected"], res
+    _, other_h = new_device(client, "Counter 2")
+    ch = client.get("/api/v1/sync/pull", headers=other_h).json()["changes"]
+    assert any(c["id"] == cat["id"] and c["name_hi"] == "चाट" for c in ch["categories"])
+    assert any(i["id"] == dish["id"] and i["price_paise"] == 9000 for i in ch["items"])
+    assert any(t["id"] == table["id"] and t["area"] == "Rooftop" for t in ch["restaurant_tables"])
+
+
 def test_pull_is_tenant_scoped(client, shk_device_h):
     ch = client.get("/api/v1/sync/pull", headers=shk_device_h).json()["changes"]
     assert len(ch["items"]) == 9 and all(i["client_id"] == SHK_ID for i in ch["items"])
