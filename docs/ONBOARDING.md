@@ -59,8 +59,8 @@ Sign in on a counter as the owner, then:
 3. **Staff → Add staff**: managers, cashiers and captains with their PINs.
    Managers and owners need different PINs.
 4. **Settings → Restaurant details**: check the name, address, GSTIN, FSSAI
-   number and bill prefix printed on bills. **Settings → Printer** for a LAN
-   receipt printer.
+   number and bill prefix printed on bills. **Settings → Printer**, then
+   **Test print**; see [PRINTING.md](PRINTING.md).
 
 Everything syncs to the other counters within about 10 seconds. A test bill
 can be voided afterwards (it stays on record as VOID).

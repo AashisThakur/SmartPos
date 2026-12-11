@@ -174,6 +174,24 @@ List<RLine> eodReport({
       RLine('Printed ${DateFormat('dd-MM hh:mm a').format(DateTime.now())}', align: RAlign.center),
     ], width);
 
+/// A short page to check the printer: paper width (the ruler must fit on
+/// one line), bold, alignment and, in the browser, Hindi and ₹.
+List<RLine> testReceipt({required String outletName, required String printer, int width = 32}) => wrapLines([
+      const RLine('TEST PRINT', bold: true, big: true, align: RAlign.center),
+      RLine(outletName, align: RAlign.center),
+      RLine(DateFormat('dd-MM-yyyy  hh:mm a').format(DateTime.now()), align: RAlign.center),
+      RLine('-' * width),
+      RLine(_lr('Printer', printer, width)),
+      RLine(_lr('Paper', width >= 48 ? '80 mm' : '58 mm', width)),
+      RLine(List.generate(width, (i) => '${(i + 1) % 10}').join()),
+      const RLine('Bold text', bold: true),
+      const RLine('Centre', align: RAlign.center),
+      const RLine('Right', align: RAlign.right),
+      RLine('-' * width),
+      const RLine('The number line must fit on one line.'),
+      const RLine('हिंदी: धन्यवाद! फिर पधारें। ₹ 125.00', align: RAlign.center),
+    ], width);
+
 /// ESC/POS encoding. Thermal printers without Devanagari fonts get '?' for
 /// non-ASCII text, so Hindi lines are dropped from the byte stream.
 List<int> toEscPos(List<RLine> lines, {bool cut = true}) {

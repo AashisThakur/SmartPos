@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../data/db.dart';
 import '../l10n/strings.dart';
+import '../printing/browser_print.dart';
 import '../printing/receipt.dart';
+import '../printing/receipt_html.dart';
 import '../printing/transport.dart';
 import '../services/pos_service.dart';
 import '../services/report_service.dart';
@@ -26,10 +28,14 @@ class AppState extends ChangeNotifier {
   String printerHost = '';
   int paperWidth = 32;
 
+  /// Browser counter: open the print window after each bill and KOT.
+  bool browserAutoPrint = false;
+
   Future<void> load() async {
     lang = await db.getSetting('locale') ?? 'en';
     printerHost = await db.getSetting('printer_host') ?? '';
     paperWidth = int.tryParse(await db.getSetting('paper_width') ?? '') ?? 32;
+    browserAutoPrint = await db.getSetting('browser_auto_print') == '1';
     await sync.init();
     notifyListeners();
   }
@@ -59,15 +65,47 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Sends to the LAN printer if one is configured. Returns false when no
-  /// printer is set up (the on-screen preview is still shown).
-  Future<bool> printLines(List<RLine> lines) async {
-    if (printerHost.isEmpty || !PrinterTransport.lanSupported) return false;
-    await PrinterTransport.lan(printerHost)!.send(toEscPos(lines));
+  Future<void> setBrowserAutoPrint(bool on) async {
+    browserAutoPrint = on;
+    await db.setSetting('browser_auto_print', on ? '1' : '0');
+    notifyListeners();
+  }
+
+  /// The browser counter prints through the browser's print window; Android
+  /// and Windows send ESC/POS straight to a LAN printer.
+  bool get printsViaBrowser => !PrinterTransport.lanSupported && BrowserPrinter.supported;
+
+  /// Whether bills and KOTs print by themselves, without pressing Print.
+  bool get autoPrints => printsViaBrowser ? browserAutoPrint : PrinterTransport.lanSupported && printerHost.isNotEmpty;
+
+  /// Prints [lines]. Returns false when there is no printer to print to
+  /// (the on-screen preview is still shown), or for an automatic print the
+  /// user has not switched on. Throws when the printer cannot be reached.
+  Future<bool> printLines(List<RLine> lines, {bool auto = false, String title = 'Receipt'}) async {
+    if (printsViaBrowser) {
+      if (auto && !browserAutoPrint) return false;
+      await BrowserPrinter.print(receiptHtml(lines, width: paperWidth, title: title));
+      return true;
+    }
+    final target = parsePrinterAddress(printerHost);
+    if (target == null || !PrinterTransport.lanSupported) return false;
+    await PrinterTransport.lan(target.$1, port: target.$2)!.send(toEscPos(lines));
     return true;
   }
 
   String role(String r) => S(lang).t('role_$r');
+}
+
+/// "192.168.1.50" or "192.168.1.50:9100" → (host, port). Null when empty
+/// or the port is not a number between 1 and 65535.
+(String, int)? parsePrinterAddress(String text) {
+  final t = text.trim();
+  if (t.isEmpty) return null;
+  final i = t.lastIndexOf(':');
+  if (i < 0) return (t, 9100);
+  final port = int.tryParse(t.substring(i + 1));
+  if (i == 0 || port == null || port < 1 || port > 65535) return null;
+  return (t.substring(0, i), port);
 }
 
 class AppScope extends InheritedNotifier<AppState> {

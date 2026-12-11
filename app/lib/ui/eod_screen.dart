@@ -68,33 +68,39 @@ class _EodScreenState extends State<EodScreen> {
         final rows = _rows(d);
         final printable = eodReport(
             outlet: outlet, day: _day, rows: rows.map((k, v) => MapEntry(k, v.replaceAll('₹', ''))), width: app.paperWidth);
+        final compact = context.compact;
+        final printBtn = FilledButton.icon(
+          onPressed: () => printAndTell(context, printable, title: 'Day end ${DateFormat('yyyy-MM-dd').format(_day)}'),
+          icon: const Icon(Icons.print_outlined),
+          label: Text(s.t('print_eod')),
+        );
+        final dayPicker = Row(children: [
+          IconButton.outlined(onPressed: () => _shift(-1), icon: const Icon(Icons.chevron_left)),
+          const SizedBox(width: 12),
+          Flexible(
+            child: Text(DateFormat(compact ? 'EEE, d MMM yyyy' : 'EEEE, d MMMM yyyy', app.lang).format(_day),
+                textAlign: compact ? TextAlign.center : null, style: Theme.of(context).textTheme.titleLarge),
+          ),
+          const SizedBox(width: 12),
+          IconButton.outlined(onPressed: isToday ? null : () => _shift(1), icon: const Icon(Icons.chevron_right)),
+        ]);
         return ListView(
-          padding: const EdgeInsets.fromLTRB(28, 22, 28, 40),
+          padding: context.pagePadding,
           children: [
-            Row(children: [
-              IconButton.outlined(onPressed: () => _shift(-1), icon: const Icon(Icons.chevron_left)),
-              const SizedBox(width: 12),
-              Text(DateFormat('EEEE, d MMMM yyyy', app.lang).format(_day), style: Theme.of(context).textTheme.titleLarge),
-              const SizedBox(width: 12),
-              IconButton.outlined(onPressed: isToday ? null : () => _shift(1), icon: const Icon(Icons.chevron_right)),
-              const Spacer(),
-              FilledButton.icon(
-                onPressed: () async {
-                  try {
-                    final ok = await app.printLines(printable);
-                    if (context.mounted) context.toast(ok ? '${s.t('print')} ✓' : 'No printer configured — preview only');
-                  } catch (e) {
-                    if (context.mounted) context.toast('Printer error: $e', error: true);
-                  }
-                },
-                icon: const Icon(Icons.print_outlined),
-                label: Text(s.t('print_eod')),
-              ),
-            ]),
-            const SizedBox(height: 20),
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Expanded(
-                flex: 3,
+            if (compact) ...[
+              dayPicker,
+              const SizedBox(height: 12),
+              printBtn,
+            ] else
+              Row(children: [Expanded(child: dayPicker), printBtn]),
+            SizedBox(height: compact ? 14 : 20),
+            Flex(
+                direction: compact ? Axis.vertical : Axis.horizontal,
+                crossAxisAlignment: compact ? CrossAxisAlignment.stretch : CrossAxisAlignment.start,
+                children: [
+              Flexible(
+                flex: compact ? 0 : 3,
+                fit: compact ? FlexFit.loose : FlexFit.tight,
                 child: Column(children: [
                   SectionCard(
                     title: s.t('eod_report'),
@@ -154,7 +160,7 @@ class _EodScreenState extends State<EodScreen> {
                   ),
                 ]),
               ),
-              const SizedBox(width: 24),
+              const SizedBox(width: 24, height: 24),
               Column(children: [
                 Text(s.t('print').toUpperCase(),
                     style: const TextStyle(color: Brand.muted, fontWeight: FontWeight.w800, letterSpacing: 1.2, fontSize: 12)),

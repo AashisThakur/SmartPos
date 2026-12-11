@@ -65,41 +65,39 @@ class _BillsScreenState extends State<BillsScreen> {
             }
             final valid = bills.where((b) => !voided.contains(b.id));
             final total = valid.fold<int>(0, (a, b) => a + b.totalPaise);
-            final sel = _selected == null ? null : bills.where((b) => b.id == _selected!.id).firstOrNull;
+            final compact = context.compact;
+            final sel = compact || _selected == null ? null : bills.where((b) => b.id == _selected!.id).firstOrNull;
+            final search = TextField(
+              onChanged: (v) => setState(() => _q = v.trim().toLowerCase()),
+              decoration: const InputDecoration(isDense: true, hintText: 'MRW/…/000123 · T4', prefixIcon: Icon(Icons.search)),
+            );
+            final presets = PresetChips(value: _preset, onChanged: (v) => setState(() => _preset = v));
             return Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(28, 22, 20, 20),
+                  padding: compact ? const EdgeInsets.fromLTRB(14, 14, 14, 12) : const EdgeInsets.fromLTRB(28, 22, 20, 20),
                   child: Column(children: [
-                    Row(children: [
-                      PresetChips(value: _preset, onChanged: (v) => setState(() => _preset = v)),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: TextField(
-                          onChanged: (v) => setState(() => _q = v.trim().toLowerCase()),
-                          decoration: const InputDecoration(isDense: true, hintText: 'MRW/…/000123 · T4', prefixIcon: Icon(Icons.search)),
-                        ),
-                      ),
-                    ]),
-                    const SizedBox(height: 14),
-                    Row(children: [
+                    if (compact) ...[
+                      SingleChildScrollView(scrollDirection: Axis.horizontal, child: presets),
+                      const SizedBox(height: 10),
+                      search,
+                    ] else
+                      Row(children: [presets, const SizedBox(width: 16), Expanded(child: search)]),
+                    SizedBox(height: compact ? 10 : 14),
+                    Wrap(spacing: 8, runSpacing: 6, children: [
                       Pill('${valid.length} ${s.t('bills_count')}', icon: Icons.receipt_long_outlined),
-                      const SizedBox(width: 8),
                       Pill(rupees(total), color: Brand.success, icon: Icons.currency_rupee),
-                      if (bills.length != valid.length) ...[
-                        const SizedBox(width: 8),
+                      if (bills.length != valid.length)
                         Pill('${bills.length - valid.length} ${s.t('voids')}', color: Brand.danger, icon: Icons.block),
-                      ],
                     ]),
-                    const SizedBox(height: 14),
+                    SizedBox(height: compact ? 10 : 14),
                     Expanded(
                       child: Card(
                         clipBehavior: Clip.antiAlias,
                         child: bills.isEmpty
                             ? EmptyState(icon: Icons.receipt_long_outlined, text: s.t('no_data'))
                             : Column(children: [
-                                _header(s),
-                                const Divider(),
+                                if (!compact) ...[_header(s), const Divider()],
                                 Expanded(
                                   child: ListView.separated(
                                     itemCount: bills.length,
@@ -108,7 +106,8 @@ class _BillsScreenState extends State<BillsScreen> {
                                       bill: bills[i],
                                       voided: voided.contains(bills[i].id),
                                       selected: sel?.id == bills[i].id,
-                                      onTap: () => setState(() => _selected = bills[i]),
+                                      compact: compact,
+                                      onTap: () => compact ? _openPage(bills[i]) : setState(() => _selected = bills[i]),
                                     ),
                                   ),
                                 ),
@@ -138,6 +137,29 @@ class _BillsScreenState extends State<BillsScreen> {
     );
   }
 
+  /// Phone: the bill opens as its own page.
+  void _openPage(Bill bill) {
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (ctx) => Scaffold(
+        appBar: AppBar(title: Text(bill.billNumber), backgroundColor: Colors.white, surfaceTintColor: Colors.white),
+        backgroundColor: Colors.white,
+        body: SafeArea(
+          top: false,
+          child: StreamBuilder<Set<String>>(
+            stream: ctx.app.reports.watchVoidedIds(),
+            builder: (ctx, v) => _BillDetail(
+              key: ValueKey(bill.id),
+              bill: bill,
+              voided: v.data?.contains(bill.id) ?? false,
+              onClose: () => Navigator.pop(ctx),
+              showHeader: false,
+            ),
+          ),
+        ),
+      ),
+    ));
+  }
+
   Widget _header(dynamic s) {
     const st = TextStyle(color: Brand.muted, fontWeight: FontWeight.w700, fontSize: 12.5, letterSpacing: 0.4);
     return Padding(
@@ -154,14 +176,44 @@ class _BillsScreenState extends State<BillsScreen> {
 }
 
 class _BillRow extends StatelessWidget {
-  const _BillRow({required this.bill, required this.voided, required this.selected, required this.onTap});
+  const _BillRow({required this.bill, required this.voided, required this.selected, required this.onTap, this.compact = false});
   final Bill bill;
   final bool voided;
   final bool selected;
+  final bool compact;
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) {
     final strike = voided ? const TextStyle(decoration: TextDecoration.lineThrough, color: Brand.muted) : null;
+    final where = bill.orderType == 'takeaway' ? context.s.t('takeaway') : bill.tableLabel;
+    if (compact) {
+      return InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Row(children: [
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(bill.billNumber,
+                    maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700).merge(strike)),
+                const SizedBox(height: 2),
+                Text('${DateFormat('dd MMM, hh:mm a').format(bill.createdAt.toLocal())} · $where',
+                    maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Brand.muted, fontSize: 12.5)),
+              ]),
+            ),
+            const SizedBox(width: 10),
+            Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+              Text(rupees(bill.totalPaise), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15).merge(strike)),
+              if (voided)
+                Pill(context.s.t('voided'), color: Brand.danger)
+              else if (bill.discountPaise > 0)
+                Pill('-${rupees(bill.discountPaise, decimals: false)}', color: Brand.success),
+            ]),
+            const Icon(Icons.chevron_right, color: Brand.muted),
+          ]),
+        ),
+      );
+    }
     return Material(
       color: selected ? Brand.saffronSoft.withValues(alpha: 0.6) : Colors.transparent,
       child: InkWell(
@@ -200,10 +252,11 @@ class _BillRow extends StatelessWidget {
 }
 
 class _BillDetail extends StatefulWidget {
-  const _BillDetail({super.key, required this.bill, required this.voided, required this.onClose});
+  const _BillDetail({super.key, required this.bill, required this.voided, required this.onClose, this.showHeader = true});
   final Bill bill;
   final bool voided;
   final VoidCallback onClose;
+  final bool showHeader;
   @override
   State<_BillDetail> createState() => _BillDetailState();
 }
@@ -261,19 +314,20 @@ class _BillDetailState extends State<_BillDetail> {
     final s = context.s;
     final app = context.app;
     return Column(children: [
-      Padding(
-        padding: const EdgeInsets.fromLTRB(20, 14, 8, 6),
-        child: Row(children: [
-          Expanded(child: Text(widget.bill.billNumber, style: Theme.of(context).textTheme.titleMedium)),
-          IconButton(onPressed: widget.onClose, icon: const Icon(Icons.close)),
-        ]),
-      ),
+      if (widget.showHeader)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 14, 8, 6),
+          child: Row(children: [
+            Expanded(child: Text(widget.bill.billNumber, style: Theme.of(context).textTheme.titleMedium)),
+            IconButton(onPressed: widget.onClose, icon: const Icon(Icons.close)),
+          ]),
+        ),
       Expanded(
         child: Container(
           color: Brand.sand,
           alignment: Alignment.topCenter,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
+            padding: EdgeInsets.all(context.compact ? 12 : 20),
             child: _lines == null ? const CircularProgressIndicator() : ReceiptPreview(_lines!, width: app.paperWidth),
           ),
         ),

@@ -82,8 +82,174 @@ class _SettleDialogState extends State<SettleDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final s = context.s;
     final calc = _calc;
+    return context.compact ? _phone(calc) : _wide(calc);
+  }
+
+  List<Widget> _itemRows(BillCalc calc) => [
+        for (final l in calc.lines)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 5),
+            child: Row(children: [
+              SizedBox(width: 34, child: Text('${l.input.qty}×', style: const TextStyle(color: Brand.muted))),
+              Expanded(child: Text(l.input.name, style: const TextStyle(fontWeight: FontWeight.w600))),
+              Text(rupees(l.grossPaise)),
+            ]),
+          ),
+      ];
+
+  List<Widget> _totals(BillCalc calc, {double totalSize = 30}) {
+    final s = context.s;
+    return [
+      _row(s.t('subtotal'), rupees(calc.subtotalPaise)),
+      if (calc.discountPaise > 0) _row(s.t('discount'), '-${rupees(calc.discountPaise)}', color: Brand.success),
+      if (calc.discountPaise > 0) _row(s.t('taxable'), rupees(calc.taxablePaise)),
+      _row(s.t('cgst'), rupees(calc.cgstPaise)),
+      _row(s.t('sgst'), rupees(calc.sgstPaise)),
+      if (calc.roundOffPaise != 0) _row(s.t('round_off'), rupees(calc.roundOffPaise)),
+      const SizedBox(height: 10),
+      Row(children: [
+        Expanded(child: Text(s.t('grand_total'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800))),
+        Text(rupees(calc.totalPaise),
+            style: TextStyle(fontSize: totalSize, fontWeight: FontWeight.w900, color: Brand.maroon, letterSpacing: -0.6)),
+      ]),
+    ];
+  }
+
+  List<Widget> _discountSection() {
+    final s = context.s;
+    return [
+      Row(children: [
+        Text(s.t('discount'), style: Theme.of(context).textTheme.titleMedium),
+        const Spacer(),
+        if (_approver != null)
+          Flexible(child: Pill(s.f('approved_by', {'name': _approver!.name}), color: Brand.success, icon: Icons.verified)),
+      ]),
+      const SizedBox(height: 10),
+      Wrap(spacing: 12, runSpacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
+        Segmented<DiscountKind>(
+          value: _kind,
+          options: {
+            DiscountKind.none: s.t('no_discount'),
+            DiscountKind.percent: s.t('percent'),
+            DiscountKind.flat: s.t('flat'),
+          },
+          onChanged: (k) => setState(() {
+            _kind = k;
+            _discount.clear();
+          }),
+        ),
+        if (_kind != DiscountKind.none)
+          SizedBox(
+            width: 120,
+            child: TextField(
+              key: const Key('discount_value'),
+              controller: _discount,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(
+                isDense: true,
+                suffixText: _kind == DiscountKind.percent ? '%' : null,
+                prefixText: _kind == DiscountKind.flat ? '₹ ' : null,
+              ),
+            ),
+          ),
+      ]),
+      if (_kind == DiscountKind.percent) ...[
+        const SizedBox(height: 10),
+        Wrap(spacing: 8, children: [
+          for (final p in [5, 10, 15, 20])
+            ActionChip(label: Text('$p%'), onPressed: () => setState(() => _discount.text = '$p')),
+        ]),
+      ],
+      if (_kind != DiscountKind.none) ...[
+        const SizedBox(height: 12),
+        TextField(
+          controller: _reason,
+          decoration: InputDecoration(labelText: s.t('discount_reason'), prefixIcon: const Icon(Icons.edit_note)),
+        ),
+        const SizedBox(height: 6),
+        Row(children: [
+          const Icon(Icons.lock_outline, size: 15, color: Brand.muted),
+          const SizedBox(width: 6),
+          Expanded(child: Text(s.t('manager_pin_hint'), style: const TextStyle(color: Brand.muted, fontSize: 12.5))),
+        ]),
+      ],
+    ];
+  }
+
+  Widget _methodCards() => Row(children: [
+        for (final (i, m) in const [('upi', Icons.qr_code_2), ('cash', Icons.payments_outlined), ('card', Icons.credit_card)].indexed)
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(right: i < 2 ? 10 : 0),
+              child: _MethodCard(
+                label: context.s.t(m.$1),
+                icon: m.$2,
+                selected: _method == m.$1,
+                onTap: () => setState(() => _method = m.$1),
+              ),
+            ),
+          ),
+      ]);
+
+  Widget _settleButton(BillCalc calc) => FilledButton.icon(
+        key: const Key('settle'),
+        onPressed: _saving || _lines.isEmpty ? null : _settle,
+        icon: _saving
+            ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+            : const Icon(Icons.print_outlined),
+        label: Text('${context.s.t('settle')} · ${rupees(calc.totalPaise, decimals: false)}'),
+      );
+
+  /// Phone: one scrolling page, the settle button always in reach.
+  Widget _phone(BillCalc calc) {
+    final s = context.s;
+    return Dialog.fullscreen(
+      backgroundColor: Colors.white,
+      child: SafeArea(
+        child: Column(children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 4, 16, 0),
+            child: Row(children: [
+              IconButton(
+                  onPressed: _saving ? null : () => Navigator.pop(context), icon: const Icon(Icons.close), tooltip: s.t('cancel')),
+              Text(s.t('bill'), style: Theme.of(context).textTheme.titleLarge),
+            ]),
+          ),
+          Expanded(
+            child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 20), children: [
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(color: Brand.sand, borderRadius: BorderRadius.circular(16)),
+                child: Column(children: [
+                  ..._itemRows(calc),
+                  const Divider(height: 20),
+                  ..._totals(calc, totalSize: 26),
+                ]),
+              ),
+              const SizedBox(height: 20),
+              ..._discountSection(),
+              const SizedBox(height: 22),
+              Text(s.t('payment_method'), style: Theme.of(context).textTheme.titleMedium),
+              const SizedBox(height: 10),
+              _methodCards(),
+              const SizedBox(height: 16),
+              _methodDetail(calc.totalPaise),
+            ]),
+          ),
+          Container(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+            decoration: const BoxDecoration(border: Border(top: BorderSide(color: Brand.line))),
+            child: SizedBox(width: double.infinity, child: _settleButton(calc)),
+          ),
+        ]),
+      ),
+    );
+  }
+
+  Widget _wide(BillCalc calc) {
+    final s = context.s;
     return Dialog(
       insetPadding: const EdgeInsets.all(28),
       child: ConstrainedBox(
@@ -100,33 +266,9 @@ class _SettleDialogState extends State<SettleDialog> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(s.t('bill'), style: Theme.of(context).textTheme.titleLarge),
               const SizedBox(height: 14),
-              Expanded(
-                child: ListView(children: [
-                  for (final l in calc.lines)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 5),
-                      child: Row(children: [
-                        SizedBox(width: 34, child: Text('${l.input.qty}×', style: const TextStyle(color: Brand.muted))),
-                        Expanded(child: Text(l.input.name, style: const TextStyle(fontWeight: FontWeight.w600))),
-                        Text(rupees(l.grossPaise)),
-                      ]),
-                    ),
-                ]),
-              ),
+              Expanded(child: ListView(children: _itemRows(calc))),
               const Divider(height: 24),
-              _row(s.t('subtotal'), rupees(calc.subtotalPaise)),
-              if (calc.discountPaise > 0) _row(s.t('discount'), '-${rupees(calc.discountPaise)}', color: Brand.success),
-              if (calc.discountPaise > 0) _row(s.t('taxable'), rupees(calc.taxablePaise)),
-              _row(s.t('cgst'), rupees(calc.cgstPaise)),
-              _row(s.t('sgst'), rupees(calc.sgstPaise)),
-              if (calc.roundOffPaise != 0) _row(s.t('round_off'), rupees(calc.roundOffPaise)),
-              const SizedBox(height: 10),
-              Row(children: [
-                Text(s.t('grand_total'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-                const Spacer(),
-                Text(rupees(calc.totalPaise),
-                    style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w900, color: Brand.maroon, letterSpacing: -0.6)),
-              ]),
+              ..._totals(calc),
             ]),
           ),
           // ---------------------------------------------- controls
@@ -134,94 +276,17 @@ class _SettleDialogState extends State<SettleDialog> {
             child: Padding(
               padding: const EdgeInsets.all(26),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [
-                  Text(s.t('discount'), style: Theme.of(context).textTheme.titleMedium),
-                  const Spacer(),
-                  if (_approver != null)
-                    Pill(s.f('approved_by', {'name': _approver!.name}), color: Brand.success, icon: Icons.verified),
-                ]),
-                const SizedBox(height: 10),
-                Row(children: [
-                  Segmented<DiscountKind>(
-                    value: _kind,
-                    options: {
-                      DiscountKind.none: s.t('no_discount'),
-                      DiscountKind.percent: s.t('percent'),
-                      DiscountKind.flat: s.t('flat'),
-                    },
-                    onChanged: (k) => setState(() {
-                      _kind = k;
-                      _discount.clear();
-                    }),
-                  ),
-                  const SizedBox(width: 12),
-                  if (_kind != DiscountKind.none)
-                    SizedBox(
-                      width: 120,
-                      child: TextField(
-                        controller: _discount,
-                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                        onChanged: (_) => setState(() {}),
-                        decoration: InputDecoration(
-                          isDense: true,
-                          suffixText: _kind == DiscountKind.percent ? '%' : null,
-                          prefixText: _kind == DiscountKind.flat ? '₹ ' : null,
-                        ),
-                      ),
-                    ),
-                ]),
-                if (_kind == DiscountKind.percent) ...[
-                  const SizedBox(height: 10),
-                  Wrap(spacing: 8, children: [
-                    for (final p in [5, 10, 15, 20])
-                      ActionChip(label: Text('$p%'), onPressed: () => setState(() => _discount.text = '$p')),
-                  ]),
-                ],
-                if (_kind != DiscountKind.none) ...[
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: _reason,
-                    decoration: InputDecoration(labelText: s.t('discount_reason'), prefixIcon: const Icon(Icons.edit_note)),
-                  ),
-                  const SizedBox(height: 6),
-                  Row(children: [
-                    const Icon(Icons.lock_outline, size: 15, color: Brand.muted),
-                    const SizedBox(width: 6),
-                    Text(s.t('manager_pin_hint'), style: const TextStyle(color: Brand.muted, fontSize: 12.5)),
-                  ]),
-                ],
+                ..._discountSection(),
                 const SizedBox(height: 22),
                 Text(s.t('payment_method'), style: Theme.of(context).textTheme.titleMedium),
                 const SizedBox(height: 10),
-                Row(children: [
-                  for (final m in const [('upi', Icons.qr_code_2), ('cash', Icons.payments_outlined), ('card', Icons.credit_card)])
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.only(right: 10),
-                        child: _MethodCard(
-                          label: s.t(m.$1),
-                          icon: m.$2,
-                          selected: _method == m.$1,
-                          onTap: () => setState(() => _method = m.$1),
-                        ),
-                      ),
-                    ),
-                ]),
+                _methodCards(),
                 const SizedBox(height: 16),
                 Expanded(child: _methodDetail(calc.totalPaise)),
                 Row(children: [
                   TextButton(onPressed: _saving ? null : () => Navigator.pop(context), child: Text(s.t('cancel'))),
                   const Spacer(),
-                  SizedBox(
-                    width: 280,
-                    child: FilledButton.icon(
-                      onPressed: _saving || _lines.isEmpty ? null : _settle,
-                      icon: _saving
-                          ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                          : const Icon(Icons.print_outlined),
-                      label: Text('${s.t('settle')} · ${rupees(calc.totalPaise, decimals: false)}'),
-                    ),
-                  ),
+                  SizedBox(width: 280, child: _settleButton(calc)),
                 ]),
               ]),
             ),
@@ -239,13 +304,15 @@ class _SettleDialogState extends State<SettleDialog> {
       final quick = <int>{total, ((total + 9999) ~/ 10000) * 10000, 50000, 200000}.where((v) => v >= total).toList()..sort();
       return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          SizedBox(
-            width: 200,
-            child: TextField(
+          Flexible(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 200),
+              child: TextField(
               controller: _cash,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(labelText: s.t('cash_received'), prefixText: '₹ '),
+            ),
             ),
           ),
           const SizedBox(width: 20),
@@ -271,7 +338,7 @@ class _SettleDialogState extends State<SettleDialog> {
         Container(
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(border: Border.all(color: Brand.line), borderRadius: BorderRadius.circular(14)),
-          child: SizedBox(width: 128, height: 128, child: CustomPaint(painter: _QrLikePainter('upi:${widget.order.id}:$total'))),
+          child: SizedBox(width: context.compact ? 104 : 128, height: context.compact ? 104 : 128, child: CustomPaint(painter: _QrLikePainter('upi:${widget.order.id}:$total'))),
         ),
         const SizedBox(width: 18),
         Expanded(
@@ -288,7 +355,7 @@ class _SettleDialogState extends State<SettleDialog> {
     return const Row(children: [
       Icon(Icons.contactless_outlined, color: Brand.muted),
       SizedBox(width: 10),
-      Text('Swipe or tap on the card machine, then settle.', style: TextStyle(color: Brand.muted)),
+      Expanded(child: Text('Swipe or tap on the card machine, then settle.', style: TextStyle(color: Brand.muted))),
     ]);
   }
 
@@ -395,36 +462,32 @@ Future<void> showReceiptDialog(BuildContext context, Bill bill, {bool autoPrint 
     width: app.paperWidth,
     duplicate: duplicate,
   );
-  Future<void> doPrint(BuildContext c) async {
-    try {
-      final ok = await app.printLines(rl);
-      if (c.mounted) {
-        c.toast(ok ? '${c.s.t('print')} ✓' : 'No printer configured — preview only (Settings → Printer)');
-      }
-    } catch (e) {
-      if (c.mounted) c.toast('Printer error: $e', error: true);
-    }
-  }
-
-  if (autoPrint && app.printerHost.isNotEmpty && context.mounted) await doPrint(context);
+  final title = bill.billNumber.replaceAll('/', '-');
+  if (autoPrint && app.autoPrints && context.mounted) await printAndTell(context, rl, auto: true, title: title);
   if (!context.mounted) return;
   await showDialog(
     context: context,
     builder: (ctx) => Dialog(
       backgroundColor: Brand.sand,
+      insetPadding: ctx.compact ? const EdgeInsets.all(12) : const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.all(ctx.compact ? 14 : 24),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Row(mainAxisSize: MainAxisSize.min, children: [
             const Icon(Icons.check_circle, color: Brand.success),
             const SizedBox(width: 8),
-            Text(ctx.s.f('bill_saved', {'no': bill.billNumber}), style: const TextStyle(fontWeight: FontWeight.w700)),
+            Flexible(
+                child: Text(ctx.s.f('bill_saved', {'no': bill.billNumber}), style: const TextStyle(fontWeight: FontWeight.w700))),
           ]),
           const SizedBox(height: 16),
           Flexible(child: SingleChildScrollView(child: ReceiptPreview(rl, width: app.paperWidth))),
           const SizedBox(height: 18),
           Row(mainAxisSize: MainAxisSize.min, children: [
-            OutlinedButton.icon(onPressed: () => doPrint(ctx), icon: const Icon(Icons.print_outlined), label: Text(ctx.s.t('print'))),
+            OutlinedButton.icon(
+                key: const Key('print_receipt'),
+                onPressed: () => printAndTell(ctx, rl, title: title),
+                icon: const Icon(Icons.print_outlined),
+                label: Text(ctx.s.t('print'))),
             const SizedBox(width: 12),
             FilledButton(onPressed: () => Navigator.pop(ctx), child: Text(ctx.s.t('close'))),
           ]),

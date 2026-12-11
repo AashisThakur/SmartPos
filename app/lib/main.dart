@@ -13,6 +13,7 @@ import 'ui/app_state.dart';
 import 'ui/home_shell.dart';
 import 'ui/login_screen.dart';
 import 'ui/theme.dart';
+import 'ui/widgets/common.dart' show compactWidth;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -42,6 +43,17 @@ class MarwarApp extends StatelessWidget {
           title: 'Marwar POS',
           debugShowCheckedModeBanner: false,
           theme: buildTheme(),
+          // phones: dialogs use nearly the whole width
+          builder: (context, child) => MediaQuery.sizeOf(context).width < compactWidth
+              ? Theme(
+                  data: Theme.of(context).copyWith(
+                    dialogTheme: Theme.of(context).dialogTheme.copyWith(
+                          insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 24),
+                        ),
+                  ),
+                  child: child!,
+                )
+              : child!,
           locale: Locale(state.lang),
           supportedLocales: const [Locale('en'), Locale('hi')],
           localizationsDelegates: const [

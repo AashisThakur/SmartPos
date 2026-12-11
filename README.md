@@ -78,7 +78,7 @@ Serve `app/build/web` (for example `python3 -m http.server 8090` inside it), the
 
 | Suite | Command | Result |
 |---|---|---|
-| App: bill maths, POS flows, receipts, sync, staff, menu, onboarding | `cd app && flutter test` | 52 passed |
+| App: bill maths, POS flows, receipts, sync, staff, menu, onboarding, printing, phone layout | `cd app && flutter test` | 56 passed |
 | App ↔ server end to end | `MARWAR_E2E_URL=http://localhost:8000 flutter test test/e2e_sync_test.dart` | 1 passed |
 | Server: maths, sync, RLS, reports, audit, admin | `cd server && python3 -m pytest` | 68 passed |
 | Static analysis | `cd app && flutter analyze` | no issues |
@@ -90,6 +90,7 @@ Serve `app/build/web` (for example `python3 -m http.server 8090` inside it), the
 - [docs/API.md](docs/API.md): REST endpoints
 - [docs/ONBOARDING.md](docs/ONBOARDING.md): setting up a new restaurant, from the admin page to the first bill
 - [docs/USER_GUIDE.md](docs/USER_GUIDE.md): daily use per role, plus a 10-minute pitch demo script
+- [docs/PRINTING.md](docs/PRINTING.md): receipt printer setup for the apps and the browser counter
 - [docs/PHASE1_STATUS.md](docs/PHASE1_STATUS.md): what is done, acceptance checks, what comes next
 - [docs/ROADMAP.md](docs/ROADMAP.md): feature checklist, what is left before the first paying restaurant, and standout ideas
 - [server/README.md](server/README.md): server setup and environment variables in detail

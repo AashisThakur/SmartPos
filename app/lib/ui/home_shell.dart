@@ -74,6 +74,23 @@ class _HomeShellState extends State<HomeShell> {
     final dests = _dests.where((d) => Perms.rank(user.role) >= Perms.rank(d.minRole)).toList();
     if (_index >= dests.length) _index = 0;
     final current = dests[_index];
+    final page = AnimatedSwitcher(
+      duration: const Duration(milliseconds: 180),
+      child: KeyedSubtree(key: ValueKey(current.key), child: current.builder()),
+    );
+    if (context.compact) {
+      return Scaffold(
+        body: SafeArea(
+          bottom: false,
+          child: Column(children: [
+            _TopBar(title: context.s.t(current.key), compact: true),
+            const _OfflineBanner(),
+            Expanded(child: page),
+          ]),
+        ),
+        bottomNavigationBar: _BottomNav(dests: dests, index: _index, onTap: (i) => setState(() => _index = i)),
+      );
+    }
     return Scaffold(
       body: Row(children: [
         _Sidebar(
@@ -85,15 +102,94 @@ class _HomeShellState extends State<HomeShell> {
           child: Column(children: [
             _TopBar(title: context.s.t(current.key)),
             const _OfflineBanner(),
-            Expanded(
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 180),
-                child: KeyedSubtree(key: ValueKey(current.key), child: current.builder()),
-              ),
-            ),
+            Expanded(child: page),
           ]),
         ),
       ]),
+    );
+  }
+}
+
+/// Phone navigation: the first screens as tabs, the rest under "More".
+class _BottomNav extends StatelessWidget {
+  const _BottomNav({required this.dests, required this.index, required this.onTap});
+  final List<_Dest> dests;
+  final int index;
+  final ValueChanged<int> onTap;
+
+  static const _tabs = 4;
+
+  Future<void> _more(BuildContext context) async {
+    final app = context.app;
+    final user = app.user!;
+    final s = context.s;
+    final picked = await showModalBottomSheet<int>(
+      context: context,
+      showDragHandle: true,
+      backgroundColor: Colors.white,
+      builder: (ctx) => SafeArea(
+        child: ListView(shrinkWrap: true, children: [
+          ListTile(
+            leading: Avatar(user, size: 36),
+            title: Text(user.name, style: const TextStyle(fontWeight: FontWeight.w700)),
+            subtitle: Text(app.role(user.role)),
+          ),
+          const Divider(),
+          for (var i = _tabs; i < dests.length; i++)
+            ListTile(
+              key: Key('more_${dests[i].key}'),
+              leading: Icon(dests[i].icon, color: i == index ? Brand.maroon : Brand.muted),
+              title: Text(s.t(dests[i].key),
+                  style: TextStyle(fontWeight: i == index ? FontWeight.w800 : FontWeight.w600, color: i == index ? Brand.maroon : null)),
+              selected: i == index,
+              onTap: () => Navigator.pop(ctx, i),
+            ),
+          const Divider(),
+          ListTile(
+            leading: const Icon(Icons.logout, color: Brand.danger),
+            title: Text(s.t('logout'), style: const TextStyle(color: Brand.danger, fontWeight: FontWeight.w600)),
+            onTap: () => Navigator.pop(ctx, -1),
+          ),
+        ]),
+      ),
+    );
+    if (picked == null) return;
+    if (picked < 0) {
+      app.logout();
+    } else {
+      onTap(picked);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.s;
+    final overflow = dests.length > _tabs + 1;
+    final shown = overflow ? dests.take(_tabs).toList() : dests;
+    final selected = overflow && index >= _tabs ? _tabs : index;
+    return NavigationBar(
+      height: 66,
+      backgroundColor: Colors.white,
+      indicatorColor: Brand.saffronSoft,
+      surfaceTintColor: Colors.white,
+      selectedIndex: selected,
+      labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+      onDestinationSelected: (i) => i < shown.length ? onTap(i) : _more(context),
+      destinations: [
+        for (final d in shown)
+          NavigationDestination(
+            icon: Icon(d.icon, color: Brand.muted),
+            selectedIcon: Icon(d.icon, color: Brand.maroon),
+            label: s.t(d.key),
+          ),
+        if (overflow)
+          NavigationDestination(
+            key: const Key('nav_more'),
+            icon: const Icon(Icons.menu, color: Brand.muted),
+            selectedIcon: const Icon(Icons.menu, color: Brand.maroon),
+            label: s.t('more'),
+          ),
+      ],
     );
   }
 }
@@ -191,8 +287,9 @@ class _NavItem extends StatelessWidget {
 }
 
 class _TopBar extends StatefulWidget {
-  const _TopBar({required this.title});
+  const _TopBar({required this.title, this.compact = false});
   final String title;
+  final bool compact;
   @override
   State<_TopBar> createState() => _TopBarState();
 }
@@ -215,6 +312,22 @@ class _TopBarState extends State<_TopBar> {
   Widget build(BuildContext context) {
     final app = context.app;
     final now = DateTime.now();
+    if (widget.compact) {
+      return Container(
+        height: 56,
+        padding: const EdgeInsets.only(left: 16, right: 12),
+        decoration: const BoxDecoration(color: Colors.white, border: Border(bottom: BorderSide(color: Brand.line))),
+        child: Row(children: [
+          Expanded(
+            child: Text(widget.title,
+                maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleLarge),
+          ),
+          ListenableBuilder(listenable: app.sync, builder: (context, _) => _SyncPill(compact: true)),
+          const SizedBox(width: 10),
+          Text(DateFormat('hh:mm a').format(now), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
+        ]),
+      );
+    }
     return Container(
       height: 72,
       padding: const EdgeInsets.symmetric(horizontal: 28),
@@ -234,12 +347,16 @@ class _TopBarState extends State<_TopBar> {
 }
 
 class _SyncPill extends StatelessWidget {
+  const _SyncPill({this.compact = false});
+  final bool compact;
   @override
   Widget build(BuildContext context) {
     final sync = context.app.sync;
     final s = context.s;
     if (sync.standalone) {
-      return Pill(s.t('standalone_mode'), color: Brand.muted, icon: Icons.storage_outlined);
+      return compact
+          ? Tooltip(message: s.t('standalone_mode'), child: const Icon(Icons.storage_outlined, color: Brand.muted, size: 20))
+          : Pill(s.t('standalone_mode'), color: Brand.muted, icon: Icons.storage_outlined);
     }
     final color = sync.online ? Brand.success : Brand.saffron;
     final label = sync.busy
@@ -247,10 +364,16 @@ class _SyncPill extends StatelessWidget {
         : sync.pending > 0
             ? s.f('pending_changes', {'n': sync.pending})
             : s.t(sync.online ? 'all_synced' : 'offline');
+    final icon = sync.online ? Icons.cloud_done_outlined : Icons.cloud_off_outlined;
     return InkWell(
       onTap: sync.syncNow,
       borderRadius: BorderRadius.circular(999),
-      child: Pill(label, color: color, icon: sync.online ? Icons.cloud_done_outlined : Icons.cloud_off_outlined),
+      child: compact && sync.pending == 0 && !sync.busy
+          ? Tooltip(message: label, child: Padding(padding: const EdgeInsets.all(6), child: Icon(icon, color: color, size: 22)))
+          : ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: compact ? 150 : 400),
+              child: Pill(label, color: color, icon: icon),
+            ),
     );
   }
 }
@@ -267,7 +390,7 @@ class _OfflineBanner extends StatelessWidget {
           : Container(
               width: double.infinity,
               color: Brand.saffronSoft,
-              padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 10),
+              padding: EdgeInsets.symmetric(horizontal: context.compact ? 14 : 28, vertical: 10),
               child: Row(children: [
                 const Icon(Icons.warning_amber_rounded, color: Brand.saffron),
                 const SizedBox(width: 10),

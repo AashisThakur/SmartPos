@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../data/db.dart';
@@ -9,14 +11,91 @@ import '../theme.dart';
 extension Ctx on BuildContext {
   S get s => S.of(this);
   AppState get app => AppScope.of(this);
+
+  /// Phone layout: bottom navigation, stacked panes, full-screen dialogs.
+  bool get compact => MediaQuery.sizeOf(this).width < compactWidth;
+
+  /// Padding around a screen's content.
+  EdgeInsets get pagePadding =>
+      compact ? const EdgeInsets.fromLTRB(14, 14, 14, 28) : const EdgeInsets.fromLTRB(28, 22, 28, 40);
+
+  /// Snack bar width that fits on a phone.
+  double get snackWidth => math.min(460, MediaQuery.sizeOf(this).width - 24);
+
   void toast(String msg, {bool error = false}) {
     ScaffoldMessenger.of(this).showSnackBar(SnackBar(
       content: Text(msg),
       backgroundColor: error ? Brand.danger : Brand.ink,
-      width: 420,
+      width: snackWidth,
     ));
   }
 }
+
+/// Prints [lines] and tells the cashier what happened. A failed print says
+/// so in red with a Retry button; it never fails silently. For an automatic
+/// print ([auto]) nothing is shown when no printer is set up.
+Future<bool> printAndTell(BuildContext context, List<RLine> lines,
+    {bool auto = false, String title = 'Receipt', String? failMessage, bool tellSuccess = true}) async {
+  final app = context.app;
+  final s = context.s;
+  final messenger = ScaffoldMessenger.of(context);
+  final width = context.snackWidth;
+  try {
+    final ok = await app.printLines(lines, auto: auto, title: title);
+    if (!ok && !auto) {
+      messenger.showSnackBar(SnackBar(content: Text(s.t('no_printer')), width: width));
+    } else if (ok && tellSuccess && !app.printsViaBrowser) {
+      messenger.showSnackBar(SnackBar(content: Text(s.t('printed')), width: width, duration: const Duration(seconds: 2)));
+    }
+    return ok;
+  } catch (_) {
+    messenger.showSnackBar(SnackBar(
+      width: width,
+      backgroundColor: Brand.danger,
+      duration: const Duration(seconds: 12),
+      content: Text(failMessage ?? s.t('printer_error')),
+      action: SnackBarAction(
+        label: s.t('retry'),
+        textColor: Colors.white,
+        onPressed: () {
+          if (context.mounted) printAndTell(context, lines, title: title, failMessage: failMessage);
+        },
+      ),
+    ));
+    return false;
+  }
+}
+
+/// Explanation text with the screen's main buttons: side by side on a
+/// tablet, buttons below the text on a phone.
+class InfoHeader extends StatelessWidget {
+  const InfoHeader({super.key, required this.text, required this.actions});
+  final String text;
+  final List<Widget> actions;
+  @override
+  Widget build(BuildContext context) {
+    final info = Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const Icon(Icons.info_outline, size: 18, color: Brand.muted),
+      const SizedBox(width: 8),
+      Expanded(child: Text(text, style: TextStyle(color: Brand.muted.withValues(alpha: 0.95)))),
+    ]);
+    if (context.compact) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        info,
+        const SizedBox(height: 12),
+        Wrap(spacing: 10, runSpacing: 8, children: actions),
+      ]);
+    }
+    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Expanded(child: info),
+      const SizedBox(width: 16),
+      Wrap(spacing: 10, runSpacing: 8, children: actions),
+    ]);
+  }
+}
+
+/// Below this width the app uses its phone layout.
+const compactWidth = 720.0;
 
 String userInitials(String name) =>
     name.trim().split(RegExp(r'\s+')).take(2).map((w) => w.isEmpty ? '' : w[0].toUpperCase()).join();
@@ -64,9 +143,12 @@ class Pill extends StatelessWidget {
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           if (icon != null) ...[Icon(icon, size: 14, color: filled ? Colors.white : color), const SizedBox(width: 4)],
-          Text(text,
-              style: TextStyle(
-                  fontSize: 12, fontWeight: FontWeight.w700, color: filled ? Colors.white : color, letterSpacing: 0.2)),
+          Flexible(
+            child: Text(text,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                    fontSize: 12, fontWeight: FontWeight.w700, color: filled ? Colors.white : color, letterSpacing: 0.2)),
+          ),
         ]),
       );
 }
@@ -101,7 +183,7 @@ class SectionCard extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
               Expanded(child: Text(title, style: Theme.of(context).textTheme.titleMedium)),
-              ?trailing,
+              if (trailing != null) Flexible(child: Align(alignment: Alignment.centerRight, child: trailing)),
             ]),
             const SizedBox(height: 16),
             child,
@@ -175,8 +257,9 @@ class ReceiptPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const mono = TextStyle(fontFamily: 'RobotoMono', fontFamilyFallback: ['monospace', 'Courier New'], fontSize: 12.5, height: 1.35, color: Color(0xFF222222));
-    return Container(
-      width: width * 8.4 + 36,
+    final natural = width * 8.4 + 36;
+    final paper = Container(
+      width: natural,
       padding: const EdgeInsets.fromLTRB(18, 20, 18, 26),
       decoration: BoxDecoration(
         color: const Color(0xFFFFFEFA),
@@ -202,6 +285,12 @@ class ReceiptPreview extends StatelessWidget {
         ],
       ),
     );
+    // shrink the paper on a phone rather than cutting it off
+    return LayoutBuilder(
+      builder: (context, box) => box.maxWidth.isFinite && box.maxWidth < natural
+          ? FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.topCenter, child: paper)
+          : paper,
+    );
   }
 }
 
@@ -220,7 +309,7 @@ class Segmented<T> extends StatelessWidget {
               onTap: () => onChanged(e.key),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 160),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+                padding: EdgeInsets.symmetric(horizontal: context.compact ? 12 : 16, vertical: 9),
                 decoration: BoxDecoration(
                   color: e.key == value ? Colors.white : Colors.transparent,
                   borderRadius: BorderRadius.circular(9),

@@ -48,16 +48,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
       builder: (context, snap) {
         final d = snap.data;
         return ListView(
-          padding: const EdgeInsets.fromLTRB(28, 22, 28, 40),
+          padding: context.pagePadding,
           children: [
             Row(children: [
-              PresetChips(
-                  value: _preset,
-                  onChanged: (v) => setState(() {
-                        _preset = v;
-                        _refresh();
-                      })),
-              const Spacer(),
+              Expanded(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: PresetChips(
+                      value: _preset,
+                      onChanged: (v) => setState(() {
+                            _preset = v;
+                            _refresh();
+                          })),
+                ),
+              ),
               if (snap.connectionState == ConnectionState.waiting)
                 const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)),
             ]),
@@ -89,7 +93,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         KpiTile(label: s.t('voids'), value: '${d.voidCount}', icon: Icons.block, color: Brand.danger,
             sub: rupees(d.voidPaise, decimals: false)),
       ], min: 200),
-      const SizedBox(height: 18),
+      SizedBox(height: context.compact ? 12 : 18),
       _row([
         (3, SectionCard(
           title: singleDay ? '${s.t('sales_trend')} · ${s.t('hours')}' : s.t('sales_trend'),

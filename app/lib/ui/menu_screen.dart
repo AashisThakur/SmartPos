@@ -44,14 +44,9 @@ class MenuScreen extends StatelessWidget {
           final cats = cSnap.data ?? const <Category>[];
           final items = snap.data ?? const <MenuItem>[];
           return ListView(
-            padding: const EdgeInsets.fromLTRB(28, 22, 28, 40),
+            padding: context.pagePadding,
             children: [
-              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Icon(Icons.info_outline, size: 18, color: Brand.muted),
-                const SizedBox(width: 8),
-                Expanded(child: Text(s.t('menu_info'), style: TextStyle(color: Brand.muted.withValues(alpha: 0.95)))),
-                const SizedBox(width: 16),
-                Wrap(spacing: 10, runSpacing: 8, children: [
+              InfoHeader(text: s.t('menu_info'), actions: [
                   OutlinedButton.icon(
                     key: const Key('import_menu'),
                     onPressed: () => showDialog<void>(context: context, builder: (_) => const _ImportDialog()),
@@ -70,7 +65,6 @@ class MenuScreen extends StatelessWidget {
                     icon: const Icon(Icons.add),
                     label: Text(s.t('add_dish')),
                   ),
-                ]),
               ]),
               if (cats.isEmpty) EmptyState(icon: Icons.restaurant_menu_outlined, text: s.t('menu_empty')),
               for (final c in cats) ...[
@@ -101,21 +95,29 @@ class MenuScreen extends StatelessWidget {
                         ),
                       ]),
                     ),
-                    if (c.active)
+                    if (c.active && context.compact)
+                      IconButton(
+                        tooltip: s.t('add_dish'),
+                        onPressed: () => _dish(context, cats, categoryId: c.id),
+                        icon: const Icon(Icons.add, color: Brand.maroon),
+                      )
+                    else if (c.active)
                       TextButton.icon(
                         onPressed: () => _dish(context, cats, categoryId: c.id),
                         icon: const Icon(Icons.add, size: 18),
                         label: Text(s.t('add_dish')),
                       ),
-                    const SizedBox(width: 8),
-                    Text(s.t('active'), style: const TextStyle(color: Brand.muted)),
+                    if (!context.compact) ...[
+                      const SizedBox(width: 8),
+                      Text(s.t('active'), style: const TextStyle(color: Brand.muted)),
+                    ],
                     Switch(
                       value: c.active,
                       activeTrackColor: Brand.maroon,
                       onChanged: (v) => _run(context,
                           () => app.pos.saveCategory(category: c, name: c.name, nameHi: c.nameHi, active: v, by: app.user!)),
                     ),
-                    const SizedBox(width: 18), // lines up with the dish switches inside the card
+                    SizedBox(width: context.compact ? 10 : 18), // lines up with the dish switches inside the card
                   ]),
                 ),
                 const SizedBox(height: 6),
@@ -159,6 +161,30 @@ class _DishRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = context.s;
     final it = item;
+    final gst = '${s.t('gst')} ${(it.taxRateBp / 100).toStringAsFixed(it.taxRateBp % 100 == 0 ? 0 : 2)}%';
+    if (context.compact) {
+      return InkWell(
+        onTap: onEdit,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 8, 10, 8),
+          child: Row(children: [
+            VegMark(it.isVeg),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(it.name, style: TextStyle(fontWeight: FontWeight.w700, color: it.active ? Brand.ink : Brand.muted)),
+                if (it.nameHi.isNotEmpty) Text(it.nameHi, style: const TextStyle(color: Brand.muted, fontSize: 12.5)),
+                Text.rich(TextSpan(children: [
+                  TextSpan(text: rupees(it.pricePaise), style: const TextStyle(fontWeight: FontWeight.w800, color: Brand.maroon)),
+                  TextSpan(text: '  ·  $gst', style: const TextStyle(color: Brand.muted, fontSize: 12.5)),
+                ])),
+              ]),
+            ),
+            Switch(value: it.active, activeTrackColor: Brand.maroon, onChanged: onActive),
+          ]),
+        ),
+      );
+    }
     return InkWell(
       onTap: onEdit,
       child: Padding(
@@ -175,8 +201,7 @@ class _DishRow extends StatelessWidget {
           ),
           Expanded(
             flex: 2,
-            child: Text('${s.t('gst')} ${(it.taxRateBp / 100).toStringAsFixed(it.taxRateBp % 100 == 0 ? 0 : 2)}%',
-                style: const TextStyle(color: Brand.muted)),
+            child: Text(gst, style: const TextStyle(color: Brand.muted)),
           ),
           TextButton.icon(
             onPressed: onEdit,

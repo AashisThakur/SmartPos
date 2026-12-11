@@ -3,9 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../data/db.dart';
-import '../printing/transport.dart';
+import '../printing/receipt.dart';
 import '../services/demo_data.dart';
 import '../services/pos_service.dart';
+import 'app_state.dart' show parsePrinterAddress;
 import 'theme.dart';
 import 'widgets/common.dart';
 
@@ -107,9 +108,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final s = context.s;
     final canAdmin = Perms.canEditMenu(app.user!.role);
     return ListView(
-      padding: const EdgeInsets.fromLTRB(28, 22, 28, 40),
+      padding: context.pagePadding,
       children: [
-        Wrap(spacing: 18, runSpacing: 18, children: [
+        Wrap(spacing: 18, runSpacing: context.compact ? 14 : 18, children: [
           _box(
             SectionCard(
               title: s.t('language'),
@@ -143,34 +144,52 @@ class _SettingsScreenState extends State<SettingsScreen> {
             SectionCard(
               title: s.t('printer'),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                TextField(
-                  controller: _printer,
-                  decoration: InputDecoration(labelText: s.t('printer_host'), hintText: '192.168.1.50', isDense: true),
-                ),
+                if (app.printsViaBrowser) ...[
+                  Text(s.t('browser_print_info'), style: const TextStyle(color: Brand.muted, fontSize: 12.5)),
+                  SwitchListTile(
+                    key: const Key('browser_auto_print'),
+                    contentPadding: EdgeInsets.zero,
+                    value: app.browserAutoPrint,
+                    activeTrackColor: Brand.maroon,
+                    onChanged: app.setBrowserAutoPrint,
+                    title: Text(s.t('browser_auto_print'), style: const TextStyle(fontWeight: FontWeight.w600)),
+                  ),
+                  Text(s.t('browser_kiosk_tip'), style: const TextStyle(color: Brand.muted, fontSize: 12)),
+                ] else ...[
+                  TextField(
+                    controller: _printer,
+                    keyboardType: TextInputType.url,
+                    decoration: InputDecoration(
+                        labelText: s.t('printer_host'), hintText: '192.168.1.50  ·  192.168.1.50:9100', isDense: true),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(s.t('lan_print_info'), style: const TextStyle(color: Brand.muted, fontSize: 12.5)),
+                ],
                 const SizedBox(height: 12),
-                Row(children: [
+                Wrap(spacing: 12, runSpacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
                   Text(s.t('paper_width'), style: const TextStyle(color: Brand.muted)),
-                  const SizedBox(width: 12),
                   Segmented<int>(
                     value: app.paperWidth,
                     options: const {32: '58 mm', 48: '80 mm'},
-                    onChanged: (w) => app.setPrinter(_printer.text, w),
-                  ),
-                  const Spacer(),
-                  FilledButton(
-                    onPressed: () async {
-                      await app.setPrinter(_printer.text, app.paperWidth);
-                      if (context.mounted) context.toast(s.t('save'));
-                    },
-                    child: Text(s.t('save')),
+                    onChanged: (w) => app.setPrinter(app.printerHost, w),
                   ),
                 ]),
-                if (!PrinterTransport.lanSupported)
-                  const Padding(
-                    padding: EdgeInsets.only(top: 8),
-                    child: Text('Browser demo: printing shows a preview. LAN/Bluetooth/USB print on Android & Windows.',
-                        style: TextStyle(color: Brand.muted, fontSize: 12.5)),
+                const SizedBox(height: 12),
+                Wrap(spacing: 10, runSpacing: 10, children: [
+                  OutlinedButton.icon(
+                    key: const Key('test_print'),
+                    onPressed: _testPrint,
+                    icon: const Icon(Icons.print_outlined),
+                    label: Text(s.t('test_print')),
                   ),
+                  if (!app.printsViaBrowser)
+                    FilledButton(
+                      onPressed: () async {
+                        if (await _savePrinter() && context.mounted) context.toast('${s.t('save')} ✓');
+                      },
+                      child: Text(s.t('save')),
+                    ),
+                ]),
               ]),
             ),
           ),
@@ -203,13 +222,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           child: Text(sync.lastError!, style: const TextStyle(color: Brand.danger, fontSize: 12.5)),
                         ),
                       const SizedBox(height: 12),
-                      Row(children: [
+                      Wrap(spacing: 10, runSpacing: 6, children: [
                         FilledButton.icon(
                           onPressed: sync.busy ? null : sync.syncNow,
                           icon: const Icon(Icons.sync),
                           label: Text(s.t('sync_now')),
                         ),
-                        const SizedBox(width: 10),
                         if (canAdmin)
                           TextButton(
                             onPressed: () => setState(() => _changeConnection = !_changeConnection),
@@ -313,6 +331,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Widget _box(Widget child) => SizedBox(width: 520, child: child);
+
+  /// Saves the printer address; false (with a message) when it is not valid.
+  Future<bool> _savePrinter() async {
+    final app = context.app;
+    final text = _printer.text.trim();
+    if (text.isNotEmpty && parsePrinterAddress(text) == null) {
+      context.toast(context.s.t('printer_address_invalid'), error: true);
+      return false;
+    }
+    await app.setPrinter(text, app.paperWidth);
+    return true;
+  }
+
+  Future<void> _testPrint() async {
+    final app = context.app;
+    if (!app.printsViaBrowser && !await _savePrinter()) return;
+    if (!mounted) return;
+    final o = await app.pos.outlet();
+    if (!mounted) return;
+    final lines = testReceipt(
+        outletName: o.name, printer: app.printsViaBrowser ? 'Browser' : app.printerHost, width: app.paperWidth);
+    await printAndTell(context, lines, title: 'Test print');
+  }
 
   Widget _kv(String k, String v) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),

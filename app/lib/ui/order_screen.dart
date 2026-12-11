@@ -23,6 +23,7 @@ class _OrderScreenState extends State<OrderScreen> {
   String? _categoryId;
   String _query = '';
   bool _busy = false;
+  bool _showCart = false; // phone layout: order shown instead of the menu
   late int _covers;
   final _search = TextEditingController();
 
@@ -92,22 +93,37 @@ class _OrderScreenState extends State<OrderScreen> {
             byName: app.user!.name,
             lines: t.lines,
             width: app.paperWidth);
-        var printed = false;
-        try {
-          printed = await app.printLines(lines);
-        } catch (_) {}
-        if (!mounted) return;
+        final kotNo = t.kot.kotNo;
+        final title = 'KOT-$kotNo';
+        final printed = await printAndTell(context, lines,
+            auto: true, title: title, tellSuccess: false, failMessage: context.s.f('kot_not_printed', {'n': kotNo}));
+        if (!mounted || (!printed && app.autoPrints)) return; // the red message with Retry stays
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          width: 460,
-          content: Text('${context.s.f('kot_sent', {'n': t.kot.kotNo})}${printed ? ' 🖨' : ''}'),
+          width: context.snackWidth,
+          content: Text('${context.s.f('kot_sent', {'n': kotNo})}${printed ? ' 🖨' : ''}'),
           action: SnackBarAction(
             label: context.s.t('kot'),
             textColor: Brand.saffron,
             onPressed: () => showDialog(
               context: context,
-              builder: (_) => Dialog(
+              builder: (ctx) => Dialog(
                 backgroundColor: Brand.sand,
-                child: Padding(padding: const EdgeInsets.all(24), child: ReceiptPreview(lines, width: app.paperWidth)),
+                insetPadding: ctx.compact ? const EdgeInsets.all(12) : const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
+                child: Padding(
+                  padding: EdgeInsets.all(ctx.compact ? 14 : 24),
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    Flexible(child: SingleChildScrollView(child: ReceiptPreview(lines, width: app.paperWidth))),
+                    const SizedBox(height: 16),
+                    Row(mainAxisSize: MainAxisSize.min, children: [
+                      OutlinedButton.icon(
+                          onPressed: () => printAndTell(ctx, lines, title: title),
+                          icon: const Icon(Icons.print_outlined),
+                          label: Text(ctx.s.t('print'))),
+                      const SizedBox(width: 12),
+                      FilledButton(onPressed: () => Navigator.pop(ctx), child: Text(ctx.s.t('close'))),
+                    ]),
+                  ]),
+                ),
               ),
             ),
           ),
@@ -147,59 +163,159 @@ class _OrderScreenState extends State<OrderScreen> {
   @override
   Widget build(BuildContext context) {
     final app = context.app;
+    final compact = context.compact;
     return PopScope(
+      canPop: !(compact && _showCart),
       onPopInvokedWithResult: (didPop, _) {
-        if (didPop) _leave();
+        if (didPop) {
+          _leave();
+        } else if (_showCart) {
+          setState(() => _showCart = false);
+        }
       },
       child: Scaffold(
         appBar: AppBar(
           backgroundColor: Colors.white,
           surfaceTintColor: Colors.white,
-          toolbarHeight: 72,
-          titleSpacing: 8,
+          toolbarHeight: compact ? 56 : 72,
+          titleSpacing: compact ? 0 : 8,
           title: Row(children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(color: Brand.maroon, borderRadius: BorderRadius.circular(10)),
-              child: Row(children: [
-                Icon(widget.table == null ? Icons.shopping_bag_outlined : Icons.table_restaurant, color: Colors.white, size: 20),
-                const SizedBox(width: 8),
-                Text(_title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
-              ]),
+            Flexible(
+              child: Container(
+                padding: EdgeInsets.symmetric(horizontal: compact ? 10 : 12, vertical: 6),
+                decoration: BoxDecoration(color: Brand.maroon, borderRadius: BorderRadius.circular(10)),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(widget.table == null ? Icons.shopping_bag_outlined : Icons.table_restaurant, color: Colors.white, size: 20),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(_title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: compact ? 16 : null)),
+                  ),
+                ]),
+              ),
             ),
-            if (widget.table != null) ...[
+            if (widget.table != null && !compact) ...[
               const SizedBox(width: 12),
               Text(widget.table!.area, style: const TextStyle(color: Brand.muted, fontSize: 15)),
             ],
-            const Spacer(),
-            if (widget.table != null) _coversStepper(),
+            if (!compact) const Spacer(),
+            if (widget.table != null) _coversStepper(compact),
           ]),
           bottom: const PreferredSize(preferredSize: Size.fromHeight(1), child: Divider()),
         ),
-        body: Row(children: [
-          SizedBox(width: 210, child: _categoryRail()),
-          const VerticalDivider(width: 1),
-          Expanded(child: _itemsPane(app.lang)),
-          Container(
-            width: 390,
-            decoration: const BoxDecoration(color: Colors.white, border: Border(left: BorderSide(color: Brand.line))),
-            child: _cart(),
-          ),
-        ]),
+        body: compact
+            ? (_showCart
+                ? Container(color: Colors.white, child: _cart())
+                : Column(children: [
+                    _categoryChips(),
+                    Expanded(child: _itemsPane(app.lang)),
+                    _cartBar(),
+                  ]))
+            : Row(children: [
+                SizedBox(width: 210, child: _categoryRail()),
+                const VerticalDivider(width: 1),
+                Expanded(child: _itemsPane(app.lang)),
+                Container(
+                  width: 390,
+                  decoration: const BoxDecoration(color: Colors.white, border: Border(left: BorderSide(color: Brand.line))),
+                  child: _cart(),
+                ),
+              ]),
       ),
     );
   }
 
-  Widget _coversStepper() => Row(children: [
+  /// Phone layout: the running total, tapping opens the order.
+  Widget _cartBar() {
+    final app = context.app;
+    final s = context.s;
+    return StreamBuilder<List<OrderLine>>(
+      stream: _order == null ? Stream.value(const []) : app.pos.watchLines(_order!.id),
+      builder: (context, snap) {
+        final lines = (snap.data ?? const <OrderLine>[]).where((l) => l.status == 'active').toList();
+        if (lines.isEmpty) return const SizedBox.shrink();
+        final calc = computeBill(app.pos.billInputs(lines));
+        final pending = lines.where((l) => l.kotId == null).length;
+        return Container(
+          padding: EdgeInsets.fromLTRB(14, 10, 14, 10 + MediaQuery.paddingOf(context).bottom),
+          decoration: const BoxDecoration(color: Colors.white, border: Border(top: BorderSide(color: Brand.line))),
+          child: FilledButton(
+            key: const Key('view_order'),
+            onPressed: () => setState(() => _showCart = true),
+            child: Row(children: [
+              const Icon(Icons.room_service_outlined),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  '${calc.itemCount} ${s.t('items')}${pending > 0 ? ' · ${s.f('new_n', {'n': pending})}' : ''}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              Text(rupees(calc.totalPaise, decimals: false)),
+              const SizedBox(width: 6),
+              const Icon(Icons.chevron_right),
+            ]),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _categoryChips() {
+    final app = context.app;
+    return StreamBuilder<List<Category>>(
+      stream: app.pos.watchCategories(),
+      builder: (context, snap) {
+        final cats = snap.data ?? const [];
+        Widget chip(String label, Color color, bool selected, VoidCallback onTap) => Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: ChoiceChip(
+                label: Text(label),
+                selected: selected,
+                showCheckmark: false,
+                avatar: selected ? null : CircleAvatar(backgroundColor: color, radius: 5),
+                selectedColor: color,
+                labelStyle: TextStyle(fontWeight: FontWeight.w700, color: selected ? Colors.white : Brand.ink),
+                onSelected: (_) => onTap(),
+              ),
+            );
+        return SizedBox(
+          height: 52,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.fromLTRB(14, 8, 6, 4),
+            children: [
+              chip(context.s.t('all'), Brand.ink, _categoryId == null, () => setState(() => _categoryId = null)),
+              for (final c in cats)
+                chip(app.lang == 'hi' && c.nameHi.isNotEmpty ? c.nameHi : c.name, Brand.hex(c.color), _categoryId == c.id,
+                    () => setState(() => _categoryId = c.id)),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _coversStepper(bool compact) => Row(mainAxisSize: MainAxisSize.min, children: [
+        if (compact) const SizedBox(width: 6),
         const Icon(Icons.people_alt_outlined, color: Brand.muted),
-        const SizedBox(width: 6),
-        Text(context.s.t('covers'), style: const TextStyle(color: Brand.muted, fontSize: 15)),
+        if (!compact) ...[
+          const SizedBox(width: 6),
+          Text(context.s.t('covers'), style: const TextStyle(color: Brand.muted, fontSize: 15)),
+        ],
         IconButton(
+          visualDensity: compact ? VisualDensity.compact : null,
           onPressed: _covers <= 1 ? null : () => _setCovers(_covers - 1),
           icon: const Icon(Icons.remove_circle_outline),
         ),
         Text('$_covers', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-        IconButton(onPressed: () => _setCovers(_covers + 1), icon: const Icon(Icons.add_circle_outline)),
+        IconButton(
+            visualDensity: compact ? VisualDensity.compact : null,
+            onPressed: () => _setCovers(_covers + 1),
+            icon: const Icon(Icons.add_circle_outline)),
       ]);
 
   Future<void> _setCovers(int n) async {
@@ -237,15 +353,17 @@ class _OrderScreenState extends State<OrderScreen> {
 
   Widget _itemsPane(String lang) {
     final app = context.app;
+    final compact = context.compact;
     return Column(children: [
       Padding(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+        padding: compact ? const EdgeInsets.fromLTRB(14, 6, 14, 4) : const EdgeInsets.fromLTRB(20, 16, 20, 8),
         child: TextField(
           controller: _search,
           onChanged: (v) => setState(() => _query = v.trim().toLowerCase()),
           decoration: InputDecoration(
             hintText: context.s.t('search_items'),
             prefixIcon: const Icon(Icons.search),
+            isDense: compact,
             suffixIcon: _query.isEmpty
                 ? null
                 : IconButton(
@@ -287,9 +405,12 @@ class _OrderScreenState extends State<OrderScreen> {
                     return EmptyState(icon: Icons.restaurant_menu_outlined, text: context.s.t('no_menu_yet'));
                   }
                   return GridView.builder(
-                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-                    gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                        maxCrossAxisExtent: 210, mainAxisExtent: 124, crossAxisSpacing: 14, mainAxisSpacing: 14),
+                    padding: compact ? const EdgeInsets.fromLTRB(14, 8, 14, 16) : const EdgeInsets.fromLTRB(20, 8, 20, 24),
+                    gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                        maxCrossAxisExtent: 210,
+                        mainAxisExtent: 124,
+                        crossAxisSpacing: compact ? 10 : 14,
+                        mainAxisSpacing: compact ? 10 : 14),
                     itemCount: items.length,
                     itemBuilder: (_, i) => _ItemCard(
                       item: items[i],
@@ -342,7 +463,9 @@ class _OrderScreenState extends State<OrderScreen> {
                   ]),
           ),
           Container(
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+            padding: context.compact
+                ? EdgeInsets.fromLTRB(14, 12, 14, 12 + MediaQuery.paddingOf(context).bottom)
+                : const EdgeInsets.fromLTRB(20, 14, 20, 20),
             decoration: const BoxDecoration(color: Brand.sand, border: Border(top: BorderSide(color: Brand.line))),
             child: Column(children: [
               _sumRow(s.t('subtotal'), rupees(calc.subtotalPaise)),
@@ -381,8 +504,15 @@ class _OrderScreenState extends State<OrderScreen> {
   }
 
   Widget _cartHeader(int count) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 18, 20, 10),
+        padding: context.compact ? const EdgeInsets.fromLTRB(4, 8, 14, 4) : const EdgeInsets.fromLTRB(20, 18, 20, 10),
         child: Row(children: [
+          if (context.compact)
+            IconButton(
+              key: const Key('back_to_menu'),
+              tooltip: context.s.t('nav_menu'),
+              onPressed: () => setState(() => _showCart = false),
+              icon: const Icon(Icons.arrow_back),
+            ),
           Text(context.s.t('order'), style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(width: 10),
           if (count > 0) Pill('$count ${context.s.t('items')}'),
@@ -493,13 +623,25 @@ class _ItemCard extends StatelessWidget {
                     ),
                 ]),
                 const SizedBox(height: 8),
-                Text(primary,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, height: 1.2)),
-                if (secondary.isNotEmpty)
-                  Text(secondary, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Brand.muted, fontSize: 12)),
-                const Spacer(),
+                // a long name with its Hindi line is cut off at the card's
+                // edge rather than overflowing it
+                Expanded(
+                  child: ClipRect(
+                    child: OverflowBox(
+                      alignment: Alignment.topLeft,
+                      maxHeight: double.infinity,
+                      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(primary,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, height: 1.2)),
+                        if (secondary.isNotEmpty)
+                          Text(secondary,
+                              maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Brand.muted, fontSize: 12)),
+                      ]),
+                    ),
+                  ),
+                ),
                 Text(rupees(item.pricePaise, decimals: false),
                     style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: Brand.maroon)),
               ]),

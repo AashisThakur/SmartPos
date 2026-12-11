@@ -66,7 +66,9 @@ Legend: ✅ done · 🟡 partly done · ⏳ to do
 | ✅ | Counter app in the browser at `/pos` |
 | ✅ | Owner web dashboard |
 | ✅ | Free hosting on Render and Neon with 60 days of demo data |
-| ✅ | Tests: 52 app, 68 server, plus an end-to-end test |
+| ✅ | Phone layout: bottom navigation, order behind a total bar, full-screen payment (tablets and PCs keep the side menu) |
+| ✅ | Printing from the browser counter through the print window, with Hindi and ₹; test print; a failed KOT print is always shown with Retry |
+| ✅ | Tests: 56 app, 68 server, plus an end-to-end test |
 | 🟡 | Windows build exists in the code but was never built or tested |
 
 ### The flow that works today
@@ -86,7 +88,7 @@ send welcome msg       imports menu, adds       send KOT, bill with         sale
 |---|---|---|---|
 | 1 | Add dishes, categories and tables in the app; menu import | ✅ Done | A restaurant can set itself up |
 | 2 | Set up a new restaurant (GSTIN, FSSAI, address, bill prefix, first owner) | ✅ Done | Clients can be onboarded |
-| 3 | Real hardware: Android tablet and thermal printer; Bluetooth and USB printing | ⏳ | Only LAN printing exists, and it is untested on a real printer |
+| 3 | Real hardware: Android tablet and thermal printer; Bluetooth and USB printing | 🟡 LAN printing from the apps, print window from the browser, test print | Not yet tried on a real printer; no kitchen printer or cash drawer yet |
 | 4 | GST-compliant bill: SAC 996331, tax summary, place of supply; Hindi printing as an image | 🟡 GSTIN, FSSAI and "TAX INVOICE" print | Legal requirement for the restaurant |
 | 5 | Real UPI: QR with the restaurant's UPI ID and the bill amount | ⏳ | The demo QR cannot take payments. Automatic payment confirmation needs a payment gateway |
 | 6 | Production hosting: always-on plan (about ₹600–1,500 a month), daily backups, own domain, error alerts | ⏳ | Free hosting sleeps, has limits and no backups |

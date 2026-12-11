@@ -42,18 +42,9 @@ class StaffScreen extends StatelessWidget {
       builder: (context, snap) {
         final staff = snap.data ?? const <User>[];
         return ListView(
-          padding: const EdgeInsets.fromLTRB(28, 22, 28, 40),
+          padding: context.pagePadding,
           children: [
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Icon(Icons.info_outline, size: 18, color: Brand.muted),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  me.role == 'owner' ? s.t('staff_info') : '${s.t('staff_info')} ${s.t('staff_manager_note')}',
-                  style: TextStyle(color: Brand.muted.withValues(alpha: 0.95)),
-                ),
-              ),
-              const SizedBox(width: 16),
+            InfoHeader(text: me.role == 'owner' ? s.t('staff_info') : '${s.t('staff_info')} ${s.t('staff_manager_note')}', actions: [
               FilledButton.icon(
                 key: const Key('add_staff'),
                 onPressed: () => _edit(context),
@@ -102,6 +93,37 @@ class _StaffRow extends StatelessWidget {
     final app = context.app;
     final s = context.s;
     final u = user;
+    final name = isMe ? '${u.name} (${s.t('staff_you')})' : u.name;
+    if (context.compact) {
+      return Opacity(
+        opacity: u.active ? 1 : 0.55,
+        child: InkWell(
+          onTap: canManage ? onEdit : null,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 8, 8, 8),
+            child: Row(children: [
+              Avatar(u, size: 38),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                  const SizedBox(height: 3),
+                  Wrap(spacing: 6, runSpacing: 4, children: [
+                    Pill(app.role(u.role), color: roleColor(u.role)),
+                    if (!u.active) Pill(s.t('staff_inactive'), color: Brand.muted),
+                  ]),
+                ]),
+              ),
+              if (canManage) ...[
+                IconButton(tooltip: s.t('edit_staff'), onPressed: onEdit, icon: const Icon(Icons.edit_outlined, size: 18)),
+                Switch(value: u.active, activeTrackColor: Brand.maroon, onChanged: isMe ? null : onActive),
+              ] else
+                const SizedBox(width: 40, child: Icon(Icons.lock_outline, size: 18, color: Brand.muted)),
+            ]),
+          ),
+        ),
+      );
+    }
     return Opacity(
       opacity: u.active ? 1 : 0.55,
       child: Padding(
@@ -111,8 +133,7 @@ class _StaffRow extends StatelessWidget {
           const SizedBox(width: 14),
           Expanded(
             flex: 4,
-            child: Text(isMe ? '${u.name} (${s.t('staff_you')})' : u.name,
-                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+            child: Text(name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
           ),
           Expanded(flex: 2, child: Align(alignment: Alignment.centerLeft, child: Pill(app.role(u.role), color: roleColor(u.role)))),
           if (!u.active) Pill(s.t('staff_inactive'), color: Brand.muted),

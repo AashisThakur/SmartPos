@@ -59,13 +59,15 @@ class _AuditScreenState extends State<AuditScreen> {
     final app = context.app;
     final s = context.s;
     final db = app.db;
-    return Column(children: [
-      Padding(
-        padding: const EdgeInsets.fromLTRB(28, 22, 28, 12),
-        child: Row(children: [
-          if (_checked)
-            Expanded(
-              child: Container(
+    final compact = context.compact;
+    final hide = FilterChip(
+      label: const Text('Hide logins'),
+      selected: _hideLogins,
+      onSelected: (v) => setState(() => _hideLogins = v),
+    );
+    final Widget? verify = !_checked
+        ? null
+        : Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   color: (_broken == null ? Brand.success : Brand.danger).withValues(alpha: 0.1),
@@ -83,15 +85,20 @@ class _AuditScreenState extends State<AuditScreen> {
                   ),
                   TextButton.icon(onPressed: _verify, icon: const Icon(Icons.refresh), label: const Text('Verify')),
                 ]),
-              ),
-            ),
-          const SizedBox(width: 16),
-          FilterChip(
-            label: const Text('Hide logins'),
-            selected: _hideLogins,
-            onSelected: (v) => setState(() => _hideLogins = v),
-          ),
-        ]),
+              );
+    return Column(children: [
+      Padding(
+        padding: compact ? const EdgeInsets.fromLTRB(14, 14, 14, 10) : const EdgeInsets.fromLTRB(28, 22, 28, 12),
+        child: compact
+            ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                if (verify != null) ...[verify, const SizedBox(height: 10)],
+                hide,
+              ])
+            : Row(children: [
+                if (verify != null) Expanded(child: verify),
+                const SizedBox(width: 16),
+                hide,
+              ]),
       ),
       Expanded(
         child: StreamBuilder<List<User>>(
@@ -108,7 +115,7 @@ class _AuditScreenState extends State<AuditScreen> {
                 final rows = snap.data ?? const <AuditEntry>[];
                 if (rows.isEmpty) return EmptyState(icon: Icons.policy_outlined, text: s.t('no_data'));
                 return ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(28, 0, 28, 30),
+                  padding: compact ? const EdgeInsets.fromLTRB(14, 0, 14, 24) : const EdgeInsets.fromLTRB(28, 0, 28, 30),
                   itemCount: rows.length,
                   separatorBuilder: (_, _) => const SizedBox(height: 8),
                   itemBuilder: (_, i) {
@@ -120,10 +127,14 @@ class _AuditScreenState extends State<AuditScreen> {
                         title: Text('${r.action.replaceAll('_', ' ')} · ${names[r.userId] ?? r.userId}',
                             style: const TextStyle(fontWeight: FontWeight.w700)),
                         subtitle: Text(
-                          [if (r.beforeJson != null) 'before ${r.beforeJson}', if (r.afterJson != null) 'after ${r.afterJson}'].join('\n'),
+                          [
+                            if (compact) '${DateFormat('dd MMM, hh:mm a').format(r.createdAt.toLocal())} · #${r.hash.substring(0, 10)}',
+                            if (r.beforeJson != null) 'before ${r.beforeJson}',
+                            if (r.afterJson != null) 'after ${r.afterJson}',
+                          ].join('\n'),
                           style: const TextStyle(fontFamily: 'RobotoMono', fontSize: 12),
                         ),
-                        trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
+                        trailing: compact ? null : Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
                           Text(DateFormat('dd MMM, hh:mm a').format(r.createdAt.toLocal())),
                           Text('#${r.hash.substring(0, 10)}', style: const TextStyle(fontFamily: 'RobotoMono', color: Brand.muted, fontSize: 11)),
                         ]),

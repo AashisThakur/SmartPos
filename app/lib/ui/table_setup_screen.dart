@@ -31,13 +31,9 @@ class TableSetupScreen extends StatelessWidget {
             areas.putIfAbsent(t.area, () => []).add(t);
           }
           return ListView(
-            padding: const EdgeInsets.fromLTRB(28, 22, 28, 40),
+            padding: context.pagePadding,
             children: [
-              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Icon(Icons.info_outline, size: 18, color: Brand.muted),
-                const SizedBox(width: 8),
-                Expanded(child: Text(s.t('tables_info'), style: TextStyle(color: Brand.muted.withValues(alpha: 0.95)))),
-                const SizedBox(width: 16),
+              InfoHeader(text: s.t('tables_info'), actions: [
                 FilledButton.icon(
                   key: const Key('add_table'),
                   onPressed: () => _edit(context, tables),

@@ -37,43 +37,57 @@ class TablesScreen extends StatelessWidget {
               areas.putIfAbsent(t.area, () => []).add(t);
             }
             final running = totals.values.fold<int>(0, (a, b) => a + b);
+            final compact = context.compact;
+            final canManage = Perms.canEditMenu(context.app.user!.role);
+            final stats = [
+              _Stat(icon: Icons.event_seat_outlined, label: s.f('tables_busy', {'busy': byTable.length, 'total': tables.length})),
+              _Stat(icon: Icons.shopping_bag_outlined, label: '${takeaways.length} ${s.t('takeaway')}'),
+              _Stat(icon: Icons.currency_rupee, label: '${s.t('running')}: ${rupees(running, decimals: false)}'),
+            ];
+            final manage = OutlinedButton.icon(
+              key: const Key('manage_tables'),
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const TableSetupScreen())),
+              icon: const Icon(Icons.edit_outlined),
+              label: Text(s.t('manage_tables')),
+            );
+            final takeaway = FilledButton.icon(
+              onPressed: () => _open(context),
+              icon: const Icon(Icons.add),
+              label: Text(s.t('new_takeaway')),
+            );
+            // three cards per row on a phone
+            final screenW = MediaQuery.sizeOf(context).width;
+            final cardW = compact ? ((screenW - 28 - 20) / 3).floorToDouble().clamp(96.0, 156.0) : 156.0;
+            final gap = compact ? 10.0 : 16.0;
             return ListView(
-              padding: const EdgeInsets.fromLTRB(28, 22, 28, 40),
+              padding: context.pagePadding,
               children: [
-                Row(children: [
-                  _Stat(icon: Icons.event_seat_outlined, label: s.f('tables_busy', {'busy': byTable.length, 'total': tables.length})),
-                  const SizedBox(width: 12),
-                  _Stat(icon: Icons.shopping_bag_outlined, label: '${takeaways.length} ${s.t('takeaway')}'),
-                  const SizedBox(width: 12),
-                  _Stat(icon: Icons.currency_rupee, label: '${s.t('running')}: ${rupees(running, decimals: false)}'),
-                  const Spacer(),
-                  _Legend(color: Colors.white, label: s.t('free')),
-                  const SizedBox(width: 14),
-                  _Legend(color: Brand.saffron, label: s.t('occupied')),
-                  const SizedBox(width: 22),
-                  if (Perms.canEditMenu(context.app.user!.role)) ...[
-                    OutlinedButton.icon(
-                      key: const Key('manage_tables'),
-                      onPressed: () => Navigator.of(context)
-                          .push(MaterialPageRoute(builder: (_) => const TableSetupScreen())),
-                      icon: const Icon(Icons.edit_outlined),
-                      label: Text(s.t('manage_tables')),
-                    ),
-                    const SizedBox(width: 10),
-                  ],
-                  FilledButton.icon(
-                    onPressed: () => _open(context),
-                    icon: const Icon(Icons.add),
-                    label: Text(s.t('new_takeaway')),
-                  ),
-                ]),
+                if (compact) ...[
+                  Wrap(spacing: 8, runSpacing: 8, children: stats),
+                  const SizedBox(height: 12),
+                  Row(children: [
+                    if (canManage) ...[Expanded(child: manage), const SizedBox(width: 10)],
+                    Expanded(child: takeaway),
+                  ]),
+                ] else
+                  Row(children: [
+                    for (final st in stats) ...[st, const SizedBox(width: 12)],
+                    const Spacer(),
+                    _Legend(color: Colors.white, label: s.t('free')),
+                    const SizedBox(width: 14),
+                    _Legend(color: Brand.saffron, label: s.t('occupied')),
+                    const SizedBox(width: 22),
+                    if (canManage) ...[manage, const SizedBox(width: 10)],
+                    takeaway,
+                  ]),
                 if (tables.isEmpty && takeaways.isEmpty)
                   EmptyState(icon: Icons.table_restaurant_outlined, text: s.t('no_tables_yet')),
                 if (takeaways.isNotEmpty) ...[
                   _AreaTitle(s.t('takeaway')),
-                  Wrap(spacing: 16, runSpacing: 16, children: [
+                  Wrap(spacing: gap, runSpacing: gap, children: [
                     for (var i = 0; i < takeaways.length; i++)
                       _TableCard(
+                        width: cardW,
                         label: 'P${i + 1}',
                         subtitle: s.t('takeaway'),
                         order: takeaways[i],
@@ -84,9 +98,10 @@ class TablesScreen extends StatelessWidget {
                 ],
                 for (final e in areas.entries) ...[
                   _AreaTitle(e.key.isEmpty ? s.t('nav_tables') : e.key),
-                  Wrap(spacing: 16, runSpacing: 16, children: [
+                  Wrap(spacing: gap, runSpacing: gap, children: [
                     for (final t in e.value)
                       _TableCard(
+                        width: cardW,
                         label: t.name,
                         subtitle: s.f('seats', {'n': t.seats}),
                         order: byTable[t.id],
@@ -109,7 +124,7 @@ class _AreaTitle extends StatelessWidget {
   final String text;
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 28, bottom: 14),
+        padding: EdgeInsets.only(top: context.compact ? 20 : 28, bottom: context.compact ? 10 : 14),
         child: Row(children: [
           Container(width: 4, height: 18, decoration: BoxDecoration(color: Brand.saffron, borderRadius: BorderRadius.circular(2))),
           const SizedBox(width: 10),
@@ -124,15 +139,18 @@ class _Stat extends StatelessWidget {
   final IconData icon;
   final String label;
   @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: Brand.line)),
-        child: Row(children: [
-          Icon(icon, size: 18, color: Brand.maroon),
-          const SizedBox(width: 8),
-          Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
-        ]),
-      );
+  Widget build(BuildContext context) {
+    final compact = context.compact;
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: compact ? 10 : 14, vertical: compact ? 7 : 10),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: Brand.line)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(icon, size: compact ? 16 : 18, color: Brand.maroon),
+        const SizedBox(width: 8),
+        Text(label, style: TextStyle(fontWeight: FontWeight.w700, fontSize: compact ? 13 : 14)),
+      ]),
+    );
+  }
 }
 
 class _Legend extends StatelessWidget {
@@ -151,7 +169,9 @@ class _Legend extends StatelessWidget {
 }
 
 class _TableCard extends StatelessWidget {
-  const _TableCard({required this.label, required this.subtitle, required this.order, required this.amount, required this.onTap});
+  const _TableCard(
+      {required this.width, required this.label, required this.subtitle, required this.order, required this.amount, required this.onTap});
+  final double width;
   final String label;
   final String subtitle;
   final PosOrder? order;
@@ -163,14 +183,15 @@ class _TableCard extends StatelessWidget {
     final busy = order != null;
     final mins = busy ? DateTime.now().toUtc().difference(order!.openedAt).inMinutes : 0;
     final fg = busy ? Colors.white : Brand.ink;
+    final small = width < 140;
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(20),
         child: Ink(
-          width: 156,
-          height: 128,
+          width: width,
+          height: small ? 112 : 128,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
             color: busy ? null : Colors.white,
@@ -183,14 +204,19 @@ class _TableCard extends StatelessWidget {
                 : const [BoxShadow(color: Color(0x0A000000), blurRadius: 10, offset: Offset(0, 3))],
           ),
           child: Padding(
-            padding: const EdgeInsets.all(14),
+            padding: EdgeInsets.all(small ? 11 : 14),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                Text(label, style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: fg, letterSpacing: -0.5)),
+                Flexible(
+                  child: Text(label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: small ? 21 : 26, fontWeight: FontWeight.w800, color: fg, letterSpacing: -0.5)),
+                ),
                 const Spacer(),
                 if (busy)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding: EdgeInsets.symmetric(horizontal: small ? 5 : 8, vertical: 3),
                     decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.22), borderRadius: BorderRadius.circular(999)),
                     child: Row(children: [
                       const Icon(Icons.people_alt_outlined, size: 13, color: Colors.white),
@@ -202,11 +228,16 @@ class _TableCard extends StatelessWidget {
               const Spacer(),
               if (busy) ...[
                 Text(rupees(amount, decimals: false),
-                    style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800)),
-                Text('${mins < 60 ? '$mins min' : '${mins ~/ 60}h ${mins % 60}m'} · ${context.s.t('running')}',
+                    maxLines: 1, style: TextStyle(color: Colors.white, fontSize: small ? 16 : 19, fontWeight: FontWeight.w800)),
+                Text(
+                    small
+                        ? (mins < 60 ? '$mins min' : '${mins ~/ 60}h ${mins % 60}m')
+                        : '${mins < 60 ? '$mins min' : '${mins ~/ 60}h ${mins % 60}m'} · ${context.s.t('running')}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: Colors.white.withValues(alpha: 0.9), fontSize: 12)),
               ] else ...[
-                Text(subtitle, style: const TextStyle(color: Brand.muted, fontSize: 13)),
+                Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Brand.muted, fontSize: 13)),
                 Text(context.s.t('free'), style: const TextStyle(color: Brand.success, fontWeight: FontWeight.w700, fontSize: 13)),
               ],
             ]),

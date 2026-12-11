@@ -69,11 +69,18 @@ role is allowed to use.
   share. Ranges: Today, Yesterday, 7 days, 30 days.
 - **Owner web dashboard** (server): the same numbers across all devices and
   outlets, from any browser.
-- **Settings**: GST rate (0 / 5 / 12 / 18 %), printer IP and paper width
-  (58 / 80 mm), server connection (**Change connection** takes a new counter
+- **Settings**: GST rate (0 / 5 / 12 / 18 %), printer and paper width
+  (58 / 80 mm) with **Test print** (see [PRINTING.md](PRINTING.md)), server connection (**Change connection** takes a new counter
   key without losing unsent bills), and **Restaurant details**: the name,
   address, phone, GSTIN, FSSAI number and bill prefix printed on bills. Demo
   data can only be generated on a device that is not connected to a server.
+
+## On a phone
+
+The counter works on a phone too. The menu moves to a bar at the bottom
+(**More** holds the screens that do not fit). On the order screen, dishes fill
+the screen and the bar at the bottom shows the running total: tap it to see the
+order, send the KOT or bill. Tablets and PCs keep the side menu.
 
 ## Offline
 
