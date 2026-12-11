@@ -12,4 +12,7 @@ class BrowserPrinter {
 
   /// Opens the print window for [html]; completes when it closes.
   static Future<void> print(String html) => impl.printHtml(html);
+
+  /// Opens [url] in a new browser tab.
+  static void open(String url) => impl.openUrl(url);
 }

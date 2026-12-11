@@ -6,6 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:marwar_pos/data/db.dart';
 import 'package:marwar_pos/main.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:marwar_pos/printing/epos.dart';
 import 'package:marwar_pos/printing/receipt.dart';
 import 'package:marwar_pos/printing/receipt_html.dart';
 import 'package:marwar_pos/services/bootstrap.dart';
@@ -36,6 +39,26 @@ void main() {
       expect(html, contains('white-space:pre'));
       expect(html, contains('width:48.0mm')); // 58 mm paper
       expect(receiptHtml(const [], width: 48), contains('width:72.0mm')); // 80 mm paper
+    });
+
+    test('Epson ePOS: the ESC/POS bytes go as hex over HTTPS; failures name the cause', () async {
+      late http.Request sent;
+      var reply = '<response success="true" code="" status="251658262"/>';
+      final client = MockClient((req) async {
+        sent = req;
+        return http.Response(reply, 200);
+      });
+      await eposPrint('10.67.238.218:9100', [0x1b, 0x40, 0x41, 0x0a], client: client);
+      expect(sent.url.toString(), 'https://10.67.238.218/cgi-bin/epos/service.cgi?devid=local_printer&timeout=10000');
+      expect(sent.body, contains('<command>1b40410a</command>'));
+      expect(sent.headers['Content-Type'], startsWith('text/xml'));
+
+      reply = '<response success="false" code="EPTR_COVER_OPEN" status="0"/>';
+      await expectLater(eposPrint('10.67.238.218', [0x41], client: client),
+          throwsA(isA<PrinterException>().having((e) => e.coverOpen, 'cover open', isTrue)));
+      reply = '<response success="false" code="EPTR_REC_EMPTY" status="0"/>';
+      await expectLater(eposPrint('10.67.238.218', [0x41], client: client),
+          throwsA(isA<PrinterException>().having((e) => e.paperOut, 'paper out', isTrue)));
     });
 
     test('printer address: IP alone uses port 9100, IP:port is honoured, bad ports rejected', () {

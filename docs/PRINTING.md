@@ -7,7 +7,8 @@ runs.
 | Counter runs as | How it prints | Hindi and ₹ on paper |
 |---|---|---|
 | Android app, Windows app | Straight to a network printer (IP address, port 9100) | No: Hindi lines are left out, ₹ prints as "Rs" |
-| Browser (`/pos`) on a PC, tablet or phone | The browser's print window, to any printer installed on that device | Yes |
+| Browser (`/pos`) with an **Epson** network printer | Straight to the printer's IP address (Epson ePOS) | No, as for the apps |
+| Browser (`/pos`) with any other printer | The browser's print window, to any printer installed on that device | Yes |
 
 Before the first service, press **Settings → Printer → Test print**. The number
 line on the test page must fit on one line; if it wraps, choose the other paper
@@ -43,10 +44,31 @@ the PC, tablet or phone has installed works: USB, network or Bluetooth.
 3. Switch on **Print bills and KOTs automatically** so the print window opens
    after every bill and KOT. Otherwise use the **Print** button on the receipt.
 
-### A network (IP) printer with the browser counter
+### Epson network printer with the browser counter
 
-The browser cannot send to the printer's IP address itself. Install the
-printer on the device first, then the browser prints to it like any other:
+Epson TM printers with a network card (TM-m30, TM-T82III, TM-T88 and similar)
+accept print jobs from web pages, so the browser prints straight to them.
+Tested with an Epson TM on the restaurant Wi-Fi.
+
+1. In the counter: **Settings → Printer**, enter the printer's IP address and
+   press **Save**.
+2. Press **Open printer page**. The browser warns that the connection is not
+   private (the printer has its own certificate): choose *Advanced → Proceed*.
+   Close that tab. This is needed once per browser.
+3. Press **Test print**. If Chrome asks to allow access to devices on the local
+   network, choose **Allow**.
+
+Bills and KOTs then print by themselves, with no print window. If printing
+stops working after a browser update or on a new counter, repeat step 2.
+
+If the printer page does not open, the printer's ePOS service may be switched
+off: turn on *ePOS-Print* in the printer's web settings (EpsonNet Config).
+
+### Other network (IP) printers with the browser counter
+
+For printers other than Epson, the browser cannot send to the IP address
+itself. Install the printer on the device first, then the browser prints to it
+like any other:
 
 - **Windows PC**: Settings → Bluetooth & devices → Printers & scanners → Add
   device → *Add manually* → *Add a printer using an IP address* → enter the

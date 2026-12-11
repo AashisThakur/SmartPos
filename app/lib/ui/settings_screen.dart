@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../data/db.dart';
+import '../printing/browser_print.dart';
 import '../printing/receipt.dart';
 import '../services/demo_data.dart';
 import '../services/pos_service.dart';
@@ -144,7 +145,28 @@ class _SettingsScreenState extends State<SettingsScreen> {
             SectionCard(
               title: s.t('printer'),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                TextField(
+                  key: const Key('printer_host'),
+                  controller: _printer,
+                  keyboardType: TextInputType.url,
+                  decoration: InputDecoration(
+                      labelText: s.t('printer_host'),
+                      hintText: app.isBrowser ? '192.168.1.50' : '192.168.1.50  ·  192.168.1.50:9100',
+                      isDense: true),
+                ),
+                const SizedBox(height: 6),
+                Text(s.t(app.isBrowser ? 'epos_info' : 'lan_print_info'), style: const TextStyle(color: Brand.muted, fontSize: 12.5)),
+                if (app.isBrowser && app.printerHost.isNotEmpty)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      onPressed: () => BrowserPrinter.open('https://${app.printerHost.split(':').first}/'),
+                      icon: const Icon(Icons.open_in_new, size: 18),
+                      label: Text(s.t('open_printer_page')),
+                    ),
+                  ),
                 if (app.printsViaBrowser) ...[
+                  const Divider(height: 24),
                   Text(s.t('browser_print_info'), style: const TextStyle(color: Brand.muted, fontSize: 12.5)),
                   SwitchListTile(
                     key: const Key('browser_auto_print'),
@@ -155,15 +177,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     title: Text(s.t('browser_auto_print'), style: const TextStyle(fontWeight: FontWeight.w600)),
                   ),
                   Text(s.t('browser_kiosk_tip'), style: const TextStyle(color: Brand.muted, fontSize: 12)),
-                ] else ...[
-                  TextField(
-                    controller: _printer,
-                    keyboardType: TextInputType.url,
-                    decoration: InputDecoration(
-                        labelText: s.t('printer_host'), hintText: '192.168.1.50  ·  192.168.1.50:9100', isDense: true),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(s.t('lan_print_info'), style: const TextStyle(color: Brand.muted, fontSize: 12.5)),
                 ],
                 const SizedBox(height: 12),
                 Wrap(spacing: 12, runSpacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
@@ -182,8 +195,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     icon: const Icon(Icons.print_outlined),
                     label: Text(s.t('test_print')),
                   ),
-                  if (!app.printsViaBrowser)
-                    FilledButton(
+                  FilledButton(
                       onPressed: () async {
                         if (await _savePrinter() && context.mounted) context.toast('${s.t('save')} ✓');
                       },
@@ -346,12 +358,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<void> _testPrint() async {
     final app = context.app;
-    if (!app.printsViaBrowser && !await _savePrinter()) return;
+    if (!await _savePrinter()) return;
     if (!mounted) return;
     final o = await app.pos.outlet();
     if (!mounted) return;
     final lines = testReceipt(
-        outletName: o.name, printer: app.printsViaBrowser ? 'Browser' : app.printerHost, width: app.paperWidth);
+        outletName: o.name, printer: app.printsViaBrowser ? 'Print window' : app.printerHost, width: app.paperWidth);
     await printAndTell(context, lines, title: 'Test print');
   }
 

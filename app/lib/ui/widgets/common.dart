@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../data/db.dart';
 import '../../l10n/strings.dart';
+import '../../printing/epos.dart';
 import '../../printing/receipt.dart';
 import '../app_state.dart';
 import '../theme.dart';
@@ -48,12 +49,19 @@ Future<bool> printAndTell(BuildContext context, List<RLine> lines,
       messenger.showSnackBar(SnackBar(content: Text(s.t('printed')), width: width, duration: const Duration(seconds: 2)));
     }
     return ok;
-  } catch (_) {
+  } catch (e) {
+    final why = switch (e) {
+      PrinterException(coverOpen: true) => s.t('printer_cover_open'),
+      PrinterException(paperOut: true) => s.t('printer_paper_out'),
+      PrinterException() => s.t('printer_error'),
+      _ when app.printRoute == PrintRoute.epos => s.f('printer_error_web', {'ip': app.printerHost}),
+      _ => s.t('printer_error'),
+    };
     messenger.showSnackBar(SnackBar(
       width: width,
       backgroundColor: Brand.danger,
       duration: const Duration(seconds: 12),
-      content: Text(failMessage ?? s.t('printer_error')),
+      content: Text(failMessage == null ? why : '$failMessage $why'),
       action: SnackBarAction(
         label: s.t('retry'),
         textColor: Colors.white,

@@ -5,6 +5,8 @@ import 'package:web/web.dart' as web;
 
 const supported = true;
 
+void openUrl(String url) => web.window.open(url, '_blank');
+
 /// Prints [html] from a hidden frame so the app itself is not printed.
 Future<void> printHtml(String html) async {
   web.document.getElementById('marwar-print')?.remove();

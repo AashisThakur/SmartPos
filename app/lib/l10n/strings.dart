@@ -296,6 +296,11 @@ const _en = <String, String>{
   'browser_print_info': 'Prints through this browser\'s print window, to any printer installed on this computer or tablet (USB, network or Bluetooth). In the print window choose the receipt printer and set margins to None.',
   'browser_auto_print': 'Print bills and KOTs automatically',
   'browser_kiosk_tip': 'To print without the print window, start Chrome with --kiosk-printing and make the receipt printer the default printer.',
+  'epos_info': 'Epson printer: enter its IP address and this browser prints straight to it. Once per browser, open the printer page and accept the security warning. Leave empty to use the print window instead.',
+  'open_printer_page': 'Open printer page',
+  'printer_error_web': 'Open the printer page (https://{ip}) in this browser and accept the security warning; check the printer is on and on the same Wi-Fi.',
+  'printer_cover_open': 'The printer cover is open. Close it and press Retry.',
+  'printer_paper_out': 'The printer is out of paper. Load a roll and press Retry.',
 };
 
 const _hi = <String, String>{
@@ -560,4 +565,9 @@ const _hi = <String, String>{
   'browser_print_info': 'इस ब्राउज़र की प्रिंट विंडो से प्रिंट होता है, इस कंप्यूटर या टैबलेट पर लगे किसी भी प्रिंटर पर (USB, नेटवर्क या ब्लूटूथ)। प्रिंट विंडो में रसीद प्रिंटर चुनें और मार्जिन None रखें।',
   'browser_auto_print': 'बिल और KOT अपने-आप प्रिंट करें',
   'browser_kiosk_tip': 'प्रिंट विंडो के बिना प्रिंट के लिए: Chrome को --kiosk-printing के साथ चलाएँ और रसीद प्रिंटर को डिफ़ॉल्ट प्रिंटर बनाएँ।',
+  'epos_info': 'Epson प्रिंटर: उसका IP लिखें, यह ब्राउज़र सीधे उस पर प्रिंट करेगा। हर ब्राउज़र में एक बार प्रिंटर पेज खोलकर सुरक्षा चेतावनी स्वीकार करें। खाली छोड़ें तो प्रिंट विंडो से प्रिंट होगा।',
+  'open_printer_page': 'प्रिंटर पेज खोलें',
+  'printer_error_web': 'इस ब्राउज़र में प्रिंटर पेज (https://{ip}) खोलकर सुरक्षा चेतावनी स्वीकार करें; देखें कि प्रिंटर चालू है और उसी Wi-Fi पर है।',
+  'printer_cover_open': 'प्रिंटर का ढक्कन खुला है। बंद करके फिर से दबाएँ।',
+  'printer_paper_out': 'प्रिंटर में कागज़ खत्म है। रोल लगाकर फिर से दबाएँ।',
 };
