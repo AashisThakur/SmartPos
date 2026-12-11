@@ -91,4 +91,5 @@ Serve `app/build/web` (for example `python3 -m http.server 8090` inside it), the
 - [docs/ONBOARDING.md](docs/ONBOARDING.md): setting up a new restaurant, from the admin page to the first bill
 - [docs/USER_GUIDE.md](docs/USER_GUIDE.md): daily use per role, plus a 10-minute pitch demo script
 - [docs/PHASE1_STATUS.md](docs/PHASE1_STATUS.md): what is done, acceptance checks, what comes next
+- [docs/ROADMAP.md](docs/ROADMAP.md): feature checklist, what is left before the first paying restaurant, and standout ideas
 - [server/README.md](server/README.md): server setup and environment variables in detail
