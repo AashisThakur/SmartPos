@@ -43,6 +43,19 @@ the PC, tablet or phone has installed works: USB, network or Bluetooth.
 3. Switch on **Print bills and KOTs automatically** so the print window opens
    after every bill and KOT. Otherwise use the **Print** button on the receipt.
 
+### A network (IP) printer with the browser counter
+
+The browser cannot send to the printer's IP address itself. Install the
+printer on the device first, then the browser prints to it like any other:
+
+- **Windows PC**: Settings → Bluetooth & devices → Printers & scanners → Add
+  device → *Add manually* → *Add a printer using an IP address* → enter the
+  printer's IP (Device type: TCP/IP Device, port 9100, RAW). Install the printer
+  maker's driver. The *Generic / Text Only* driver also works but cannot print
+  Hindi.
+- **Android tablet**: use the Android app instead, which prints straight to the
+  IP address. In the browser it needs the printer maker's print service app.
+
 ### Printing without the print window (Windows PC)
 
 Chrome can print straight to the default printer:
