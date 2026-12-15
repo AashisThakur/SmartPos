@@ -43,6 +43,32 @@ message at the bottom of the screen. The Online tab shows how many are waiting.
 
 The counter must be connected to the server (Settings → Sync).
 
+## Kitchen display
+
+KOTs from every counter appear on a screen in the kitchen, oldest first, each
+with a timer that turns amber after 10 minutes and red after 20 (change this
+under **Ticket colours**). New tickets beep.
+
+- **Set it up:** on a tablet, TV or PC in the kitchen, open the counter app (or
+  `/pos` in a browser) with the restaurant's counter link, sign in as a manager
+  and press **Settings → Use as kitchen display**. From then on it opens straight
+  to the tickets without anyone signing in. To turn it back into a counter: ⋮ →
+  **Leave kitchen display**, then a manager PIN.
+- **Cooking:** tap a dish when it is cooked; press **Ready** when the whole
+  ticket is done. A ticket cleared by mistake is under **Ready · tap to
+  recall** at the bottom. Cancelled dishes show crossed out in red; **Clear**
+  removes a ticket whose dishes were all cancelled.
+- **Stations:** with several screens (tandoor, kitchen, bar), set **Station** on
+  each to the categories it cooks. A ticket is ready for the waiter when every
+  station has finished its part.
+- **Waiters and cashiers** get a "T4: food ready" message, a green **Ready**
+  chip on the table, and **Served** on the order. Zomato, Swiggy and WhatsApp
+  orders are marked ready for the customer as soon as the kitchen finishes them.
+- Anyone can also look at the **Kitchen** tab on a counter.
+- The kitchen screen needs internet (tickets travel through the server, in
+  about 3–5 seconds). Keep printing KOTs as a backup. On an Android tablet, set
+  the screen timeout to "never"; in a browser the screen stays on by itself.
+
 ## Manager
 
 - **Bills**: search by bill number or table. Open a bill to reprint it (marked

@@ -91,11 +91,25 @@ class SyncService extends ChangeNotifier {
         .map((r) => r.read(countExp) ?? 0)
         .watchSingle()
         .listen((n) {
+      if (n > pending) _kick();
       pending = n;
       notifyListeners();
     });
     if (!standalone) _startTimer();
     notifyListeners();
+  }
+
+  /// A new change (a KOT, a dish marked ready) goes out within about a
+  /// second instead of waiting for the next 10-second cycle, so the kitchen
+  /// display and other counters see it quickly. Null switches this off.
+  Duration? kickDelay = const Duration(seconds: 1);
+  Timer? _kickTimer;
+
+  void _kick() {
+    final d = kickDelay;
+    if (standalone || serverUrl == null || d == null) return;
+    _kickTimer?.cancel();
+    _kickTimer = Timer(d, syncNow);
   }
 
   void _startTimer() {
@@ -433,6 +447,7 @@ class SyncService extends ChangeNotifier {
         await db.into(db.items).insertOnConflictUpdate(MenuItem.fromJson(r, serializer: s));
       }
       await _applyRunningOrders(rows('orders'), rows('kots'), rows('order_lines'));
+      await _applyKitchenMarks(rows('kot_line_status'));
       await db.setSetting('pull_cursor', res['server_time'] as String);
     }
   }
@@ -473,6 +488,20 @@ class SyncService extends ChangeNotifier {
     }
   }
 
+  /// Kitchen display progress from the other devices: newest `updated_at`
+  /// wins; marks for tickets this device does not have are skipped.
+  Future<void> _applyKitchenMarks(List<Map<String, dynamic>> marks) async {
+    for (final r in marks) {
+      final kot = await (db.select(db.kots)..where((x) => x.id.equals(r['kot_id'] as String))).getSingleOrNull();
+      if (kot == null) continue;
+      final m = KitchenMark.fromJson(r, serializer: syncSerializer);
+      final mine = await (db.select(db.kotLineStatus)..where((x) => x.id.equals(m.id))).getSingleOrNull();
+      if (mine == null || m.updatedAt.isAfter(mine.updatedAt)) {
+        await db.into(db.kotLineStatus).insertOnConflictUpdate(m.toCompanion(false));
+      }
+    }
+  }
+
   Future<void> _ensureBillNumbers() async {
     if (await pos.remainingBillNumbers() >= lowWaterMark) return;
     final fy = financialYear(DateTime.now());
@@ -498,6 +527,7 @@ class SyncService extends ChangeNotifier {
 
   @override
   void dispose() {
+    _kickTimer?.cancel();
     _timer?.cancel();
     _sub?.cancel();
     super.dispose();

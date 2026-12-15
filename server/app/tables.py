@@ -46,6 +46,9 @@ SPECS: Dict[str, tuple] = {
         "id": "uuid", "client_id": "uuid", "order_id": "uuid", "item_id": "uuid", "item_name": "text",
         "unit_price_paise": "int", "tax_rate_bp": "int", "qty": "int", "note": "text", "kot_id": "uuid",
         "status": "text", "created_by": "uuid", "created_at": "ts", "updated_at": "ts"}),
+    "kot_line_status": ("lww", {
+        "id": "uuid", "client_id": "uuid", "outlet_id": "uuid", "kot_id": "uuid", "order_id": "uuid",
+        "state": "text", "done_at": "ts", "served_at": "ts", "device_id": "uuid", "updated_at": "ts"}),
     "bills": ("insert", {
         "id": "uuid", "client_id": "uuid", "outlet_id": "uuid", "device_id": "uuid", "order_id": "uuid",
         "fy": "text", "bill_no": "int", "bill_number": "text", "table_name": "text", "order_type": "text",
@@ -71,7 +74,7 @@ SPECS: Dict[str, tuple] = {
 
 ENTITY_RANK = {name: i for i, name in enumerate(SPECS)}
 PULL_ENTITIES = ("outlets", "users", "restaurant_tables", "categories", "items",
-                 "orders", "kots", "order_lines")
+                 "orders", "kots", "order_lines", "kot_line_status")
 
 
 class CoercionError(ValueError):

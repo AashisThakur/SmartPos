@@ -547,6 +547,39 @@ class PosService {
     });
   }
 
+  // ------------------------------------------------------------------ kitchen display
+
+  /// Marks sent order lines as cooked (`done`), back to cooking (`cooking`,
+  /// when the kitchen recalls a ticket) or `served`. The newest change wins
+  /// across devices, so the time never goes backwards for a line.
+  Future<void> markKitchen(Iterable<OrderLine> lines, String state) {
+    assert(const ['cooking', 'done', 'served'].contains(state));
+    return db.transaction(() async {
+      for (final l in lines) {
+        if (l.kotId == null) continue;
+        final old = await (db.select(db.kotLineStatus)..where((x) => x.id.equals(l.id))).getSingleOrNull();
+        if (old?.state == state) continue;
+        var t = now();
+        if (old != null && !t.isAfter(old.updatedAt)) t = old.updatedAt.add(const Duration(milliseconds: 1));
+        final row = KitchenMark(
+          id: l.id,
+          clientId: ctx.clientId,
+          outletId: ctx.outletId,
+          kotId: l.kotId!,
+          orderId: l.orderId,
+          state: state,
+          doneAt: state == 'cooking' ? null : (old?.doneAt ?? t),
+          servedAt: state == 'served' ? t : null,
+          deviceId: ctx.deviceId,
+          updatedAt: t,
+        );
+        // toCompanion(false): a null done_at (a recall) must overwrite the old time
+        await db.into(db.kotLineStatus).insertOnConflictUpdate(row.toCompanion(false));
+        await _enqueue('kot_line_status', row.id, 'upsert', row);
+      }
+    });
+  }
+
   // ------------------------------------------------------------------ bill numbers
 
   /// Next gap-free bill number for this device from its reserved blocks.

@@ -53,11 +53,30 @@ def _create_online_tables(cur) -> None:
         cur.execute(f"GRANT SELECT, INSERT, UPDATE ON {t} TO marwar_app")
 
 
+def _create_kitchen_table(cur) -> None:
+    # 2026-12: kitchen display progress per order line
+    cur.execute("SELECT to_regclass('kot_line_status') IS NOT NULL AS ok")
+    if cur.fetchone()["ok"]:
+        return
+    text = SCHEMA_SQL.read_text()
+    start = text.index("CREATE TABLE kot_line_status")
+    cur.execute(text[start:text.index(");", start) + 2])
+    for line in text.splitlines():
+        if line.startswith("CREATE INDEX kot_line_status_"):
+            cur.execute(line)
+    cur.execute("ALTER TABLE kot_line_status ENABLE ROW LEVEL SECURITY")
+    cur.execute("ALTER TABLE kot_line_status FORCE ROW LEVEL SECURITY")
+    cur.execute("""CREATE POLICY tenant_isolation ON kot_line_status
+                    USING (client_id = current_client()) WITH CHECK (client_id = current_client())""")
+    cur.execute("GRANT SELECT, INSERT, UPDATE ON kot_line_status TO marwar_app")
+
+
 def run() -> None:
     try:
         with transaction(admin=True) as cur:
             for sql in STEPS:
                 cur.execute(sql)
             _create_online_tables(cur)
+            _create_kitchen_table(cur)
     except Exception:  # noqa: BLE001 - a failed migration must not stop the server
         log.exception("schema migration failed")

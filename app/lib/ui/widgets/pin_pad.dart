@@ -153,8 +153,8 @@ class _Key extends StatelessWidget {
 /// they approve themselves without a prompt.
 Future<User?> requestManagerApproval(BuildContext context, {String? title}) async {
   final app = AppScope.read(context);
-  final me = app.user!;
-  if (Perms.canApprove(me.role)) return me;
+  final me = app.user;
+  if (me != null && Perms.canApprove(me.role)) return me;
   return showDialog<User>(
     context: context,
     builder: (ctx) => AlertDialog(

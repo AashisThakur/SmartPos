@@ -8,6 +8,7 @@ import '../printing/receipt.dart';
 import '../services/demo_data.dart';
 import '../services/pos_service.dart';
 import 'app_state.dart' show parsePrinterAddress;
+import 'kitchen_screen.dart';
 import 'theme.dart';
 import 'widgets/common.dart';
 
@@ -281,6 +282,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
               },
             ),
           ),
+          if (canAdmin)
+            _box(
+              SectionCard(
+                title: s.t('kds_title'),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(s.t('kds_settings_info'), style: const TextStyle(color: Brand.muted, fontSize: 12.5)),
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    key: const Key('settings_kitchen_mode'),
+                    onPressed: () => askKitchenMode(context),
+                    icon: const Icon(Icons.soup_kitchen_outlined),
+                    label: Text(s.t('kds_mode_on')),
+                  ),
+                ]),
+              ),
+            ),
           if (canAdmin && app.sync.standalone)
             _box(
               SectionCard(

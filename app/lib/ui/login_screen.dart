@@ -180,7 +180,7 @@ class _BrandPanel extends StatelessWidget {
                     child: Icon(f.$1, color: Brand.saffron, size: 20),
                   ),
                   const SizedBox(width: 14),
-                  Text(f.$2, style: const TextStyle(color: Colors.white, fontSize: 15.5)),
+                  Expanded(child: Text(f.$2, style: const TextStyle(color: Colors.white, fontSize: 15.5))),
                 ]),
               ),
             const Spacer(),

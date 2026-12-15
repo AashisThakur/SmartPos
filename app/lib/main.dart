@@ -11,6 +11,7 @@ import 'services/report_service.dart';
 import 'services/sync_service.dart';
 import 'ui/app_state.dart';
 import 'ui/home_shell.dart';
+import 'ui/kitchen_screen.dart';
 import 'ui/login_screen.dart';
 import 'ui/theme.dart';
 import 'ui/widgets/common.dart' show compactWidth;
@@ -62,7 +63,11 @@ class MarwarApp extends StatelessWidget {
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
-          home: state.user == null ? const LoginScreen() : const HomeShell(),
+          home: state.kitchenMode
+              ? const KitchenModeScreen()
+              : state.user == null
+                  ? const LoginScreen()
+                  : const HomeShell(),
         ),
       ),
     );

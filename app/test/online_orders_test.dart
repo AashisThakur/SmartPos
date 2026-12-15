@@ -126,6 +126,17 @@ void main() {
     expect((await state.db.select(state.db.orders).get()).length, before);
   });
 
+  test('when the kitchen finishes an online order it is marked ready, which tells the customer', () async {
+    await state.sync.refreshOnline();
+    final r = await state.acceptOnline(state.sync.onlineOrders.single);
+    final ticket = (await state.kitchen.load()).single;
+    expect(ticket.order.id, r.order.id);
+    final o = await state.kitchenDone(ticket, ticket.lines);
+    expect(o?.status, 'ready');
+    expect(server.status, 'ready');
+    expect(server.requests.where((q) => q.url.path.endsWith('/ready')), hasLength(1));
+  });
+
   testWidgets('the Online screen fits a phone and accepts with one tap', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;

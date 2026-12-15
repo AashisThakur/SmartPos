@@ -183,7 +183,7 @@ def _apply(cur, entity, row, lines_by_bill, new_bills, rejected_bills, client_id
         return
     kind, _ = SPECS[entity]
     if kind == "lww" and not row.get("updated_at"):
-        raise Reject("updated_at is required for orders/order_lines")
+        raise Reject(f"updated_at is required for {entity}")
     cur.execute(_upsert_sql(entity, row), row)
 
 
@@ -205,6 +205,7 @@ PULL_FILTERS = {
     "orders": ("server_updated_at", "status = 'open'"),
     "kots": ("server_received_at", _OPEN_ORDER),
     "order_lines": ("server_updated_at", _OPEN_ORDER),
+    "kot_line_status": ("server_updated_at", _OPEN_ORDER),
 }
 
 

@@ -96,6 +96,7 @@ erDiagram
 | Selling | `orders` | `dine_in` or `takeaway`, `covers`, `status` open → billed / cancelled. |
 | | `order_lines` | Price and tax **snapshot** at order time; `kot_id` set when sent; `status` active / cancelled. |
 | | `kots` | `kot_no` restarts at 1 each day on each device. |
+| | `kot_line_status` | Kitchen display progress, one row per order line (same `id`) once the kitchen touches it: `state` cooking / done / served, `done_at`, `served_at`, the device that changed it. No row = still cooking. Newer `updated_at` wins. |
 | | `bills` + `bill_lines` | **Insert-only.** Item name, price and tax rate are copied, so menu edits never change old bills. |
 | | `payments` | `cash`, `upi` or `card` (online payments come in M6). |
 | Integrity | `voids` | At most one per bill; reason and approving manager required. |

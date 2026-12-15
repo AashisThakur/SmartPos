@@ -4,6 +4,7 @@ import '../core/bill_math.dart';
 import '../core/format.dart';
 import '../data/db.dart';
 import '../printing/receipt.dart';
+import '../services/kitchen.dart';
 import '../services/pos_service.dart';
 import 'settle_dialog.dart';
 import 'theme.dart';
@@ -447,6 +448,7 @@ class _OrderScreenState extends State<OrderScreen> {
         final calc = computeBill(app.pos.billInputs(lines));
         return Column(children: [
           _cartHeader(calc.itemCount),
+          _FoodReadyBanner(orderId: _order!.id),
           Expanded(
             child: lines.isEmpty
                 ? EmptyState(icon: Icons.room_service_outlined, text: s.t('empty_cart'))
@@ -536,6 +538,46 @@ class _OrderScreenState extends State<OrderScreen> {
           Text(r, style: const TextStyle(fontWeight: FontWeight.w600)),
         ]),
       );
+}
+
+/// The kitchen has cooked food of this order: the waiter takes it and
+/// marks it served.
+class _FoodReadyBanner extends StatelessWidget {
+  const _FoodReadyBanner({required this.orderId});
+  final String orderId;
+
+  @override
+  Widget build(BuildContext context) {
+    final app = context.app;
+    return StreamBuilder<Map<String, List<KitchenTicket>>>(
+      stream: app.kitchen.watchReady(),
+      builder: (context, snap) {
+        final tickets = snap.data?[orderId] ?? const <KitchenTicket>[];
+        if (tickets.isEmpty) return const SizedBox.shrink();
+        final s = context.s;
+        return Container(
+          key: const Key('food_ready_banner'),
+          margin: const EdgeInsets.fromLTRB(14, 0, 14, 6),
+          padding: const EdgeInsets.fromLTRB(12, 6, 6, 6),
+          decoration: BoxDecoration(color: Brand.success, borderRadius: BorderRadius.circular(12)),
+          child: Row(children: [
+            const Icon(Icons.room_service, color: Colors.white, size: 20),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(s.f('kds_ready_banner', {'n': tickets.map((t) => t.kot.kotNo).join(', ')}),
+                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+            ),
+            TextButton(
+              key: const Key('kitchen_served'),
+              style: TextButton.styleFrom(foregroundColor: Colors.white, backgroundColor: Colors.white.withValues(alpha: 0.18)),
+              onPressed: () => app.kitchenServed(tickets),
+              child: Text(s.t('kds_served')),
+            ),
+          ]),
+        );
+      },
+    );
+  }
 }
 
 class _CatTile extends StatelessWidget {

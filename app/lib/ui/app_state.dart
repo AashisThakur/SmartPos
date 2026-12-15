@@ -10,6 +10,7 @@ import '../printing/receipt.dart';
 import '../printing/receipt_html.dart';
 import '../printing/transport.dart';
 import '../core/format.dart' show newId;
+import '../services/kitchen.dart';
 import '../services/online_orders.dart';
 import '../services/pos_service.dart';
 import '../services/report_service.dart';
@@ -36,11 +37,26 @@ class AppState extends ChangeNotifier {
   /// Browser counter: open the print window after each bill and KOT.
   bool browserAutoPrint = false;
 
+  late final KitchenService kitchen = KitchenService(db, pos);
+
+  /// This device is the kitchen display: it opens straight to the tickets,
+  /// without anyone signing in.
+  bool kitchenMode = false;
+  /// Categories this kitchen screen cooks (its station). Empty = everything.
+  Set<String> kitchenCategories = {};
+  /// A ticket turns amber, then red, after this many minutes.
+  int kitchenAmberMins = 10;
+  int kitchenRedMins = 20;
+
   Future<void> load() async {
     lang = await db.getSetting('locale') ?? 'en';
     printerHost = await db.getSetting('printer_host') ?? '';
     paperWidth = int.tryParse(await db.getSetting('paper_width') ?? '') ?? 32;
     browserAutoPrint = await db.getSetting('browser_auto_print') == '1';
+    kitchenMode = await db.getSetting('kitchen_mode') == '1';
+    kitchenCategories = {...(await db.getSetting('kitchen_categories') ?? '').split(',').where((c) => c.isNotEmpty)};
+    kitchenAmberMins = int.tryParse(await db.getSetting('kitchen_amber') ?? '') ?? 10;
+    kitchenRedMins = int.tryParse(await db.getSetting('kitchen_red') ?? '') ?? 20;
     await sync.init();
     notifyListeners();
   }
@@ -75,6 +91,53 @@ class AppState extends ChangeNotifier {
     await db.setSetting('browser_auto_print', on ? '1' : '0');
     notifyListeners();
   }
+
+  /// Turns this device into the kitchen display (signs out) or back.
+  Future<void> setKitchenMode(bool on) async {
+    kitchenMode = on;
+    await db.setSetting('kitchen_mode', on ? '1' : '0');
+    if (on) user = null;
+    notifyListeners();
+  }
+
+  Future<void> setKitchenStation(Set<String> categories) async {
+    kitchenCategories = {...categories};
+    await db.setSetting('kitchen_categories', categories.join(','));
+    notifyListeners();
+  }
+
+  Future<void> setKitchenTimes(int amber, int red) async {
+    kitchenAmberMins = amber;
+    kitchenRedMins = red < amber ? amber : red;
+    await db.setSetting('kitchen_amber', '$kitchenAmberMins');
+    await db.setSetting('kitchen_red', '$kitchenRedMins');
+    notifyListeners();
+  }
+
+  /// The kitchen finished [lines] of [ticket] (or acknowledged their
+  /// cancellation). When that makes a Zomato, Swiggy or WhatsApp order
+  /// completely cooked, the order is marked ready too, which tells the
+  /// customer or the rider. Returns that online order, if any.
+  Future<OnlineOrder?> kitchenDone(KitchenTicket ticket, Iterable<KitchenLine> lines) async {
+    await pos.markKitchen(lines.map((l) => l.line), 'done');
+    final online = sync.onlineForOrder(ticket.order.id);
+    if (online == null || online.status != 'accepted') return null;
+    final all = (await kitchen.load()).where((t) => t.order.id == ticket.order.id && t.active.isNotEmpty);
+    if (!all.every((t) => t.ready)) return null;
+    try {
+      return await sync.onlineAction(online.id, 'ready');
+    } catch (_) {
+      return null; // the counter can still press Food ready
+    }
+  }
+
+  /// The kitchen takes a ticket back (cleared by mistake).
+  Future<void> kitchenRecall(Iterable<KitchenLine> lines) =>
+      pos.markKitchen(lines.where((l) => !l.cancelled).map((l) => l.line), 'cooking');
+
+  /// The waiter took the food to the table.
+  Future<void> kitchenServed(Iterable<KitchenTicket> tickets) =>
+      pos.markKitchen([for (final t in tickets) for (final l in t.active) l.line], 'served');
 
   /// Running in a browser (the `/pos` counter).
   bool get isBrowser => kIsWeb;

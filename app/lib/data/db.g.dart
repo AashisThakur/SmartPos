@@ -5943,6 +5943,610 @@ class KotsCompanion extends UpdateCompanion<Kot> {
   }
 }
 
+class $KotLineStatusTable extends KotLineStatus
+    with TableInfo<$KotLineStatusTable, KitchenMark> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $KotLineStatusTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _clientIdMeta = const VerificationMeta(
+    'clientId',
+  );
+  @override
+  late final GeneratedColumn<String> clientId = GeneratedColumn<String>(
+    'client_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _outletIdMeta = const VerificationMeta(
+    'outletId',
+  );
+  @override
+  late final GeneratedColumn<String> outletId = GeneratedColumn<String>(
+    'outlet_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kotIdMeta = const VerificationMeta('kotId');
+  @override
+  late final GeneratedColumn<String> kotId = GeneratedColumn<String>(
+    'kot_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _orderIdMeta = const VerificationMeta(
+    'orderId',
+  );
+  @override
+  late final GeneratedColumn<String> orderId = GeneratedColumn<String>(
+    'order_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _stateMeta = const VerificationMeta('state');
+  @override
+  late final GeneratedColumn<String> state = GeneratedColumn<String>(
+    'state',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _doneAtMeta = const VerificationMeta('doneAt');
+  @override
+  late final GeneratedColumn<DateTime> doneAt = GeneratedColumn<DateTime>(
+    'done_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _servedAtMeta = const VerificationMeta(
+    'servedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> servedAt = GeneratedColumn<DateTime>(
+    'served_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
+  @override
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+    'device_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    clientId,
+    outletId,
+    kotId,
+    orderId,
+    state,
+    doneAt,
+    servedAt,
+    deviceId,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'kot_line_status';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<KitchenMark> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('client_id')) {
+      context.handle(
+        _clientIdMeta,
+        clientId.isAcceptableOrUnknown(data['client_id']!, _clientIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_clientIdMeta);
+    }
+    if (data.containsKey('outlet_id')) {
+      context.handle(
+        _outletIdMeta,
+        outletId.isAcceptableOrUnknown(data['outlet_id']!, _outletIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_outletIdMeta);
+    }
+    if (data.containsKey('kot_id')) {
+      context.handle(
+        _kotIdMeta,
+        kotId.isAcceptableOrUnknown(data['kot_id']!, _kotIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kotIdMeta);
+    }
+    if (data.containsKey('order_id')) {
+      context.handle(
+        _orderIdMeta,
+        orderId.isAcceptableOrUnknown(data['order_id']!, _orderIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_orderIdMeta);
+    }
+    if (data.containsKey('state')) {
+      context.handle(
+        _stateMeta,
+        state.isAcceptableOrUnknown(data['state']!, _stateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_stateMeta);
+    }
+    if (data.containsKey('done_at')) {
+      context.handle(
+        _doneAtMeta,
+        doneAt.isAcceptableOrUnknown(data['done_at']!, _doneAtMeta),
+      );
+    }
+    if (data.containsKey('served_at')) {
+      context.handle(
+        _servedAtMeta,
+        servedAt.isAcceptableOrUnknown(data['served_at']!, _servedAtMeta),
+      );
+    }
+    if (data.containsKey('device_id')) {
+      context.handle(
+        _deviceIdMeta,
+        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_deviceIdMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  KitchenMark map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return KitchenMark(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      clientId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}client_id'],
+      )!,
+      outletId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}outlet_id'],
+      )!,
+      kotId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kot_id'],
+      )!,
+      orderId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}order_id'],
+      )!,
+      state: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}state'],
+      )!,
+      doneAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}done_at'],
+      ),
+      servedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}served_at'],
+      ),
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $KotLineStatusTable createAlias(String alias) {
+    return $KotLineStatusTable(attachedDatabase, alias);
+  }
+}
+
+class KitchenMark extends DataClass implements Insertable<KitchenMark> {
+  final String id;
+  final String clientId;
+  final String outletId;
+  final String kotId;
+  final String orderId;
+  final String state;
+  final DateTime? doneAt;
+  final DateTime? servedAt;
+  final String deviceId;
+  final DateTime updatedAt;
+  const KitchenMark({
+    required this.id,
+    required this.clientId,
+    required this.outletId,
+    required this.kotId,
+    required this.orderId,
+    required this.state,
+    this.doneAt,
+    this.servedAt,
+    required this.deviceId,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['client_id'] = Variable<String>(clientId);
+    map['outlet_id'] = Variable<String>(outletId);
+    map['kot_id'] = Variable<String>(kotId);
+    map['order_id'] = Variable<String>(orderId);
+    map['state'] = Variable<String>(state);
+    if (!nullToAbsent || doneAt != null) {
+      map['done_at'] = Variable<DateTime>(doneAt);
+    }
+    if (!nullToAbsent || servedAt != null) {
+      map['served_at'] = Variable<DateTime>(servedAt);
+    }
+    map['device_id'] = Variable<String>(deviceId);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  KotLineStatusCompanion toCompanion(bool nullToAbsent) {
+    return KotLineStatusCompanion(
+      id: Value(id),
+      clientId: Value(clientId),
+      outletId: Value(outletId),
+      kotId: Value(kotId),
+      orderId: Value(orderId),
+      state: Value(state),
+      doneAt: doneAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(doneAt),
+      servedAt: servedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(servedAt),
+      deviceId: Value(deviceId),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory KitchenMark.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return KitchenMark(
+      id: serializer.fromJson<String>(json['id']),
+      clientId: serializer.fromJson<String>(json['client_id']),
+      outletId: serializer.fromJson<String>(json['outlet_id']),
+      kotId: serializer.fromJson<String>(json['kot_id']),
+      orderId: serializer.fromJson<String>(json['order_id']),
+      state: serializer.fromJson<String>(json['state']),
+      doneAt: serializer.fromJson<DateTime?>(json['done_at']),
+      servedAt: serializer.fromJson<DateTime?>(json['served_at']),
+      deviceId: serializer.fromJson<String>(json['device_id']),
+      updatedAt: serializer.fromJson<DateTime>(json['updated_at']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'client_id': serializer.toJson<String>(clientId),
+      'outlet_id': serializer.toJson<String>(outletId),
+      'kot_id': serializer.toJson<String>(kotId),
+      'order_id': serializer.toJson<String>(orderId),
+      'state': serializer.toJson<String>(state),
+      'done_at': serializer.toJson<DateTime?>(doneAt),
+      'served_at': serializer.toJson<DateTime?>(servedAt),
+      'device_id': serializer.toJson<String>(deviceId),
+      'updated_at': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  KitchenMark copyWith({
+    String? id,
+    String? clientId,
+    String? outletId,
+    String? kotId,
+    String? orderId,
+    String? state,
+    Value<DateTime?> doneAt = const Value.absent(),
+    Value<DateTime?> servedAt = const Value.absent(),
+    String? deviceId,
+    DateTime? updatedAt,
+  }) => KitchenMark(
+    id: id ?? this.id,
+    clientId: clientId ?? this.clientId,
+    outletId: outletId ?? this.outletId,
+    kotId: kotId ?? this.kotId,
+    orderId: orderId ?? this.orderId,
+    state: state ?? this.state,
+    doneAt: doneAt.present ? doneAt.value : this.doneAt,
+    servedAt: servedAt.present ? servedAt.value : this.servedAt,
+    deviceId: deviceId ?? this.deviceId,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  KitchenMark copyWithCompanion(KotLineStatusCompanion data) {
+    return KitchenMark(
+      id: data.id.present ? data.id.value : this.id,
+      clientId: data.clientId.present ? data.clientId.value : this.clientId,
+      outletId: data.outletId.present ? data.outletId.value : this.outletId,
+      kotId: data.kotId.present ? data.kotId.value : this.kotId,
+      orderId: data.orderId.present ? data.orderId.value : this.orderId,
+      state: data.state.present ? data.state.value : this.state,
+      doneAt: data.doneAt.present ? data.doneAt.value : this.doneAt,
+      servedAt: data.servedAt.present ? data.servedAt.value : this.servedAt,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('KitchenMark(')
+          ..write('id: $id, ')
+          ..write('clientId: $clientId, ')
+          ..write('outletId: $outletId, ')
+          ..write('kotId: $kotId, ')
+          ..write('orderId: $orderId, ')
+          ..write('state: $state, ')
+          ..write('doneAt: $doneAt, ')
+          ..write('servedAt: $servedAt, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    clientId,
+    outletId,
+    kotId,
+    orderId,
+    state,
+    doneAt,
+    servedAt,
+    deviceId,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is KitchenMark &&
+          other.id == this.id &&
+          other.clientId == this.clientId &&
+          other.outletId == this.outletId &&
+          other.kotId == this.kotId &&
+          other.orderId == this.orderId &&
+          other.state == this.state &&
+          other.doneAt == this.doneAt &&
+          other.servedAt == this.servedAt &&
+          other.deviceId == this.deviceId &&
+          other.updatedAt == this.updatedAt);
+}
+
+class KotLineStatusCompanion extends UpdateCompanion<KitchenMark> {
+  final Value<String> id;
+  final Value<String> clientId;
+  final Value<String> outletId;
+  final Value<String> kotId;
+  final Value<String> orderId;
+  final Value<String> state;
+  final Value<DateTime?> doneAt;
+  final Value<DateTime?> servedAt;
+  final Value<String> deviceId;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const KotLineStatusCompanion({
+    this.id = const Value.absent(),
+    this.clientId = const Value.absent(),
+    this.outletId = const Value.absent(),
+    this.kotId = const Value.absent(),
+    this.orderId = const Value.absent(),
+    this.state = const Value.absent(),
+    this.doneAt = const Value.absent(),
+    this.servedAt = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  KotLineStatusCompanion.insert({
+    required String id,
+    required String clientId,
+    required String outletId,
+    required String kotId,
+    required String orderId,
+    required String state,
+    this.doneAt = const Value.absent(),
+    this.servedAt = const Value.absent(),
+    required String deviceId,
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       clientId = Value(clientId),
+       outletId = Value(outletId),
+       kotId = Value(kotId),
+       orderId = Value(orderId),
+       state = Value(state),
+       deviceId = Value(deviceId),
+       updatedAt = Value(updatedAt);
+  static Insertable<KitchenMark> custom({
+    Expression<String>? id,
+    Expression<String>? clientId,
+    Expression<String>? outletId,
+    Expression<String>? kotId,
+    Expression<String>? orderId,
+    Expression<String>? state,
+    Expression<DateTime>? doneAt,
+    Expression<DateTime>? servedAt,
+    Expression<String>? deviceId,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (clientId != null) 'client_id': clientId,
+      if (outletId != null) 'outlet_id': outletId,
+      if (kotId != null) 'kot_id': kotId,
+      if (orderId != null) 'order_id': orderId,
+      if (state != null) 'state': state,
+      if (doneAt != null) 'done_at': doneAt,
+      if (servedAt != null) 'served_at': servedAt,
+      if (deviceId != null) 'device_id': deviceId,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  KotLineStatusCompanion copyWith({
+    Value<String>? id,
+    Value<String>? clientId,
+    Value<String>? outletId,
+    Value<String>? kotId,
+    Value<String>? orderId,
+    Value<String>? state,
+    Value<DateTime?>? doneAt,
+    Value<DateTime?>? servedAt,
+    Value<String>? deviceId,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return KotLineStatusCompanion(
+      id: id ?? this.id,
+      clientId: clientId ?? this.clientId,
+      outletId: outletId ?? this.outletId,
+      kotId: kotId ?? this.kotId,
+      orderId: orderId ?? this.orderId,
+      state: state ?? this.state,
+      doneAt: doneAt ?? this.doneAt,
+      servedAt: servedAt ?? this.servedAt,
+      deviceId: deviceId ?? this.deviceId,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (clientId.present) {
+      map['client_id'] = Variable<String>(clientId.value);
+    }
+    if (outletId.present) {
+      map['outlet_id'] = Variable<String>(outletId.value);
+    }
+    if (kotId.present) {
+      map['kot_id'] = Variable<String>(kotId.value);
+    }
+    if (orderId.present) {
+      map['order_id'] = Variable<String>(orderId.value);
+    }
+    if (state.present) {
+      map['state'] = Variable<String>(state.value);
+    }
+    if (doneAt.present) {
+      map['done_at'] = Variable<DateTime>(doneAt.value);
+    }
+    if (servedAt.present) {
+      map['served_at'] = Variable<DateTime>(servedAt.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('KotLineStatusCompanion(')
+          ..write('id: $id, ')
+          ..write('clientId: $clientId, ')
+          ..write('outletId: $outletId, ')
+          ..write('kotId: $kotId, ')
+          ..write('orderId: $orderId, ')
+          ..write('state: $state, ')
+          ..write('doneAt: $doneAt, ')
+          ..write('servedAt: $servedAt, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $BillsTable extends Bills with TableInfo<$BillsTable, Bill> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -10994,6 +11598,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $OrdersTable orders = $OrdersTable(this);
   late final $OrderLinesTable orderLines = $OrderLinesTable(this);
   late final $KotsTable kots = $KotsTable(this);
+  late final $KotLineStatusTable kotLineStatus = $KotLineStatusTable(this);
   late final $BillsTable bills = $BillsTable(this);
   late final $BillLinesTable billLines = $BillLinesTable(this);
   late final $PaymentsTable payments = $PaymentsTable(this);
@@ -11020,6 +11625,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     orders,
     orderLines,
     kots,
+    kotLineStatus,
     bills,
     billLines,
     payments,
@@ -14846,6 +15452,301 @@ typedef $$KotsTableProcessedTableManager =
       Kot,
       PrefetchHooks Function({bool orderId})
     >;
+typedef $$KotLineStatusTableCreateCompanionBuilder =
+    KotLineStatusCompanion Function({
+      required String id,
+      required String clientId,
+      required String outletId,
+      required String kotId,
+      required String orderId,
+      required String state,
+      Value<DateTime?> doneAt,
+      Value<DateTime?> servedAt,
+      required String deviceId,
+      required DateTime updatedAt,
+      Value<int> rowid,
+    });
+typedef $$KotLineStatusTableUpdateCompanionBuilder =
+    KotLineStatusCompanion Function({
+      Value<String> id,
+      Value<String> clientId,
+      Value<String> outletId,
+      Value<String> kotId,
+      Value<String> orderId,
+      Value<String> state,
+      Value<DateTime?> doneAt,
+      Value<DateTime?> servedAt,
+      Value<String> deviceId,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$KotLineStatusTableFilterComposer
+    extends Composer<_$AppDatabase, $KotLineStatusTable> {
+  $$KotLineStatusTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get clientId => $composableBuilder(
+    column: $table.clientId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get outletId => $composableBuilder(
+    column: $table.outletId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kotId => $composableBuilder(
+    column: $table.kotId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get orderId => $composableBuilder(
+    column: $table.orderId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get state => $composableBuilder(
+    column: $table.state,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get doneAt => $composableBuilder(
+    column: $table.doneAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get servedAt => $composableBuilder(
+    column: $table.servedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$KotLineStatusTableOrderingComposer
+    extends Composer<_$AppDatabase, $KotLineStatusTable> {
+  $$KotLineStatusTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get clientId => $composableBuilder(
+    column: $table.clientId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get outletId => $composableBuilder(
+    column: $table.outletId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kotId => $composableBuilder(
+    column: $table.kotId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get orderId => $composableBuilder(
+    column: $table.orderId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get state => $composableBuilder(
+    column: $table.state,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get doneAt => $composableBuilder(
+    column: $table.doneAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get servedAt => $composableBuilder(
+    column: $table.servedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$KotLineStatusTableAnnotationComposer
+    extends Composer<_$AppDatabase, $KotLineStatusTable> {
+  $$KotLineStatusTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get clientId =>
+      $composableBuilder(column: $table.clientId, builder: (column) => column);
+
+  GeneratedColumn<String> get outletId =>
+      $composableBuilder(column: $table.outletId, builder: (column) => column);
+
+  GeneratedColumn<String> get kotId =>
+      $composableBuilder(column: $table.kotId, builder: (column) => column);
+
+  GeneratedColumn<String> get orderId =>
+      $composableBuilder(column: $table.orderId, builder: (column) => column);
+
+  GeneratedColumn<String> get state =>
+      $composableBuilder(column: $table.state, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get doneAt =>
+      $composableBuilder(column: $table.doneAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get servedAt =>
+      $composableBuilder(column: $table.servedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$KotLineStatusTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $KotLineStatusTable,
+          KitchenMark,
+          $$KotLineStatusTableFilterComposer,
+          $$KotLineStatusTableOrderingComposer,
+          $$KotLineStatusTableAnnotationComposer,
+          $$KotLineStatusTableCreateCompanionBuilder,
+          $$KotLineStatusTableUpdateCompanionBuilder,
+          (
+            KitchenMark,
+            BaseReferences<_$AppDatabase, $KotLineStatusTable, KitchenMark>,
+          ),
+          KitchenMark,
+          PrefetchHooks Function()
+        > {
+  $$KotLineStatusTableTableManager(_$AppDatabase db, $KotLineStatusTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$KotLineStatusTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$KotLineStatusTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$KotLineStatusTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> clientId = const Value.absent(),
+                Value<String> outletId = const Value.absent(),
+                Value<String> kotId = const Value.absent(),
+                Value<String> orderId = const Value.absent(),
+                Value<String> state = const Value.absent(),
+                Value<DateTime?> doneAt = const Value.absent(),
+                Value<DateTime?> servedAt = const Value.absent(),
+                Value<String> deviceId = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => KotLineStatusCompanion(
+                id: id,
+                clientId: clientId,
+                outletId: outletId,
+                kotId: kotId,
+                orderId: orderId,
+                state: state,
+                doneAt: doneAt,
+                servedAt: servedAt,
+                deviceId: deviceId,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String clientId,
+                required String outletId,
+                required String kotId,
+                required String orderId,
+                required String state,
+                Value<DateTime?> doneAt = const Value.absent(),
+                Value<DateTime?> servedAt = const Value.absent(),
+                required String deviceId,
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => KotLineStatusCompanion.insert(
+                id: id,
+                clientId: clientId,
+                outletId: outletId,
+                kotId: kotId,
+                orderId: orderId,
+                state: state,
+                doneAt: doneAt,
+                servedAt: servedAt,
+                deviceId: deviceId,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$KotLineStatusTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $KotLineStatusTable,
+      KitchenMark,
+      $$KotLineStatusTableFilterComposer,
+      $$KotLineStatusTableOrderingComposer,
+      $$KotLineStatusTableAnnotationComposer,
+      $$KotLineStatusTableCreateCompanionBuilder,
+      $$KotLineStatusTableUpdateCompanionBuilder,
+      (
+        KitchenMark,
+        BaseReferences<_$AppDatabase, $KotLineStatusTable, KitchenMark>,
+      ),
+      KitchenMark,
+      PrefetchHooks Function()
+    >;
 typedef $$BillsTableCreateCompanionBuilder =
     BillsCompanion Function({
       required String id,
@@ -17946,6 +18847,8 @@ class $AppDatabaseManager {
   $$OrderLinesTableTableManager get orderLines =>
       $$OrderLinesTableTableManager(_db, _db.orderLines);
   $$KotsTableTableManager get kots => $$KotsTableTableManager(_db, _db.kots);
+  $$KotLineStatusTableTableManager get kotLineStatus =>
+      $$KotLineStatusTableTableManager(_db, _db.kotLineStatus);
   $$BillsTableTableManager get bills =>
       $$BillsTableTableManager(_db, _db.bills);
   $$BillLinesTableTableManager get billLines =>

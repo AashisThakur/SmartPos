@@ -9,6 +9,7 @@ import 'package:http/testing.dart';
 import 'package:marwar_pos/core/format.dart';
 import 'package:marwar_pos/data/db.dart';
 import 'package:marwar_pos/services/bootstrap.dart';
+import 'package:marwar_pos/services/kitchen.dart';
 import 'package:marwar_pos/services/pos_service.dart';
 import 'package:marwar_pos/services/sync_service.dart';
 
@@ -20,6 +21,7 @@ class FakeServer {
   final orders = <String, Map<String, dynamic>>{};
   final lines = <String, Map<String, dynamic>>{};
   final kots = <String, Map<String, dynamic>>{};
+  final marks = <String, Map<String, dynamic>>{};
   var nextBillNo = 1;
   var dropPushes = false; // acknowledge pushes without storing them
   late final String clientId;
@@ -47,6 +49,7 @@ class FakeServer {
           if (c['entity'] == 'orders') _lww(orders, p);
           if (c['entity'] == 'order_lines') _lww(lines, p);
           if (c['entity'] == 'kots') kots.putIfAbsent(p['id'] as String, () => p);
+          if (c['entity'] == 'kot_line_status') _lww(marks, p);
         }
         return ok({'accepted': ids, 'rejected': [], 'server_time': isoUtc(DateTime.now().toUtc())});
       case '/sync/pull':
@@ -56,6 +59,7 @@ class FakeServer {
             'orders': orders.values.toList(),
             'kots': kots.values.toList(),
             'order_lines': lines.values.toList(),
+            'kot_line_status': marks.values.toList(),
           },
         });
       case '/bill-blocks/reserve':
@@ -155,5 +159,44 @@ void main() {
     expect(server.orders[order.id]!['covers'], 2);
     expect((await a.pos.orderById(order.id)).covers, 6);
     await a.close();
+  });
+
+  test('the kitchen display marks food ready and the counter that sent the KOT sees it', () async {
+    final server = FakeServer();
+    server.clientId = (jsonDecode(File('assets/seed.json').readAsStringSync())['client'] as Map)['id'] as String;
+    final counter = await Counter.connect(server);
+    final kitchen = await Counter.connect(server);
+    final captain = await counter.user('captain');
+    final order = await counter.pos.openOrder(tableId: (await counter.table('T3')).id, orderType: 'dine_in', by: captain);
+    await counter.pos.addItem(order, await counter.item('Dal Baati Churma'), captain, qty: 2, note: 'kam teekha');
+    await counter.pos.addItem(order, await counter.item('Masala Chaas'), captain);
+    await counter.pos.sendKot(order, captain);
+    await counter.sync.syncNow(throwErrors: true);
+
+    // the ticket reaches the kitchen with its table and note
+    await kitchen.sync.syncNow(throwErrors: true);
+    final onKds = KitchenService(kitchen.db, kitchen.pos);
+    final ticket = (await onKds.load()).single;
+    expect((ticket.tableName, ticket.byName, ticket.lines.length), ('T3', captain.name, 2));
+    expect(ticket.lines.first.line.note, 'kam teekha');
+
+    // the kitchen finishes it; the counter hears about it on its next sync
+    await kitchen.pos.markKitchen(ticket.lines.map((l) => l.line), 'done');
+    await kitchen.sync.syncNow(throwErrors: true);
+    expect(server.marks, hasLength(2));
+    final onCounter = KitchenService(counter.db, counter.pos);
+    expect(await onCounter.watchReady().first, isEmpty);
+    await counter.sync.syncNow(throwErrors: true);
+    final ready = await onCounter.watchReady().first;
+    expect(ready.keys, [order.id]);
+
+    // the waiter serves it; the kitchen sees that too
+    await counter.pos.markKitchen(ready[order.id]!.single.active.map((l) => l.line), 'served');
+    await counter.sync.syncNow(throwErrors: true);
+    await kitchen.sync.syncNow(throwErrors: true);
+    expect((await onKds.load()).single.served, isTrue);
+
+    await counter.close();
+    await kitchen.close();
   });
 }

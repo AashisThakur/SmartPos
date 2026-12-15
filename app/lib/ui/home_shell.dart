@@ -1,16 +1,18 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show SystemSound, SystemSoundType;
 import 'package:intl/intl.dart';
 
 import '../core/format.dart' show rupees;
+import '../platform/alert.dart';
+import '../services/kitchen.dart';
 import '../services/pos_service.dart';
 import '../services/sync_service.dart';
 import 'audit_screen.dart';
 import 'bills_screen.dart';
 import 'dashboard_screen.dart';
 import 'eod_screen.dart';
+import 'kitchen_screen.dart';
 import 'login_screen.dart';
 import 'menu_screen.dart';
 import 'online_screen.dart';
@@ -38,6 +40,8 @@ final _dests = <_Dest>[
   _Dest('nav_menu', Icons.restaurant_menu_outlined, () => const MenuScreen(), minRole: 'manager'),
   _Dest('nav_staff', Icons.badge_outlined, () => const StaffScreen(), minRole: 'manager'),
   _Dest('nav_audit', Icons.policy_outlined, () => const AuditScreen(), minRole: 'manager'),
+  // after the owner's screens, so Dashboard stays a phone tab; cashiers and captains still get it as a tab
+  _Dest('nav_kitchen', Icons.soup_kitchen_outlined, () => const KitchenBoard()),
   _Dest('nav_settings', Icons.tune_outlined, () => const SettingsScreen()),
 ];
 
@@ -52,6 +56,8 @@ class _HomeShellState extends State<HomeShell> {
   final _announced = <String>{};
   SyncService? _sync;
   int _waiting = 0;
+  StreamSubscription<Map<String, List<KitchenTicket>>>? _readySub;
+  Set<String>? _readyKots;
 
   @override
   void didChangeDependencies() {
@@ -61,6 +67,37 @@ class _HomeShellState extends State<HomeShell> {
       _sync?.removeListener(_onSync);
       _sync = sync..addListener(_onSync);
     }
+    _readySub ??= context.app.kitchen.watchReady().listen(_onFoodReady);
+  }
+
+  /// Food the kitchen marked ready: tell the waiter, unless they are looking
+  /// at the kitchen screen already.
+  void _onFoodReady(Map<String, List<KitchenTicket>> ready) {
+    final tickets = [for (final l in ready.values) ...l];
+    final ids = {for (final t in tickets) t.kot.id};
+    final known = _readyKots;
+    _readyKots = ids;
+    if (known == null || !mounted) return; // what was ready before signing in
+    final fresh = tickets.where((t) => !known.contains(t.kot.id)).toList();
+    if (fresh.isEmpty) return;
+    final app = context.app;
+    final dests = _dests.where((d) => Perms.rank(app.user!.role) >= Perms.rank(d.minRole)).toList();
+    if (_index < dests.length && dests[_index].key == 'nav_kitchen') return;
+    beep();
+    final t = fresh.first;
+    final s = context.s;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      width: context.snackWidth,
+      duration: const Duration(seconds: 8),
+      backgroundColor: Brand.success,
+      content: Text(s.f('kds_food_ready', {'place': ticketPlace(context, t), 'n': t.kot.kotNo}),
+          style: const TextStyle(fontWeight: FontWeight.w700)),
+      action: SnackBarAction(
+        label: s.t('kds_served'),
+        textColor: Colors.white,
+        onPressed: () => app.kitchenServed(fresh),
+      ),
+    ));
   }
 
   @override
@@ -87,6 +124,7 @@ class _HomeShellState extends State<HomeShell> {
 
   @override
   void dispose() {
+    _readySub?.cancel();
     _sync?.removeListener(_onSync);
     super.dispose();
   }
@@ -100,7 +138,7 @@ class _HomeShellState extends State<HomeShell> {
     _announced.addAll(fresh.map((o) => o.id));
     final user = context.app.user;
     if (user == null || Perms.rank(user.role) < Perms.rank('cashier')) return;
-    SystemSound.play(SystemSoundType.alert);
+    beep();
     final o = fresh.first;
     final s = context.s;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -273,17 +311,21 @@ class _Sidebar extends StatelessWidget {
           const BrandMarkIcon(),
           const SizedBox(height: 22),
           Expanded(
-            child: SingleChildScrollView(
-              child: Column(children: [
-                for (var i = 0; i < dests.length; i++)
-                  _NavItem(
-                    icon: dests[i].icon,
-                    badge: dests[i].key == 'nav_online' ? app.sync.newOnlineCount : 0,
-                    label: context.s.t(dests[i].key),
-                    selected: i == index,
-                    onTap: () => onTap(i),
-                  ),
-              ]),
+            // shorter items when they would not all fit (an 800 px tall laptop or tablet)
+            child: LayoutBuilder(
+              builder: (context, box) => SingleChildScrollView(
+                child: Column(children: [
+                  for (var i = 0; i < dests.length; i++)
+                    _NavItem(
+                      icon: dests[i].icon,
+                      badge: dests[i].key == 'nav_online' ? app.sync.newOnlineCount : 0,
+                      label: context.s.t(dests[i].key),
+                      selected: i == index,
+                      dense: box.maxHeight < dests.length * _NavItem.height,
+                      onTap: () => onTap(i),
+                    ),
+                ]),
+              ),
             ),
           ),
           Tooltip(
@@ -311,15 +353,21 @@ class BrandMarkIcon extends StatelessWidget {
 }
 
 class _NavItem extends StatelessWidget {
-  const _NavItem({required this.icon, required this.label, required this.selected, required this.onTap, this.badge = 0});
+  const _NavItem(
+      {required this.icon, required this.label, required this.selected, required this.onTap, this.badge = 0, this.dense = false});
   final IconData icon;
   final int badge;
   final String label;
   final bool selected;
   final VoidCallback onTap;
+  final bool dense;
+
+  /// Height of a normal (not dense) item with a one-line label.
+  static const height = 80.0;
+
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        padding: EdgeInsets.symmetric(horizontal: 10, vertical: dense ? 2 : 4),
         child: Material(
           color: selected ? Colors.white.withValues(alpha: 0.14) : Colors.transparent,
           borderRadius: BorderRadius.circular(16),
@@ -328,14 +376,14 @@ class _NavItem extends StatelessWidget {
             onTap: onTap,
             child: Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 12),
+              padding: EdgeInsets.symmetric(vertical: dense ? 6 : 12),
               child: Column(children: [
                 Badge(
                   isLabelVisible: badge > 0,
                   label: Text('$badge'),
-                  child: Icon(icon, color: selected ? Brand.saffron : Colors.white70, size: 26),
+                  child: Icon(icon, color: selected ? Brand.saffron : Colors.white70, size: dense ? 22 : 26),
                 ),
-                const SizedBox(height: 5),
+                SizedBox(height: dense ? 3 : 5),
                 Text(label,
                     textAlign: TextAlign.center,
                     maxLines: 2,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/format.dart';
 import '../data/db.dart';
+import '../services/kitchen.dart';
 import '../services/pos_service.dart';
 import 'order_screen.dart';
 import 'table_setup_screen.dart';
@@ -25,95 +26,101 @@ class TablesScreen extends StatelessWidget {
         stream: pos.watchOpenOrders(),
         builder: (context, oSnap) => StreamBuilder<Map<String, int>>(
           stream: pos.watchOpenOrderTotals(),
-          builder: (context, aSnap) {
-            final tables = tSnap.data ?? const [];
-            final orders = oSnap.data ?? const [];
-            final totals = aSnap.data ?? const {};
-            // oldest open order per table wins, like PosService.openOrderForTable
-            final byTable = {for (final o in orders.reversed) if (o.tableId != null) o.tableId!: o};
-            final takeaways = orders.where((o) => o.tableId == null).toList();
-            final areas = <String, List<DiningTable>>{};
-            for (final t in tables) {
-              areas.putIfAbsent(t.area, () => []).add(t);
-            }
-            final running = totals.values.fold<int>(0, (a, b) => a + b);
-            final compact = context.compact;
-            final canManage = Perms.canEditMenu(context.app.user!.role);
-            final stats = [
-              _Stat(icon: Icons.event_seat_outlined, label: s.f('tables_busy', {'busy': byTable.length, 'total': tables.length})),
-              _Stat(icon: Icons.shopping_bag_outlined, label: '${takeaways.length} ${s.t('takeaway')}'),
-              _Stat(icon: Icons.currency_rupee, label: '${s.t('running')}: ${rupees(running, decimals: false)}'),
-            ];
-            final manage = OutlinedButton.icon(
-              key: const Key('manage_tables'),
-              onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const TableSetupScreen())),
-              icon: const Icon(Icons.edit_outlined),
-              label: Text(s.t('manage_tables')),
-            );
-            final takeaway = FilledButton.icon(
-              onPressed: () => _open(context),
-              icon: const Icon(Icons.add),
-              label: Text(s.t('new_takeaway')),
-            );
-            // three cards per row on a phone
-            final screenW = MediaQuery.sizeOf(context).width;
-            final cardW = compact ? ((screenW - 28 - 20) / 3).floorToDouble().clamp(96.0, 156.0) : 156.0;
-            final gap = compact ? 10.0 : 16.0;
-            return ListView(
-              padding: context.pagePadding,
-              children: [
-                if (compact) ...[
-                  Wrap(spacing: 8, runSpacing: 8, children: stats),
-                  const SizedBox(height: 12),
-                  Row(children: [
-                    if (canManage) ...[Expanded(child: manage), const SizedBox(width: 10)],
-                    Expanded(child: takeaway),
-                  ]),
-                ] else
-                  Row(children: [
-                    for (final st in stats) ...[st, const SizedBox(width: 12)],
-                    const Spacer(),
-                    _Legend(color: Colors.white, label: s.t('free')),
-                    const SizedBox(width: 14),
-                    _Legend(color: Brand.saffron, label: s.t('occupied')),
-                    const SizedBox(width: 22),
-                    if (canManage) ...[manage, const SizedBox(width: 10)],
-                    takeaway,
-                  ]),
-                if (tables.isEmpty && takeaways.isEmpty)
-                  EmptyState(icon: Icons.table_restaurant_outlined, text: s.t('no_tables_yet')),
-                if (takeaways.isNotEmpty) ...[
-                  _AreaTitle(s.t('takeaway')),
-                  Wrap(spacing: gap, runSpacing: gap, children: [
-                    for (var i = 0; i < takeaways.length; i++)
-                      _TableCard(
-                        width: cardW,
-                        label: 'P${i + 1}',
-                        // Zomato, Swiggy and WhatsApp orders show where they came from
-                        subtitle: context.app.sync.onlineForOrder(takeaways[i].id)?.label ?? s.t('takeaway'),
-                        order: takeaways[i],
-                        amount: totals[takeaways[i].id] ?? 0,
-                        onTap: () => _open(context, order: takeaways[i]),
-                      ),
-                  ]),
+          builder: (context, aSnap) => StreamBuilder<Map<String, List<KitchenTicket>>>(
+            stream: context.app.kitchen.watchReady(),
+            builder: (context, rSnap) {
+              final ready = rSnap.data ?? const {};
+              final tables = tSnap.data ?? const [];
+              final orders = oSnap.data ?? const [];
+              final totals = aSnap.data ?? const {};
+              // oldest open order per table wins, like PosService.openOrderForTable
+              final byTable = {for (final o in orders.reversed) if (o.tableId != null) o.tableId!: o};
+              final takeaways = orders.where((o) => o.tableId == null).toList();
+              final areas = <String, List<DiningTable>>{};
+              for (final t in tables) {
+                areas.putIfAbsent(t.area, () => []).add(t);
+              }
+              final running = totals.values.fold<int>(0, (a, b) => a + b);
+              final compact = context.compact;
+              final canManage = Perms.canEditMenu(context.app.user!.role);
+              final stats = [
+                _Stat(icon: Icons.event_seat_outlined, label: s.f('tables_busy', {'busy': byTable.length, 'total': tables.length})),
+                _Stat(icon: Icons.shopping_bag_outlined, label: '${takeaways.length} ${s.t('takeaway')}'),
+                _Stat(icon: Icons.currency_rupee, label: '${s.t('running')}: ${rupees(running, decimals: false)}'),
+              ];
+              final manage = OutlinedButton.icon(
+                key: const Key('manage_tables'),
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const TableSetupScreen())),
+                icon: const Icon(Icons.edit_outlined),
+                label: Text(s.t('manage_tables')),
+              );
+              final takeaway = FilledButton.icon(
+                onPressed: () => _open(context),
+                icon: const Icon(Icons.add),
+                label: Text(s.t('new_takeaway')),
+              );
+              // three cards per row on a phone
+              final screenW = MediaQuery.sizeOf(context).width;
+              final cardW = compact ? ((screenW - 28 - 20) / 3).floorToDouble().clamp(96.0, 156.0) : 156.0;
+              final gap = compact ? 10.0 : 16.0;
+              return ListView(
+                padding: context.pagePadding,
+                children: [
+                  if (compact) ...[
+                    Wrap(spacing: 8, runSpacing: 8, children: stats),
+                    const SizedBox(height: 12),
+                    Row(children: [
+                      if (canManage) ...[Expanded(child: manage), const SizedBox(width: 10)],
+                      Expanded(child: takeaway),
+                    ]),
+                  ] else
+                    Row(children: [
+                      for (final st in stats) ...[st, const SizedBox(width: 12)],
+                      const Spacer(),
+                      _Legend(color: Colors.white, label: s.t('free')),
+                      const SizedBox(width: 14),
+                      _Legend(color: Brand.saffron, label: s.t('occupied')),
+                      const SizedBox(width: 22),
+                      if (canManage) ...[manage, const SizedBox(width: 10)],
+                      takeaway,
+                    ]),
+                  if (tables.isEmpty && takeaways.isEmpty)
+                    EmptyState(icon: Icons.table_restaurant_outlined, text: s.t('no_tables_yet')),
+                  if (takeaways.isNotEmpty) ...[
+                    _AreaTitle(s.t('takeaway')),
+                    Wrap(spacing: gap, runSpacing: gap, children: [
+                      for (var i = 0; i < takeaways.length; i++)
+                        _TableCard(
+                          width: cardW,
+                          label: 'P${i + 1}',
+                          // Zomato, Swiggy and WhatsApp orders show where they came from
+                          subtitle: context.app.sync.onlineForOrder(takeaways[i].id)?.label ?? s.t('takeaway'),
+                          order: takeaways[i],
+                          amount: totals[takeaways[i].id] ?? 0,
+                          ready: ready.containsKey(takeaways[i].id),
+                          onTap: () => _open(context, order: takeaways[i]),
+                        ),
+                    ]),
+                  ],
+                  for (final e in areas.entries) ...[
+                    _AreaTitle(e.key.isEmpty ? s.t('nav_tables') : e.key),
+                    Wrap(spacing: gap, runSpacing: gap, children: [
+                      for (final t in e.value)
+                        _TableCard(
+                          width: cardW,
+                          label: t.name,
+                          subtitle: s.f('seats', {'n': t.seats}),
+                          order: byTable[t.id],
+                          amount: totals[byTable[t.id]?.id] ?? 0,
+                          ready: ready.containsKey(byTable[t.id]?.id),
+                          onTap: () => _open(context, table: t, order: byTable[t.id]),
+                        ),
+                    ]),
+                  ],
                 ],
-                for (final e in areas.entries) ...[
-                  _AreaTitle(e.key.isEmpty ? s.t('nav_tables') : e.key),
-                  Wrap(spacing: gap, runSpacing: gap, children: [
-                    for (final t in e.value)
-                      _TableCard(
-                        width: cardW,
-                        label: t.name,
-                        subtitle: s.f('seats', {'n': t.seats}),
-                        order: byTable[t.id],
-                        amount: totals[byTable[t.id]?.id] ?? 0,
-                        onTap: () => _open(context, table: t, order: byTable[t.id]),
-                      ),
-                  ]),
-                ],
-              ],
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );
@@ -171,13 +178,21 @@ class _Legend extends StatelessWidget {
 
 class _TableCard extends StatelessWidget {
   const _TableCard(
-      {required this.width, required this.label, required this.subtitle, required this.order, required this.amount, required this.onTap});
+      {required this.width,
+      required this.label,
+      required this.subtitle,
+      required this.order,
+      required this.amount,
+      required this.onTap,
+      this.ready = false});
   final double width;
   final String label;
   final String subtitle;
   final PosOrder? order;
   final int amount;
   final VoidCallback onTap;
+  /// The kitchen has marked food of this order ready, not served yet.
+  final bool ready;
 
   @override
   Widget build(BuildContext context) {
@@ -215,7 +230,21 @@ class _TableCard extends StatelessWidget {
                       style: TextStyle(fontSize: small ? 21 : 26, fontWeight: FontWeight.w800, color: fg, letterSpacing: -0.5)),
                 ),
                 const Spacer(),
-                if (busy)
+                if (busy && ready)
+                  Container(
+                    key: Key('food_ready_$label'),
+                    padding: EdgeInsets.symmetric(horizontal: small ? 5 : 8, vertical: 3),
+                    decoration: BoxDecoration(color: Brand.success, borderRadius: BorderRadius.circular(999)),
+                    child: Row(children: [
+                      const Icon(Icons.room_service, size: 13, color: Colors.white),
+                      if (!small) ...[
+                        const SizedBox(width: 3),
+                        Text(context.s.t('kds_ready'),
+                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12)),
+                      ],
+                    ]),
+                  )
+                else if (busy)
                   Container(
                     padding: EdgeInsets.symmetric(horizontal: small ? 5 : 8, vertical: 3),
                     decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.22), borderRadius: BorderRadius.circular(999)),

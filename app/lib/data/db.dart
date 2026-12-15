@@ -165,6 +165,24 @@ class Kots extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+/// Kitchen display progress of one order line, written once the kitchen
+/// touches it (no row = still cooking). Newest `updated_at` wins.
+@DataClassName('KitchenMark')
+class KotLineStatus extends Table {
+  TextColumn get id => text()(); // the order line
+  TextColumn get clientId => text()();
+  TextColumn get outletId => text()();
+  TextColumn get kotId => text()();
+  TextColumn get orderId => text()();
+  TextColumn get state => text()(); // cooking | done | served
+  DateTimeColumn get doneAt => dateTime().nullable()();
+  DateTimeColumn get servedAt => dateTime().nullable()();
+  TextColumn get deviceId => text()();
+  DateTimeColumn get updatedAt => dateTime()();
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 class Bills extends Table {
   TextColumn get id => text()();
   TextColumn get clientId => text()();
@@ -324,6 +342,7 @@ const insertOnlyTables = [
   Orders,
   OrderLines,
   Kots,
+  KotLineStatus,
   Bills,
   BillLines,
   Payments,
@@ -345,7 +364,7 @@ class AppDatabase extends _$AppDatabase {
       ));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -369,14 +388,25 @@ class AppDatabase extends _$AppDatabase {
               'CREATE INDEX idx_outbox_pending ON sync_outbox (sent_at, created_at)');
           await customStatement(
               'CREATE INDEX idx_orders_status ON orders (status, table_id)');
+          await _kitchenIndexes();
         },
         onUpgrade: (m, from, to) async {
           if (from < 2) await m.addColumn(outlets, outlets.fssai);
+          if (from < 3) {
+            await m.createTable(kotLineStatus);
+            await _kitchenIndexes();
+          }
         },
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');
         },
       );
+
+  Future<void> _kitchenIndexes() async {
+    await customStatement('CREATE INDEX IF NOT EXISTS idx_kots_created ON kots (created_at)');
+    await customStatement('CREATE INDEX IF NOT EXISTS idx_order_lines_kot ON order_lines (kot_id)');
+    await customStatement('CREATE INDEX IF NOT EXISTS idx_kot_line_status_kot ON kot_line_status (kot_id)');
+  }
 
   // ---- settings helpers
   Future<String?> getSetting(String key) async =>
