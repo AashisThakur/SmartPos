@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import '../core/format.dart';
 import '../data/db.dart';
 import 'bootstrap.dart';
+import 'online_orders.dart';
 import 'pos_service.dart';
 
 /// Takes up to [size] entries but never splits a bill from its lines: the
@@ -22,6 +23,9 @@ List<OutboxEntry> pushBatchOf(List<OutboxEntry> pending, int size) {
   if (end < pending.length && pending[end - 1].entity == 'bills') end--;
   return pending.sublist(0, end);
 }
+
+/// Another counter already accepted (or rejected) this online order.
+class OnlineTaken implements Exception {}
 
 class SyncException implements Exception {
   SyncException(this.message);
@@ -60,6 +64,15 @@ class SyncService extends ChangeNotifier {
   String? lastError;
   Timer? _timer;
   StreamSubscription<int>? _sub;
+
+  /// Zomato, Swiggy and WhatsApp orders for this outlet (active ones and
+  /// those finished in the last 12 hours). Empty when not connected.
+  List<OnlineOrder> onlineOrders = const [];
+  /// The server lets this restaurant send itself test online orders.
+  bool onlineDemo = false;
+  int get newOnlineCount => onlineOrders.where((o) => o.isNew).length;
+
+  OnlineOrder? onlineForOrder(String orderId) => onlineOrders.where((o) => o.orderId == orderId).firstOrNull;
 
   Future<void> init() async {
     standalone = (await db.getSetting('standalone')) != '0';
@@ -251,6 +264,7 @@ class SyncService extends ChangeNotifier {
     _timer?.cancel();
     await db.setSetting('standalone', '1');
     standalone = true;
+    onlineOrders = const [];
     notifyListeners();
   }
 
@@ -282,6 +296,7 @@ class SyncService extends ChangeNotifier {
       await _pull();
       await _ensureBillNumbers();
       await _push(); // blocks reserved just now
+      await refreshOnline();
       lastSyncAt = DateTime.now().toUtc();
       await db.setSetting('last_sync_at', isoUtc(lastSyncAt!));
       online = true;
@@ -296,6 +311,40 @@ class SyncService extends ChangeNotifier {
       busy = false;
       notifyListeners();
     }
+  }
+
+  /// Fetches the online orders. Never throws: an older server without online
+  /// orders, or no internet, just leaves the list as it was.
+  Future<void> refreshOnline() async {
+    if (standalone || serverUrl == null) return;
+    try {
+      final r = await _json(_http.get(_u('/online-orders'), headers: _headers));
+      onlineOrders = [for (final o in r['orders'] as List) OnlineOrder.fromJson(o as Map<String, dynamic>)];
+      onlineDemo = r['demo'] == true;
+      notifyListeners();
+    } catch (_) {}
+  }
+
+  /// accept (with the [orderId] of the takeaway order this counter creates),
+  /// reject (with a [reason]), ready, picked_up. Throws [OnlineTaken] when
+  /// another counter got there first.
+  Future<OnlineOrder> onlineAction(String id, String action, {String? orderId, String? reason}) async {
+    if (standalone || serverUrl == null) throw SyncException('Not connected to the server');
+    final r = await _http
+        .post(_u('/online-orders/$id/$action'),
+            headers: _headers,
+            body: jsonEncode({if (orderId != null) 'order_id': orderId, if (reason != null) 'reason': reason}))
+        .timeout(const Duration(seconds: 20));
+    if (r.statusCode == 409) {
+      await refreshOnline();
+      throw OnlineTaken();
+    }
+    if (r.statusCode == 401) await _reauth();
+    if (r.statusCode >= 300) throw SyncException('HTTP ${r.statusCode}: ${utf8.decode(r.bodyBytes)}');
+    final o = OnlineOrder.fromJson(jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>);
+    onlineOrders = [for (final x in onlineOrders) x.id == o.id ? o : x];
+    notifyListeners();
+    return o;
   }
 
   Future<void> _push() async {

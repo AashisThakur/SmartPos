@@ -132,11 +132,11 @@ void main() {
       expect(find.text('Dashboard'), findsWidgets);
 
       // tabs, then the screens behind "More"
-      for (final tab in ['Bills', 'Dashboard', 'Day End', 'Tables']) {
+      for (final tab in ['Online', 'Bills', 'Dashboard', 'Tables']) {
         await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text(tab)));
         await settle();
       }
-      for (final more in ['nav_menu', 'nav_staff', 'nav_audit', 'nav_settings']) {
+      for (final more in ['nav_reports', 'nav_menu', 'nav_staff', 'nav_audit', 'nav_settings']) {
         await tester.tap(find.byKey(const Key('nav_more')));
         await settle();
         await tester.tap(find.byKey(Key('more_$more')));

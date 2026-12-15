@@ -43,8 +43,8 @@ class SalesSummary {
   String? lastBill;
   final List<DayPoint> daily = [];
   final List<int> hourly = List.filled(24, 0);
-  final Map<String, int> payments = {'cash': 0, 'upi': 0, 'card': 0};
-  final Map<String, int> paymentCounts = {'cash': 0, 'upi': 0, 'card': 0};
+  final Map<String, int> payments = {'cash': 0, 'upi': 0, 'card': 0, 'online': 0};
+  final Map<String, int> paymentCounts = {'cash': 0, 'upi': 0, 'card': 0, 'online': 0};
   List<NamedStat> topItems = [];
   List<NamedStat> staff = [];
   List<NamedStat> categories = [];

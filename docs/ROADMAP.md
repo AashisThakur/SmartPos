@@ -68,7 +68,8 @@ Legend: ✅ done · 🟡 partly done · ⏳ to do
 | ✅ | Free hosting on Render and Neon with 60 days of demo data |
 | ✅ | Phone layout: bottom navigation, order behind a total bar, full-screen payment (tablets and PCs keep the side menu) |
 | ✅ | Printing from the browser counter: straight to Epson network printers (ePOS, tested on a real Epson TM), or through the print window with Hindi and ₹; test print; a failed KOT print is always shown with Retry |
-| ✅ | Tests: 57 app, 68 server, plus an end-to-end test |
+| ✅ | Online orders demo: test Zomato and Swiggy orders and a WhatsApp ordering phone (`/online-demo.html`); the counter accepts, prints the KOT, marks ready and picked up; WhatsApp customers hear back at each step; an owner WhatsApp agent answers sales questions. Claude answers when `ANTHROPIC_API_KEY` is set. Costs and challenges in [ONLINE_ORDERS.md](ONLINE_ORDERS.md) |
+| ✅ | Tests: 59 app, 76 server, plus an end-to-end test |
 | 🟡 | Windows build exists in the code but was never built or tested |
 
 ### The flow that works today
@@ -115,7 +116,9 @@ send welcome msg       imports menu, adds       send KOT, bill with         sale
 
 ## Later (P2)
 
-Swiggy and Zomato orders, stock and recipe costing, customer loyalty, kitchen
+Live Swiggy, Zomato and WhatsApp orders (the demo is built; see
+[ONLINE_ORDERS.md](ONLINE_ORDERS.md) for the work, costs and the GST rule for
+aggregator orders), stock and recipe costing, customer loyalty, kitchen
 display screen, QR menu ordering at the table.
 
 ## Known gaps

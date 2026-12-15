@@ -4,8 +4,8 @@
   const { inr, inrCompact, int, pct, dayLabel, hourLabel } = window.Fmt;
   const { areaChart, columnChart, sparkline, Tip } = window.Charts;
   const API = "/api/v1";
-  const COLORS = { upi: "#A3303D", cash: "#E08A1E", card: "#1F7FC0", series: "#A3303D" };
-  const METHOD_NAMES = { upi: "UPI", cash: "Cash", card: "Card" };
+  const COLORS = { upi: "#A3303D", cash: "#E08A1E", card: "#1F7FC0", online: "#2F7D4F", series: "#A3303D" };
+  const METHOD_NAMES = { upi: "UPI", cash: "Cash", card: "Card", online: "Paid online" };
 
   const state = {
     token: localStorage.getItem("marwar.token"),
@@ -389,7 +389,7 @@
     const toolbar = h("div", { class: "toolbar" },
       h("div", { class: "search", html: ICON.search }, search),
       sel([["all", "All bills"], ["valid", "Valid only"], ["discounted", "Discounted"], ["void", "Voided"]], b.status, v => { b.status = v; }),
-      sel([["", "Any payment"], ["upi", "UPI"], ["cash", "Cash"], ["card", "Card"]], b.method, v => { b.method = v; }),
+      sel([["", "Any payment"], ["upi", "UPI"], ["cash", "Cash"], ["card", "Card"], ["online", "Paid online"]], b.method, v => { b.method = v; }),
       h("div", { class: "summary-strip" },
         h("div", {}, h("b", {}, int(data.total)), "bills"),
         h("div", {}, h("b", {}, inr(data.sum_net_sales_paise, 0)), "net sales"),

@@ -1,15 +1,19 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemSound, SystemSoundType;
 import 'package:intl/intl.dart';
 
+import '../core/format.dart' show rupees;
 import '../services/pos_service.dart';
+import '../services/sync_service.dart';
 import 'audit_screen.dart';
 import 'bills_screen.dart';
 import 'dashboard_screen.dart';
 import 'eod_screen.dart';
 import 'login_screen.dart';
 import 'menu_screen.dart';
+import 'online_screen.dart';
 import 'order_screen.dart';
 import 'settings_screen.dart';
 import 'staff_screen.dart';
@@ -27,6 +31,7 @@ class _Dest {
 
 final _dests = <_Dest>[
   _Dest('nav_tables', Icons.table_restaurant_outlined, () => const TablesScreen()),
+  _Dest('nav_online', Icons.delivery_dining_outlined, () => const OnlineScreen(), minRole: 'cashier'),
   _Dest('nav_bills', Icons.receipt_long_outlined, () => const BillsScreen(), minRole: 'cashier'),
   _Dest('nav_dashboard', Icons.insights_outlined, () => const DashboardScreen(), minRole: 'manager'),
   _Dest('nav_reports', Icons.summarize_outlined, () => const EodScreen(), minRole: 'manager'),
@@ -44,6 +49,19 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _index = 0;
+  final _announced = <String>{};
+  SyncService? _sync;
+  int _waiting = 0;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final sync = context.app.sync;
+    if (sync != _sync) {
+      _sync?.removeListener(_onSync);
+      _sync = sync..addListener(_onSync);
+    }
+  }
 
   @override
   void initState() {
@@ -65,6 +83,42 @@ class _HomeShellState extends State<HomeShell> {
         Navigator.of(context).push(MaterialPageRoute(builder: (_) => OrderScreen(table: t, existing: o)));
       }
     });
+  }
+
+  @override
+  void dispose() {
+    _sync?.removeListener(_onSync);
+    super.dispose();
+  }
+
+  /// A new Zomato, Swiggy or WhatsApp order rings and offers to open it.
+  void _onSync() {
+    final sync = _sync!;
+    if (sync.newOnlineCount != _waiting && mounted) setState(() => _waiting = sync.newOnlineCount); // badges
+    final fresh = sync.onlineOrders.where((o) => o.isNew && !_announced.contains(o.id)).toList();
+    if (fresh.isEmpty || !mounted) return;
+    _announced.addAll(fresh.map((o) => o.id));
+    final user = context.app.user;
+    if (user == null || Perms.rank(user.role) < Perms.rank('cashier')) return;
+    SystemSound.play(SystemSoundType.alert);
+    final o = fresh.first;
+    final s = context.s;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      width: context.snackWidth,
+      duration: const Duration(seconds: 10),
+      backgroundColor: channelColor(o.channel),
+      content: Text(s.f('online_new_alert', {'channel': o.channelName, 'ref': o.externalId, 'amount': rupees(o.totalPaise, decimals: false)}),
+          style: const TextStyle(fontWeight: FontWeight.w700)),
+      action: SnackBarAction(
+        label: s.t('online_view'),
+        textColor: Colors.white,
+        onPressed: () {
+          final dests = _dests.where((d) => Perms.rank(user.role) >= Perms.rank(d.minRole)).toList();
+          final i = dests.indexWhere((d) => d.key == 'nav_online');
+          if (i >= 0 && mounted) setState(() => _index = i);
+        },
+      ),
+    ));
   }
 
   @override
@@ -167,6 +221,10 @@ class _BottomNav extends StatelessWidget {
     final overflow = dests.length > _tabs + 1;
     final shown = overflow ? dests.take(_tabs).toList() : dests;
     final selected = overflow && index >= _tabs ? _tabs : index;
+    final waiting = context.app.sync.newOnlineCount;
+    Widget icon(_Dest d, Color c) => d.key == 'nav_online' && waiting > 0
+        ? Badge(label: Text('$waiting'), child: Icon(d.icon, color: c))
+        : Icon(d.icon, color: c);
     return NavigationBar(
       height: 66,
       backgroundColor: Colors.white,
@@ -178,8 +236,8 @@ class _BottomNav extends StatelessWidget {
       destinations: [
         for (final d in shown)
           NavigationDestination(
-            icon: Icon(d.icon, color: Brand.muted),
-            selectedIcon: Icon(d.icon, color: Brand.maroon),
+            icon: icon(d, Brand.muted),
+            selectedIcon: icon(d, Brand.maroon),
             label: s.t(d.key),
           ),
         if (overflow)
@@ -220,6 +278,7 @@ class _Sidebar extends StatelessWidget {
                 for (var i = 0; i < dests.length; i++)
                   _NavItem(
                     icon: dests[i].icon,
+                    badge: dests[i].key == 'nav_online' ? app.sync.newOnlineCount : 0,
                     label: context.s.t(dests[i].key),
                     selected: i == index,
                     onTap: () => onTap(i),
@@ -252,8 +311,9 @@ class BrandMarkIcon extends StatelessWidget {
 }
 
 class _NavItem extends StatelessWidget {
-  const _NavItem({required this.icon, required this.label, required this.selected, required this.onTap});
+  const _NavItem({required this.icon, required this.label, required this.selected, required this.onTap, this.badge = 0});
   final IconData icon;
+  final int badge;
   final String label;
   final bool selected;
   final VoidCallback onTap;
@@ -270,7 +330,11 @@ class _NavItem extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 12),
               child: Column(children: [
-                Icon(icon, color: selected ? Brand.saffron : Colors.white70, size: 26),
+                Badge(
+                  isLabelVisible: badge > 0,
+                  label: Text('$badge'),
+                  child: Icon(icon, color: selected ? Brand.saffron : Colors.white70, size: 26),
+                ),
                 const SizedBox(height: 5),
                 Text(label,
                     textAlign: TextAlign.center,

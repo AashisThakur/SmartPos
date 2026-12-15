@@ -78,9 +78,9 @@ Serve `app/build/web` (for example `python3 -m http.server 8090` inside it), the
 
 | Suite | Command | Result |
 |---|---|---|
-| App: bill maths, POS flows, receipts, sync, staff, menu, onboarding, printing, phone layout | `cd app && flutter test` | 57 passed |
+| App: bill maths, POS flows, receipts, sync, staff, menu, onboarding, printing, phone layout, online orders | `cd app && flutter test` | 59 passed |
 | App ↔ server end to end | `MARWAR_E2E_URL=http://localhost:8000 flutter test test/e2e_sync_test.dart` | 1 passed |
-| Server: maths, sync, RLS, reports, audit, admin | `cd server && python3 -m pytest` | 68 passed |
+| Server: maths, sync, RLS, reports, audit, admin, online orders and WhatsApp agents | `cd server && python3 -m pytest` | 76 passed |
 | Static analysis | `cd app && flutter analyze` | no issues |
 
 ## Documentation
@@ -91,6 +91,7 @@ Serve `app/build/web` (for example `python3 -m http.server 8090` inside it), the
 - [docs/ONBOARDING.md](docs/ONBOARDING.md): setting up a new restaurant, from the admin page to the first bill
 - [docs/USER_GUIDE.md](docs/USER_GUIDE.md): daily use per role, plus a 10-minute pitch demo script
 - [docs/PRINTING.md](docs/PRINTING.md): receipt printer setup for the apps and the browser counter
+- [docs/ONLINE_ORDERS.md](docs/ONLINE_ORDERS.md): Zomato, Swiggy and WhatsApp orders: the demo, going live, costs and challenges
 - [docs/PHASE1_STATUS.md](docs/PHASE1_STATUS.md): what is done, acceptance checks, what comes next
 - [docs/ROADMAP.md](docs/ROADMAP.md): feature checklist, what is left before the first paying restaurant, and standout ideas
 - [server/README.md](server/README.md): server setup and environment variables in detail

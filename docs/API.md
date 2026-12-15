@@ -37,6 +37,31 @@ page at `/admin` uses these endpoints.
 | POST | `/admin/clients` | `{name, code?, outlet_name?, address?, phone?, gstin?, fssai?, bill_prefix?, gst_rate_bp, owner_name, owner_pin}` | `201 {id, name, code, enroll_key, outlet_id, bill_prefix, owner}`. Creates the client, its outlet and first owner in one transaction. Errors: `400 {field, message}`, `409` code taken |
 | POST | `/admin/clients/{id}/enroll-key` | none | `{code, enroll_key}`: a new counter key; the old one stops enrolling counters |
 
+## Online orders (device, owner or manager token)
+
+Zomato, Swiggy and WhatsApp orders waiting for a counter. See [ONLINE_ORDERS.md](ONLINE_ORDERS.md).
+
+| Method | Path | Body | Returns |
+|---|---|---|---|
+| GET | `/online-orders` | none | `{orders[], demo, server_time}`: orders still to handle and those finished in the last 12 hours, newest first; a counter sees its own outlet |
+| POST | `/online-orders/{id}/accept` | `{order_id}` | Device token only. `order_id` is the takeaway order the counter creates. `409` when another counter was faster |
+| POST | `/online-orders/{id}/reject` | `{reason}` | `409` unless the order is new |
+| POST | `/online-orders/{id}/ready` | none | From accepted |
+| POST | `/online-orders/{id}/picked_up` | none | From accepted or ready |
+
+Each change is added to the order's `timeline`; for WhatsApp orders the customer
+is sent a message.
+
+Demo endpoints (owner or manager token; demo restaurant only unless
+`MARWAR_ONLINE_DEMO=all`):
+
+| Method | Path | Body | Returns |
+|---|---|---|---|
+| POST | `/demo/online-orders` | `{channel: zomato\|swiggy}` | A test order with random dishes from the menu |
+| GET | `/demo/whatsapp/{customer\|owner}` | none | `{transcript[], ai, model}` |
+| POST | `/demo/whatsapp/{customer\|owner}` | `{text}` | `{replies[], ai}`: the agent's answer |
+| POST | `/demo/whatsapp/{customer\|owner}/reset` | none | Starts a new conversation |
+
 ## Reports (owner or manager token)
 
 | Method | Path | Returns |

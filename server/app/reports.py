@@ -69,7 +69,7 @@ def _payments(cur, prm):
                     WHERE NOT b.is_void AND {RANGE}
                     GROUP BY p.method ORDER BY amount_paise DESC""", prm)
     rows = {r["method"]: dict(r) for r in cur.fetchall()}
-    return [rows.get(m, {"method": m, "count": 0, "amount_paise": 0}) for m in ("upi", "cash", "card")]
+    return [rows.get(m, {"method": m, "count": 0, "amount_paise": 0}) for m in ("upi", "cash", "card", "online")]
 
 
 @router.get("/reports/summary")
@@ -215,7 +215,7 @@ def eod(date_: Optional[date] = Query(None, alias="date"), outlet_id: Optional[s
 @router.get("/reports/bills")
 def bills(date_from: Optional[date] = None, date_to: Optional[date] = None, outlet_id: Optional[str] = None,
           q: Optional[str] = None, status: str = Query("all", pattern="^(all|valid|void|discounted)$"),
-          method: Optional[str] = Query(None, pattern="^(cash|upi|card)$"),
+          method: Optional[str] = Query(None, pattern="^(cash|upi|card|online)$"),
           limit: int = Query(50, ge=1, le=500), offset: int = Query(0, ge=0),
           p: Principal = Depends(require_owner)):
     prm = _params(date_from, date_to, outlet_id)

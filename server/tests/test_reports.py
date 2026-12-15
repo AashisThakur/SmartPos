@@ -47,7 +47,7 @@ def test_summary_kpis(client, owner_h, day_bills):
     assert (k["void_count"], k["void_amount_paise"]) == (1, 44100)
     assert k["discounted_bills"] == 1
     pay = {p["method"]: p["amount_paise"] for p in s["payments"]}
-    assert pay == {"upi": 52500, "cash": 22700, "card": 0}
+    assert pay == {"upi": 52500, "cash": 22700, "card": 0, "online": 0}
     assert s["daily"] == [{"date": DAY, "net_sales_paise": 71600, "total_paise": 75200, "bills": 2}]
     hours = {h["hour"]: h["net_sales_paise"] for h in s["hourly"] if h["net_sales_paise"]}
     assert hours == {13: 50000, 20: 21600}

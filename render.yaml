@@ -25,3 +25,5 @@ services:
         generateValue: true    # opens /admin (create restaurants); copy it from the Render dashboard
       - key: MARWAR_DB_POOL_MAX
         value: "5"             # stay well inside the free database's connection limit
+      - key: ANTHROPIC_API_KEY
+        sync: false            # optional: lets Claude answer the WhatsApp chats; without it a simple engine answers

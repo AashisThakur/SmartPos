@@ -89,7 +89,8 @@ class TablesScreen extends StatelessWidget {
                       _TableCard(
                         width: cardW,
                         label: 'P${i + 1}',
-                        subtitle: s.t('takeaway'),
+                        // Zomato, Swiggy and WhatsApp orders show where they came from
+                        subtitle: context.app.sync.onlineForOrder(takeaways[i].id)?.label ?? s.t('takeaway'),
                         order: takeaways[i],
                         amount: totals[takeaways[i].id] ?? 0,
                         onTap: () => _open(context, order: takeaways[i]),

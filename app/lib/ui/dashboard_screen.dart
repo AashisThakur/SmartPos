@@ -334,6 +334,7 @@ class _PaymentSplit extends StatelessWidget {
       ('upi', Icons.qr_code_2, Brand.chart[2]),
       ('cash', Icons.payments_outlined, Brand.chart[3]),
       ('card', Icons.credit_card, Brand.chart[4]),
+      if ((d.payments['online'] ?? 0) > 0) ('online', Icons.cloud_done_outlined, Brand.chart[3]),
     ];
     final total = d.payments.values.fold<int>(0, (a, b) => a + b);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -361,7 +362,7 @@ class _PaymentSplit extends StatelessWidget {
             const SizedBox(width: 10),
             Icon(e.$2, size: 18, color: Brand.muted),
             const SizedBox(width: 8),
-            Text(s.t(e.$1), style: const TextStyle(fontWeight: FontWeight.w700)),
+            Text(s.t(e.$1 == 'online' ? 'pay_online' : e.$1), style: const TextStyle(fontWeight: FontWeight.w700)),
             const SizedBox(width: 8),
             Text('${d.paymentCounts[e.$1] ?? 0} ${s.t('bills_count').toLowerCase()}', style: const TextStyle(color: Brand.muted, fontSize: 12.5)),
             const Spacer(),

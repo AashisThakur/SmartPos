@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Marwar POS · Online orders and WhatsApp demo</title>
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <style>
+    :root {
+      --maroon: #7A1F2B; --maroon-50: #F8ECE9; --saffron: #E8952F; --sand: #F6EFE4; --card: #FFFDF9;
+      --ink: #2B2118; --ink-2: #5E4F42; --muted: #8C7C6D; --line: #ECE2D3; --good: #2F7D4F; --bad: #B42318;
+      --zomato: #CB202D; --swiggy: #E8701A; --wa: #128C7E; --wa-dark: #075E54; --wa-out: #DCF8C6; --wa-bg: #ECE5DD;
+      --shadow: 0 1px 2px rgba(60,30,10,.05), 0 6px 20px -8px rgba(80,40,10,.14);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--font); background: var(--sand); color: var(--ink); }
+    a { color: var(--maroon); }
+    header.top { display: flex; align-items: center; gap: 14px; padding: 14px 24px; background: var(--maroon); color: #fff; flex-wrap: wrap; }
+    header.top img { width: 34px; height: 34px; }
+    header.top h1 { font-size: 18px; margin: 0; }
+    header.top .sub { opacity: .8; font-size: 13px; }
+    header.top .spacer { flex: 1; }
+    .chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; }
+    .chip.ai-on { background: #E8F3EC; color: var(--good); }
+    .chip.ai-off { background: #FDF2E3; color: #8a5a12; }
+    header.top a.btn { color: #fff; border: 1px solid rgba(255,255,255,.5); padding: 7px 12px; border-radius: 10px; text-decoration: none; font-size: 13.5px; }
+    .steps { margin: 18px 24px 0; padding: 12px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; font-size: 14px; color: var(--ink-2); }
+    .steps ol { margin: 6px 0 0; padding-left: 20px; }
+    .steps li { margin: 2px 0; }
+    .grid { display: grid; grid-template-columns: 400px 1fr; gap: 20px; padding: 18px 24px 40px; align-items: start; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; padding: 12px; } .steps { margin: 12px 12px 0; } }
+
+    /* phone */
+    .phone { background: #111; border-radius: 34px; padding: 10px; box-shadow: var(--shadow); position: sticky; top: 14px; }
+    .screen { background: var(--wa-bg); border-radius: 26px; overflow: hidden; display: flex; flex-direction: column; height: min(760px, calc(100vh - 60px)); }
+    .tabs { display: flex; background: var(--wa-dark); }
+    .tabs button { flex: 1; border: 0; background: none; color: rgba(255,255,255,.7); padding: 11px 6px 9px; font: 600 13.5px var(--font); border-bottom: 3px solid transparent; cursor: pointer; }
+    .tabs button.on { color: #fff; border-bottom-color: #25D366; }
+    .chat-head { display: flex; align-items: center; gap: 10px; background: var(--wa); color: #fff; padding: 9px 12px; }
+    .avatar { width: 36px; height: 36px; border-radius: 50%; background: #fff; display: grid; place-items: center; overflow: hidden; flex: none; }
+    .avatar img { width: 30px; }
+    .chat-head strong { display: block; font-size: 15px; }
+    .chat-head span { font-size: 12px; opacity: .85; }
+    .chat-head .reset { margin-left: auto; background: none; border: 1px solid rgba(255,255,255,.5); color: #fff; border-radius: 8px; padding: 4px 8px; font-size: 12px; cursor: pointer; }
+    .msgs { flex: 1; overflow-y: auto; padding: 12px 10px; display: flex; flex-direction: column; gap: 6px; }
+    .msg { max-width: 84%; padding: 7px 10px 5px; border-radius: 10px; font-size: 14px; line-height: 1.38; white-space: pre-wrap; word-wrap: break-word; box-shadow: 0 1px .5px rgba(0,0,0,.13); }
+    .msg.in { align-self: flex-start; background: #fff; border-top-left-radius: 2px; }
+    .msg.out { align-self: flex-end; background: var(--wa-out); border-top-right-radius: 2px; }
+    .msg time { display: block; text-align: right; font-size: 10.5px; color: #667; margin-top: 2px; }
+    .msg.typing { color: var(--muted); font-style: italic; }
+    .hint { align-self: center; background: #FFF5C4; color: #5b5030; font-size: 12.5px; padding: 6px 10px; border-radius: 8px; text-align: center; max-width: 92%; }
+    .quick { display: flex; gap: 6px; overflow-x: auto; padding: 6px 8px; background: var(--wa-bg); }
+    .quick button { flex: none; border: 1px solid #b8d9cf; background: #fff; color: var(--wa-dark); border-radius: 16px; padding: 6px 10px; font: 13px var(--font); cursor: pointer; }
+    form.send { display: flex; gap: 8px; padding: 8px; background: var(--wa-bg); }
+    form.send input { flex: 1; border: 0; border-radius: 22px; padding: 11px 14px; font: 15px var(--font); }
+    form.send button { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--wa); color: #fff; cursor: pointer; font-size: 18px; }
+
+    /* right side */
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); padding: 16px 18px; }
+    .card h2 { font-size: 16px; margin: 0 0 4px; }
+    .muted { color: var(--muted); font-size: 13.5px; }
+    .agg { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+    .agg button { border: 0; color: #fff; border-radius: 12px; padding: 12px 18px; font: 700 15px var(--font); cursor: pointer; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 190px; }
+    .agg button small { font-weight: 500; opacity: .9; font-size: 12px; }
+    .agg .zomato { background: var(--zomato); } .agg .swiggy { background: var(--swiggy); }
+    .agg button:disabled { opacity: .6; cursor: wait; }
+    .board-head { display: flex; align-items: baseline; gap: 10px; margin: 22px 2px 10px; }
+    .board-head h2 { font-size: 16px; margin: 0; }
+    .orders { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+    .order { background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding: 12px 14px; border-left: 5px solid var(--muted); }
+    .order.zomato { border-left-color: var(--zomato); } .order.swiggy { border-left-color: var(--swiggy); } .order.whatsapp { border-left-color: #25D366; }
+    .order .row { display: flex; align-items: center; gap: 8px; }
+    .badge { color: #fff; font-size: 11.5px; font-weight: 700; padding: 3px 8px; border-radius: 6px; letter-spacing: .02em; }
+    .badge.zomato { background: var(--zomato); } .badge.swiggy { background: var(--swiggy); } .badge.whatsapp { background: var(--wa); }
+    .order .ref { font-weight: 700; }
+    .status { margin-left: auto; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: #eee; }
+    .status.new { background: #FDF2E3; color: #9a5b0c; animation: pulse 1.4s infinite; }
+    .status.accepted { background: #E6F0FA; color: #1F5F99; } .status.ready { background: #E8F3EC; color: var(--good); }
+    .status.picked_up { background: #eee; color: #555; } .status.rejected { background: #FCECEA; color: var(--bad); }
+    @keyframes pulse { 50% { opacity: .55; } }
+    .order .cust { font-size: 13px; color: var(--ink-2); margin: 6px 0; }
+    .order ul { margin: 6px 0; padding-left: 18px; font-size: 13.5px; }
+    .order .total { font-weight: 700; display: flex; justify-content: space-between; font-size: 14px; border-top: 1px dashed var(--line); padding-top: 6px; }
+    .order .note { background: #FFF8E6; font-size: 12.5px; padding: 4px 8px; border-radius: 6px; margin: 4px 0; }
+    .timeline { margin: 8px 0 0; padding: 0; list-style: none; font-size: 12px; color: var(--ink-2); }
+    .timeline li { padding: 2px 0 2px 14px; position: relative; }
+    .timeline li::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--saffron); position: absolute; left: 2px; top: 7px; }
+    .empty { padding: 28px; text-align: center; color: var(--muted); border: 2px dashed var(--line); border-radius: 14px; }
+    .gate { max-width: 520px; margin: 80px auto; text-align: center; }
+    .err { color: var(--bad); font-size: 13px; margin-top: 8px; min-height: 1em; }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <img src="logo.svg" alt="">
+    <div><h1>Online orders &amp; WhatsApp</h1><div class="sub" id="who">Demo</div></div>
+    <span class="spacer"></span>
+    <span id="ai" class="chip" hidden></span>
+    <a class="btn" href="/pos/" target="_blank" rel="noopener">Open the counter ↗</a>
+    <a class="btn" href="/">Owner dashboard</a>
+  </header>
+
+  <section id="gate" class="gate" hidden>
+    <h2>Sign in first</h2>
+    <p class="muted">Sign in on the <a href="/">owner dashboard</a> with the demo restaurant, then come back to this page.</p>
+  </section>
+
+  <div id="app" hidden>
+    <div class="steps">
+      <strong>How to show it:</strong>
+      <ol>
+        <li>Open <a href="/pos/" target="_blank" rel="noopener">the counter</a> in a second window (or on the tablet), sign in, and go to <b>Online</b>.</li>
+        <li>Order on the WhatsApp phone on the left, or press <b>New Zomato order</b> / <b>New Swiggy order</b>.</li>
+        <li>The order rings at the counter. Press <b>Accept</b>: it becomes a takeaway order and the KOT prints.</li>
+        <li>Press <b>Food ready</b> and <b>Picked up</b> at the counter. The WhatsApp customer gets a message at each step, and the board below shows what Zomato or Swiggy would be told.</li>
+        <li>Switch the phone to <b>Owner</b> and ask about the day: “Aaj ki sale kitni hui?”, “Zomato se kitne order aaye?”</li>
+      </ol>
+    </div>
+
+    <div class="grid">
+      <div class="phone">
+        <div class="screen">
+          <div class="tabs">
+            <button type="button" data-kind="customer" class="on">Customer</button>
+            <button type="button" data-kind="owner">Owner (Munim)</button>
+          </div>
+          <div class="chat-head">
+            <div class="avatar"><img src="logo.svg" alt=""></div>
+            <div><strong id="chat-title">Restaurant</strong><span id="chat-sub">WhatsApp ordering</span></div>
+            <button type="button" class="reset" id="reset" title="Start a new conversation">New chat</button>
+          </div>
+          <div class="msgs" id="msgs"></div>
+          <div class="quick" id="quick"></div>
+          <form class="send" id="send">
+            <input id="text" autocomplete="off" placeholder="Message">
+            <button type="submit" aria-label="Send">➤</button>
+          </form>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>Zomato and Swiggy</h2>
+          <div class="muted">Sends a test order to this restaurant exactly as an aggregator integration would: random dishes from the menu, a Jodhpur address, paid online.</div>
+          <div class="agg">
+            <button type="button" class="zomato" data-channel="zomato">New Zomato order<small>Delivery · paid online</small></button>
+            <button type="button" class="swiggy" data-channel="swiggy">New Swiggy order<small>Delivery · paid online</small></button>
+          </div>
+          <div class="err" id="agg-err"></div>
+        </div>
+
+        <div class="board-head"><h2>Live online orders</h2><span class="muted">updates every few seconds · accepted at the counter</span></div>
+        <div class="orders" id="orders"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    const API = "/api/v1";
+    const $ = (s) => document.querySelector(s);
+    let token = localStorage.getItem("marwar.token");
+    let kind = "customer";
+    let lastCount = -1;
+    let sending = false;
+
+    const QUICK = {
+      customer: ["Namaste 🙏 menu dikhao", "2 dal baati aur 1 chaas", "Ek ghewar bhi add karo", "Kitna total hua?", "Haan, order kar do. Naam Rahul, pickup", "Mera order kahan tak pahuncha?"],
+      owner: ["Aaj ki sale kitni hui?", "Kal se compare karo", "Zomato aur Swiggy se aaj kitne order aaye?", "Is hafte sabse zyada discount kisne diya?", "Abhi kitni tables chal rahi hain?"],
+    };
+
+    async function api(path, opts = {}) {
+      const res = await fetch(API + path, { ...opts, headers: { "Content-Type": "application/json", Authorization: "Bearer " + token } });
+      if (res.status === 401) { localStorage.removeItem("marwar.token"); token = null; gate(); throw new Error("Signed out"); }
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.detail || res.statusText);
+      return body;
+    }
+    function gate(msg) { $("#app").hidden = true; $("#gate").hidden = false; if (msg) $("#gate p").textContent = msg; }
+
+    // WhatsApp-style text: *bold*, _italic_, safe HTML
+    function fmt(t) {
+      const esc = String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+      return esc.replace(/\*([^*\n]+)\*/g, "<b>$1</b>").replace(/(^|\s)_([^_\n]+)_/g, "$1<i>$2</i>");
+    }
+    const time = (iso) => iso ? new Date(iso).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" }) : "";
+    const rupees = (p) => "₹" + (p / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+
+    function renderChat(transcript, pending) {
+      const box = $("#msgs");
+      const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+      const parts = [];
+      if (!transcript.length) {
+        parts.push(`<div class="hint">${kind === "customer"
+          ? "This is the customer's WhatsApp. Say namaste, ask for the menu, or type an order like “2 dal baati aur 1 chaas”."
+          : "This is the owner's WhatsApp. Ask about sales, staff, discounts or online orders, in Hindi or English."}</div>`);
+      }
+      for (const m of transcript) {
+        const out = m.from !== "bot";
+        parts.push(`<div class="msg ${out ? "out" : "in"}">${fmt(m.text)}<time>${time(m.at)}</time></div>`);
+      }
+      if (pending) parts.push(`<div class="msg out">${fmt(pending)}<time>…</time></div><div class="msg in typing">typing…</div>`);
+      box.innerHTML = parts.join("");
+      if (atBottom || pending || lastCount !== transcript.length) box.scrollTop = box.scrollHeight;
+      lastCount = transcript.length;
+    }
+
+    async function loadChat() {
+      if (sending) return;
+      const r = await api("/demo/whatsapp/" + kind);
+      const ai = $("#ai");
+      ai.hidden = false;
+      ai.className = "chip " + (r.ai ? "ai-on" : "ai-off");
+      ai.textContent = r.ai ? "AI agent: on (" + r.model + ")" : "AI agent: off · simple replies";
+      ai.title = r.ai ? "Claude answers the chats" : "Set ANTHROPIC_API_KEY on the server to let Claude answer";
+      renderChat(r.transcript);
+    }
+
+    async function send(text) {
+      if (!text.trim() || sending) return;
+      sending = true;
+      const r0 = await api("/demo/whatsapp/" + kind).catch(() => ({ transcript: [] }));
+      renderChat(r0.transcript, text);
+      try { await api("/demo/whatsapp/" + kind, { method: "POST", body: JSON.stringify({ text }) }); }
+      catch (e) { alert(e.message); }
+      sending = false;
+      await loadChat();
+      refreshOrders();
+    }
+
+    function setKind(k) {
+      kind = k; lastCount = -1;
+      document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("on", b.dataset.kind === k));
+      $("#chat-sub").textContent = k === "customer" ? "WhatsApp ordering · online" : "Munim, your business assistant";
+      $("#quick").innerHTML = QUICK[k].map((q) => `<button type="button">${fmt(q)}</button>`).join("");
+      $("#quick").querySelectorAll("button").forEach((b, i) => b.addEventListener("click", () => send(QUICK[k][i])));
+      $("#msgs").innerHTML = "";
+      loadChat().catch(() => {});
+    }
+
+    function orderCard(o) {
+      const label = { zomato: "ZOMATO", swiggy: "SWIGGY", whatsapp: "WHATSAPP" }[o.channel];
+      const status = { new: "New · waiting", accepted: "Accepted", ready: "Food ready", picked_up: "Picked up", rejected: "Rejected", cancelled: "Cancelled" }[o.status] || o.status;
+      const items = o.items.map((i) => `<li>${i.qty} × ${fmt(i.name)}${i.note ? ` <i>(${fmt(i.note)})</i>` : ""}</li>`).join("");
+      const tl = (o.timeline || []).map((e) => `<li>${time(e.at)} · ${fmt(e.note || e.status)}</li>`).join("");
+      return `<div class="order ${o.channel}">
+        <div class="row"><span class="badge ${o.channel}">${label}</span><span class="ref">${fmt(o.external_id)}</span><span class="status ${o.status}">${status}</span></div>
+        <div class="cust">${fmt(o.customer_name)} · ${o.fulfilment === "pickup" ? "Pickup" : fmt(o.address || "Delivery")}</div>
+        ${o.note ? `<div class="note">📝 ${fmt(o.note)}</div>` : ""}
+        <ul>${items}</ul>
+        <div class="total"><span>${o.paid_online ? "Paid online" : "Pay at pickup"}</span><span>${rupees(o.total_paise)}</span></div>
+        <ul class="timeline">${tl}</ul>
+      </div>`;
+    }
+
+    async function refreshOrders() {
+      const r = await api("/online-orders");
+      $("#orders").innerHTML = r.orders.length ? r.orders.map(orderCard).join("")
+        : `<div class="empty">No online orders yet. Send one with the buttons above or order on WhatsApp.</div>`;
+    }
+
+    document.querySelectorAll(".agg button").forEach((b) => b.addEventListener("click", async () => {
+      b.disabled = true; $("#agg-err").textContent = "";
+      try { await api("/demo/online-orders", { method: "POST", body: JSON.stringify({ channel: b.dataset.channel }) }); await refreshOrders(); }
+      catch (e) { $("#agg-err").textContent = e.message; }
+      b.disabled = false;
+    }));
+    document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => setKind(b.dataset.kind)));
+    $("#send").addEventListener("submit", (e) => { e.preventDefault(); const t = $("#text").value; $("#text").value = ""; send(t); });
+    $("#reset").addEventListener("click", async () => { await api(`/demo/whatsapp/${kind}/reset`, { method: "POST" }); lastCount = -1; loadChat(); });
+
+    async function boot() {
+      if (!token && new URLSearchParams(location.search).get("demo") === "1") {
+        const r = await fetch(API + "/dev/demo-login", { method: "POST" });
+        if (r.ok) { token = (await r.json()).token; localStorage.setItem("marwar.token", token); }
+      }
+      if (!token) return gate();
+      let me;
+      try { me = await api("/me"); } catch (e) { return gate(); }
+      try { await api("/demo/whatsapp/customer"); }
+      catch (e) { return gate("The online-order demo is not switched on for " + me.client.name + ". Use the demo restaurant, or set MARWAR_ONLINE_DEMO=all on the server."); }
+      $("#who").textContent = me.client.name + " · demo of Zomato, Swiggy and WhatsApp orders";
+      $("#chat-title").textContent = (me.outlets[0] && me.outlets[0].name) || me.client.name;
+      $("#gate").hidden = true; $("#app").hidden = false;
+      setKind("customer");
+      refreshOrders().catch(() => {});
+      setInterval(() => { refreshOrders().catch(() => {}); loadChat().catch(() => {}); }, 3000);
+    }
+    boot();
+  })();
+  </script>
+</body>
+</html>

@@ -372,6 +372,7 @@ class PosService {
     required String orderType,
     int covers = 2,
     required User by,
+    String? id,
   }) {
     return db.transaction(() async {
       if (tableId != null && await openOrderForTable(tableId) != null) {
@@ -379,7 +380,7 @@ class PosService {
       }
       final t = now();
       final o = PosOrder(
-        id: newId(),
+        id: id ?? newId(),
         clientId: ctx.clientId,
         outletId: ctx.outletId,
         deviceId: ctx.deviceId,

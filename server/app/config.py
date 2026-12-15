@@ -16,5 +16,7 @@ DB_POOL_MAX = int(os.environ.get("MARWAR_DB_POOL_MAX", "16"))
 # Platform admin (creates restaurants at /admin). Empty = admin API switched off.
 ADMIN_KEY = os.environ.get("MARWAR_ADMIN_KEY", "").strip()
 DEMO_CLIENT_CODE = os.environ.get("MARWAR_DEMO_CLIENT", "MARWAR")
+# Test Zomato/Swiggy orders and the WhatsApp simulator: "demo" (demo restaurant only), "all" or "off".
+ONLINE_DEMO = os.environ.get("MARWAR_ONLINE_DEMO", "demo").strip().lower()
 APP_ROLE = "marwar_app"
 SCHEMA = "pos"

@@ -29,6 +29,20 @@ role is allowed to use.
 4. **Settle & Print** saves the bill with the next bill number, frees the table
    and shows the receipt. Use **Print** for another copy.
 
+## Cashier: online orders
+
+Zomato, Swiggy and WhatsApp orders appear under **Online**, with a sound and a
+message at the bottom of the screen. The Online tab shows how many are waiting.
+
+1. **Accept & send KOT** opens the order as a takeaway and prints the KOT,
+   headed with the app and its order number. **Reject** asks for a reason.
+2. **Food ready** when it is packed, **Picked up** when the rider or customer
+   takes it. WhatsApp customers get a message at each step.
+3. Bill it like any takeaway. Zomato and Swiggy orders are already paid: choose
+   **Zomato** or **Swiggy** as the payment.
+
+The counter must be connected to the server (Settings → Sync).
+
 ## Manager
 
 - **Bills**: search by bill number or table. Open a bill to reprint it (marked

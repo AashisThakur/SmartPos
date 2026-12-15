@@ -51,6 +51,8 @@ class _EodScreenState extends State<EodScreen> {
       '${s.t('cash')} (${d.paymentCounts['cash']})': rupees(d.payments['cash'] ?? 0),
       '${s.t('upi')} (${d.paymentCounts['upi']})': rupees(d.payments['upi'] ?? 0),
       '${s.t('card')} (${d.paymentCounts['card']})': rupees(d.payments['card'] ?? 0),
+      if ((d.payments['online'] ?? 0) > 0)
+        '${s.t('pay_online')} (${d.paymentCounts['online']})': rupees(d.payments['online'] ?? 0),
       '${s.t('voids')} (${d.voidCount})': rupees(d.voidPaise),
     };
   }

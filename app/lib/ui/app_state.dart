@@ -9,6 +9,8 @@ import '../printing/epos.dart';
 import '../printing/receipt.dart';
 import '../printing/receipt_html.dart';
 import '../printing/transport.dart';
+import '../core/format.dart' show newId;
+import '../services/online_orders.dart';
 import '../services/pos_service.dart';
 import '../services/report_service.dart';
 import '../services/sync_service.dart';
@@ -114,6 +116,38 @@ class AppState extends ChangeNotifier {
         await PrinterTransport.lan(target.$1, port: target.$2)!.send(toEscPos(lines));
     }
     return true;
+  }
+
+  /// Accepts a Zomato, Swiggy or WhatsApp order: claims it on the server (so
+  /// no other counter takes it too), opens it here as a takeaway order and
+  /// sends it to the kitchen. Returns the KOT to print.
+  /// Throws [OnlineTaken] when another counter was faster.
+  Future<({PosOrder order, List<RLine> kot, int kotNo})> acceptOnline(OnlineOrder o) async {
+    final by = user!;
+    final dishes = <(MenuItem, OnlineItem)>[];
+    for (final i in o.items) {
+      final m = await (db.select(db.items)..where((x) => x.id.equals(i.itemId))).getSingleOrNull();
+      if (m == null) throw PosException('online_dish_missing', i.name);
+      dishes.add((m, i));
+    }
+    final orderId = newId();
+    await sync.onlineAction(o.id, 'accept', orderId: orderId);
+    final order = await pos.openOrder(orderType: 'takeaway', covers: 1, by: by, id: orderId);
+    for (final (m, i) in dishes) {
+      await pos.addItem(order, m, by, qty: i.qty, note: i.note);
+    }
+    final t = (await pos.sendKot(order, by))!;
+    final kot = kotTicket(
+        kotNo: t.kot.kotNo,
+        tableLabel: t.tableLabel,
+        orderType: t.orderType,
+        at: t.kot.createdAt,
+        byName: by.name,
+        lines: t.lines,
+        width: paperWidth,
+        online: o.label,
+        orderNote: o.note);
+    return (order: order, kot: kot, kotNo: t.kot.kotNo);
   }
 
   String role(String r) => S(lang).t('role_$r');

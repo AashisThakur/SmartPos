@@ -7,6 +7,7 @@ import '../core/bill_math.dart';
 import '../core/format.dart';
 import '../data/db.dart';
 import '../printing/receipt.dart';
+import '../services/online_orders.dart';
 import '../services/pos_service.dart';
 import 'theme.dart';
 import 'widgets/common.dart';
@@ -29,10 +30,20 @@ class _SettleDialogState extends State<SettleDialog> {
   User? _approver;
   bool _saving = false;
 
+  /// Set when this is a Zomato/Swiggy order already paid on the app.
+  OnlineOrder? _online;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final online = context.app.sync.onlineForOrder(widget.order.id);
+      if (online != null && online.paidOnline) {
+        setState(() {
+          _online = online;
+          _method = 'online';
+        });
+      }
       final l = await context.app.pos.activeLines(widget.order.id);
       if (mounted) setState(() => _lines = l);
     });
@@ -178,13 +189,20 @@ class _SettleDialogState extends State<SettleDialog> {
     ];
   }
 
-  Widget _methodCards() => Row(children: [
-        for (final (i, m) in const [('upi', Icons.qr_code_2), ('cash', Icons.payments_outlined), ('card', Icons.credit_card)].indexed)
+  Widget _methodCards() {
+    final methods = [
+      if (_online != null) ('online', Icons.cloud_done_outlined),
+      ('upi', Icons.qr_code_2),
+      ('cash', Icons.payments_outlined),
+      ('card', Icons.credit_card),
+    ];
+    return Row(children: [
+        for (final (i, m) in methods.indexed)
           Expanded(
             child: Padding(
-              padding: EdgeInsets.only(right: i < 2 ? 10 : 0),
+              padding: EdgeInsets.only(right: i < methods.length - 1 ? 10 : 0),
               child: _MethodCard(
-                label: context.s.t(m.$1),
+                label: m.$1 == 'online' ? _online!.channelName : context.s.t(m.$1),
                 icon: m.$2,
                 selected: _method == m.$1,
                 onTap: () => setState(() => _method = m.$1),
@@ -192,6 +210,7 @@ class _SettleDialogState extends State<SettleDialog> {
             ),
           ),
       ]);
+  }
 
   Widget _settleButton(BillCalc calc) => FilledButton.icon(
         key: const Key('settle'),
@@ -298,6 +317,16 @@ class _SettleDialogState extends State<SettleDialog> {
 
   Widget _methodDetail(int total) {
     final s = context.s;
+    if (_method == 'online' && _online != null) {
+      return Row(children: [
+        const Icon(Icons.cloud_done_outlined, color: Brand.success, size: 30),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(s.f('online_paid_on', {'app': _online!.channelName, 'ref': _online!.externalId}),
+              style: const TextStyle(fontWeight: FontWeight.w600)),
+        ),
+      ]);
+    }
     if (_method == 'cash') {
       final received = parseRupees(_cash.text) ?? 0;
       final change = received - total;

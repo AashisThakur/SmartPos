@@ -143,17 +143,22 @@ List<RLine> kotTicket({
   required String byName,
   required List<OrderLine> lines,
   int width = 32,
+  String? online,
+  String orderNote = '',
 }) {
   final dash = RLine('-' * width);
   return wrapLines([
     RLine('KOT #$kotNo', bold: true, big: true, align: RAlign.center),
-    RLine(orderType == 'takeaway' ? 'TAKEAWAY' : 'TABLE $tableLabel', bold: true, big: true, align: RAlign.center),
+    // online orders: "ZOMATO ZO-482113" instead of TAKEAWAY
+    RLine(online ?? (orderType == 'takeaway' ? 'TAKEAWAY' : 'TABLE $tableLabel'),
+        bold: true, big: online == null, align: RAlign.center),
     RLine(_lr(DateFormat('dd-MM hh:mm a').format(at.toLocal()), byName, width)),
     dash,
     for (final l in lines) ...[
       RLine(_lr(l.itemName, 'x ${l.qty}', width), bold: true),
       if (l.note.isNotEmpty) RLine('  >> ${l.note}'),
     ],
+    if (orderNote.isNotEmpty) RLine('NOTE: $orderNote', bold: true),
     dash,
   ], width);
 }

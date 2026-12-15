@@ -288,7 +288,7 @@ CREATE TABLE payments (
     id                 uuid PRIMARY KEY,
     client_id          uuid NOT NULL REFERENCES clients(id),
     bill_id            uuid NOT NULL,
-    method             text NOT NULL CHECK (method IN ('cash', 'upi', 'card')),
+    method             text NOT NULL CHECK (method IN ('cash', 'upi', 'card', 'online')),
     amount_paise       bigint NOT NULL CHECK (amount_paise > 0),
     reference          text,
     created_by         uuid,
@@ -357,6 +357,51 @@ CREATE TABLE sync_receipts (
     device_id   uuid,
     entity      text NOT NULL,
     received_at timestamptz NOT NULL DEFAULT now()
+);
+
+-- ---------------------------------------------------------------------------
+-- Online orders (Zomato, Swiggy, WhatsApp) waiting for a counter to accept
+-- them, and WhatsApp conversations. Server-only: not part of device sync.
+-- ---------------------------------------------------------------------------
+CREATE TABLE online_orders (
+    id              uuid PRIMARY KEY,
+    client_id       uuid NOT NULL REFERENCES clients(id),
+    outlet_id       uuid NOT NULL,
+    channel         text NOT NULL CHECK (channel IN ('zomato', 'swiggy', 'whatsapp')),
+    external_id     text NOT NULL,
+    customer_name   text NOT NULL DEFAULT '',
+    customer_phone  text NOT NULL DEFAULT '',
+    address         text NOT NULL DEFAULT '',
+    fulfilment      text NOT NULL DEFAULT 'delivery' CHECK (fulfilment IN ('delivery', 'pickup')),
+    items           jsonb NOT NULL,
+    note            text NOT NULL DEFAULT '',
+    subtotal_paise  bigint NOT NULL CHECK (subtotal_paise >= 0),
+    total_paise     bigint NOT NULL CHECK (total_paise >= 0),
+    paid_online     boolean NOT NULL DEFAULT false,
+    status          text NOT NULL DEFAULT 'new'
+                    CHECK (status IN ('new', 'accepted', 'rejected', 'ready', 'picked_up', 'cancelled')),
+    reject_reason   text,
+    order_id        uuid,
+    accepted_device uuid,
+    chat_id         text,
+    is_demo         boolean NOT NULL DEFAULT false,
+    timeline        jsonb NOT NULL DEFAULT '[]',
+    created_at      timestamptz NOT NULL DEFAULT now(),
+    updated_at      timestamptz NOT NULL DEFAULT now(),
+    UNIQUE (client_id, channel, external_id),
+    FOREIGN KEY (client_id, outlet_id) REFERENCES outlets(client_id, id)
+);
+CREATE INDEX online_orders_recent_idx ON online_orders (client_id, updated_at);
+
+CREATE TABLE wa_chats (
+    client_id  uuid NOT NULL REFERENCES clients(id),
+    chat_id    text NOT NULL,
+    kind       text NOT NULL CHECK (kind IN ('customer', 'owner')),
+    transcript jsonb NOT NULL DEFAULT '[]',
+    history    jsonb NOT NULL DEFAULT '[]',
+    cart       jsonb NOT NULL DEFAULT '[]',
+    updated_at timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (client_id, chat_id)
 );
 
 -- ---------------------------------------------------------------------------
@@ -445,7 +490,8 @@ DECLARE t text;
 BEGIN
     FOREACH t IN ARRAY ARRAY['outlets', 'users', 'devices', 'restaurant_tables', 'categories', 'items',
                              'item_price_history', 'orders', 'kots', 'order_lines', 'bills', 'bill_lines',
-                             'payments', 'voids', 'audit_log', 'bill_number_blocks', 'sync_receipts']
+                             'payments', 'voids', 'audit_log', 'bill_number_blocks', 'sync_receipts',
+                             'online_orders', 'wa_chats']
     LOOP
         EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t);
         EXECUTE format('ALTER TABLE %I FORCE ROW LEVEL SECURITY', t);
@@ -463,7 +509,7 @@ GRANT USAGE ON SCHEMA pos TO marwar_app;
 GRANT EXECUTE ON FUNCTION current_client() TO marwar_app;
 GRANT SELECT (id, name, code, created_at) ON clients TO marwar_app;
 GRANT SELECT, INSERT, UPDATE ON outlets, users, devices, restaurant_tables, categories, items,
-                                orders, order_lines TO marwar_app;
+                                orders, order_lines, online_orders, wa_chats TO marwar_app;
 GRANT SELECT, INSERT ON item_price_history, kots, bills, bill_lines, payments, voids, audit_log,
                         bill_number_blocks, sync_receipts TO marwar_app;
 -- A non-superuser (hosted Postgres) may only hand ownership to a role that can CREATE in
