@@ -206,6 +206,8 @@ PULL_FILTERS = {
     "kots": ("server_received_at", _OPEN_ORDER),
     "order_lines": ("server_updated_at", _OPEN_ORDER),
     "kot_line_status": ("server_updated_at", _OPEN_ORDER),
+    # stock history: a new device gets the last few days; levels carry the totals
+    "stock_moves": ("server_received_at", "created_at > now() - interval '3 days'"),
 }
 
 
@@ -234,6 +236,12 @@ def pull(since: Optional[str] = Query(None), p: Principal = Depends(require_devi
             except psycopg2.Error:
                 raise HTTPException(400, "since must be an ISO-8601 timestamp")
             out[ent] = [jsonable(dict(r)) for r in cur.fetchall()]
+        # running stock totals per outlet (kept by the server, never pushed)
+        cur.execute("""SELECT client_id, outlet_id, stock_item_id, qty, server_updated_at AS updated_at
+                       FROM stock_levels
+                       WHERE %(since)s::timestamptz IS NULL OR server_updated_at > %(since)s::timestamptz
+                       ORDER BY server_updated_at, stock_item_id""", {"since": since_v})
+        out["stock_levels"] = [jsonable(dict(r)) for r in cur.fetchall()]
     # Floor to milliseconds (contract format) — flooring only widens the overlap, never skips rows.
     return {"server_time": iso(cursor), "changes": out}
 

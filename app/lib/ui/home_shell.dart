@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../core/format.dart' show rupees;
 import '../platform/alert.dart';
+import '../services/inventory.dart';
 import '../services/kitchen.dart';
 import '../services/pos_service.dart';
 import '../services/sync_service.dart';
@@ -13,6 +14,7 @@ import 'bills_screen.dart';
 import 'dashboard_screen.dart';
 import 'eod_screen.dart';
 import 'kitchen_screen.dart';
+import 'stock_screen.dart';
 import 'login_screen.dart';
 import 'menu_screen.dart';
 import 'online_screen.dart';
@@ -38,6 +40,7 @@ final _dests = <_Dest>[
   _Dest('nav_dashboard', Icons.insights_outlined, () => const DashboardScreen(), minRole: 'manager'),
   _Dest('nav_reports', Icons.summarize_outlined, () => const EodScreen(), minRole: 'manager'),
   _Dest('nav_menu', Icons.restaurant_menu_outlined, () => const MenuScreen(), minRole: 'manager'),
+  _Dest('nav_stock', Icons.inventory_2_outlined, () => const StockScreen(), minRole: 'cashier'),
   _Dest('nav_staff', Icons.badge_outlined, () => const StaffScreen(), minRole: 'manager'),
   _Dest('nav_audit', Icons.policy_outlined, () => const AuditScreen(), minRole: 'manager'),
   // after the owner's screens, so Dashboard stays a phone tab; cashiers and captains still get it as a tab
@@ -57,6 +60,11 @@ class _HomeShellState extends State<HomeShell> {
   SyncService? _sync;
   int _waiting = 0;
   StreamSubscription<Map<String, List<KitchenTicket>>>? _readySub;
+  StreamSubscription<List<StockRow>>? _stockSub;
+  int _lowStock = 0;
+
+  /// Numbers on the menu: new online orders, stock running low.
+  Map<String, int> get _badges => {'nav_online': _waiting, 'nav_stock': _lowStock};
   Set<String>? _readyKots;
 
   @override
@@ -68,6 +76,10 @@ class _HomeShellState extends State<HomeShell> {
       _sync = sync..addListener(_onSync);
     }
     // a read error only means no food-ready messages; the kitchen screen shows it
+    _stockSub ??= context.app.pos.inventory.watchStock().listen((rows) {
+      final low = rows.where((r) => r.isLow).length;
+      if (low != _lowStock && mounted) setState(() => _lowStock = low);
+    }, onError: (Object e) => debugPrint('Stock: $e'));
     _readySub ??= context.app.kitchen.watchReady().listen(_onFoodReady, onError: (Object e) => debugPrint('Food ready: $e'));
   }
 
@@ -126,6 +138,7 @@ class _HomeShellState extends State<HomeShell> {
   @override
   void dispose() {
     _readySub?.cancel();
+    _stockSub?.cancel();
     _sync?.removeListener(_onSync);
     super.dispose();
   }
@@ -181,7 +194,8 @@ class _HomeShellState extends State<HomeShell> {
             Expanded(child: page),
           ]),
         ),
-        bottomNavigationBar: _BottomNav(dests: dests, index: _index, onTap: (i) => setState(() => _index = i)),
+        bottomNavigationBar:
+            _BottomNav(dests: dests, index: _index, badges: _badges, onTap: (i) => setState(() => _index = i)),
       );
     }
     return Scaffold(
@@ -189,6 +203,7 @@ class _HomeShellState extends State<HomeShell> {
         _Sidebar(
           dests: dests,
           index: _index,
+          badges: _badges,
           onTap: (i) => setState(() => _index = i),
         ),
         Expanded(
@@ -205,9 +220,10 @@ class _HomeShellState extends State<HomeShell> {
 
 /// Phone navigation: the first screens as tabs, the rest under "More".
 class _BottomNav extends StatelessWidget {
-  const _BottomNav({required this.dests, required this.index, required this.onTap});
+  const _BottomNav({required this.dests, required this.index, required this.badges, required this.onTap});
   final List<_Dest> dests;
   final int index;
+  final Map<String, int> badges;
   final ValueChanged<int> onTap;
 
   static const _tabs = 4;
@@ -260,9 +276,8 @@ class _BottomNav extends StatelessWidget {
     final overflow = dests.length > _tabs + 1;
     final shown = overflow ? dests.take(_tabs).toList() : dests;
     final selected = overflow && index >= _tabs ? _tabs : index;
-    final waiting = context.app.sync.newOnlineCount;
-    Widget icon(_Dest d, Color c) => d.key == 'nav_online' && waiting > 0
-        ? Badge(label: Text('$waiting'), child: Icon(d.icon, color: c))
+    Widget icon(_Dest d, Color c) => (badges[d.key] ?? 0) > 0
+        ? Badge(label: Text('${badges[d.key]}'), child: Icon(d.icon, color: c))
         : Icon(d.icon, color: c);
     return NavigationBar(
       height: 66,
@@ -292,9 +307,10 @@ class _BottomNav extends StatelessWidget {
 }
 
 class _Sidebar extends StatelessWidget {
-  const _Sidebar({required this.dests, required this.index, required this.onTap});
+  const _Sidebar({required this.dests, required this.index, required this.badges, required this.onTap});
   final List<_Dest> dests;
   final int index;
+  final Map<String, int> badges;
   final ValueChanged<int> onTap;
 
   @override
@@ -319,7 +335,7 @@ class _Sidebar extends StatelessWidget {
                   for (var i = 0; i < dests.length; i++)
                     _NavItem(
                       icon: dests[i].icon,
-                      badge: dests[i].key == 'nav_online' ? app.sync.newOnlineCount : 0,
+                      badge: badges[dests[i].key] ?? 0,
                       label: context.s.t(dests[i].key),
                       selected: i == index,
                       dense: box.maxHeight < dests.length * _NavItem.height,
@@ -368,7 +384,7 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: EdgeInsets.symmetric(horizontal: 10, vertical: dense ? 2 : 4),
+        padding: EdgeInsets.symmetric(horizontal: 10, vertical: dense ? 1 : 4),
         child: Material(
           color: selected ? Colors.white.withValues(alpha: 0.14) : Colors.transparent,
           borderRadius: BorderRadius.circular(16),
@@ -377,7 +393,7 @@ class _NavItem extends StatelessWidget {
             onTap: onTap,
             child: Container(
               width: double.infinity,
-              padding: EdgeInsets.symmetric(vertical: dense ? 6 : 12),
+              padding: EdgeInsets.symmetric(vertical: dense ? 5 : 12),
               child: Column(children: [
                 Badge(
                   isLabelVisible: badge > 0,

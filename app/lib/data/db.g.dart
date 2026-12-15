@@ -10819,6 +10819,2179 @@ class BillNumberBlocksCompanion extends UpdateCompanion<BillBlock> {
   }
 }
 
+class $StockItemsTable extends StockItems
+    with TableInfo<$StockItemsTable, StockItem> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StockItemsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _clientIdMeta = const VerificationMeta(
+    'clientId',
+  );
+  @override
+  late final GeneratedColumn<String> clientId = GeneratedColumn<String>(
+    'client_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _itemIdMeta = const VerificationMeta('itemId');
+  @override
+  late final GeneratedColumn<String> itemId = GeneratedColumn<String>(
+    'item_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameHiMeta = const VerificationMeta('nameHi');
+  @override
+  late final GeneratedColumn<String> nameHi = GeneratedColumn<String>(
+    'name_hi',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _unitMeta = const VerificationMeta('unit');
+  @override
+  late final GeneratedColumn<String> unit = GeneratedColumn<String>(
+    'unit',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lowLevelMeta = const VerificationMeta(
+    'lowLevel',
+  );
+  @override
+  late final GeneratedColumn<int> lowLevel = GeneratedColumn<int>(
+    'low_level',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _stopAtZeroMeta = const VerificationMeta(
+    'stopAtZero',
+  );
+  @override
+  late final GeneratedColumn<bool> stopAtZero = GeneratedColumn<bool>(
+    'stop_at_zero',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("stop_at_zero" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _costPaiseMeta = const VerificationMeta(
+    'costPaise',
+  );
+  @override
+  late final GeneratedColumn<int> costPaise = GeneratedColumn<int>(
+    'cost_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _costQtyMeta = const VerificationMeta(
+    'costQty',
+  );
+  @override
+  late final GeneratedColumn<int> costQty = GeneratedColumn<int>(
+    'cost_qty',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _activeMeta = const VerificationMeta('active');
+  @override
+  late final GeneratedColumn<bool> active = GeneratedColumn<bool>(
+    'active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("active" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    clientId,
+    itemId,
+    name,
+    nameHi,
+    unit,
+    lowLevel,
+    stopAtZero,
+    costPaise,
+    costQty,
+    active,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'stock_items';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<StockItem> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('client_id')) {
+      context.handle(
+        _clientIdMeta,
+        clientId.isAcceptableOrUnknown(data['client_id']!, _clientIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_clientIdMeta);
+    }
+    if (data.containsKey('item_id')) {
+      context.handle(
+        _itemIdMeta,
+        itemId.isAcceptableOrUnknown(data['item_id']!, _itemIdMeta),
+      );
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('name_hi')) {
+      context.handle(
+        _nameHiMeta,
+        nameHi.isAcceptableOrUnknown(data['name_hi']!, _nameHiMeta),
+      );
+    }
+    if (data.containsKey('unit')) {
+      context.handle(
+        _unitMeta,
+        unit.isAcceptableOrUnknown(data['unit']!, _unitMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_unitMeta);
+    }
+    if (data.containsKey('low_level')) {
+      context.handle(
+        _lowLevelMeta,
+        lowLevel.isAcceptableOrUnknown(data['low_level']!, _lowLevelMeta),
+      );
+    }
+    if (data.containsKey('stop_at_zero')) {
+      context.handle(
+        _stopAtZeroMeta,
+        stopAtZero.isAcceptableOrUnknown(
+          data['stop_at_zero']!,
+          _stopAtZeroMeta,
+        ),
+      );
+    }
+    if (data.containsKey('cost_paise')) {
+      context.handle(
+        _costPaiseMeta,
+        costPaise.isAcceptableOrUnknown(data['cost_paise']!, _costPaiseMeta),
+      );
+    }
+    if (data.containsKey('cost_qty')) {
+      context.handle(
+        _costQtyMeta,
+        costQty.isAcceptableOrUnknown(data['cost_qty']!, _costQtyMeta),
+      );
+    }
+    if (data.containsKey('active')) {
+      context.handle(
+        _activeMeta,
+        active.isAcceptableOrUnknown(data['active']!, _activeMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  StockItem map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StockItem(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      clientId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}client_id'],
+      )!,
+      itemId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}item_id'],
+      ),
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      nameHi: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name_hi'],
+      )!,
+      unit: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}unit'],
+      )!,
+      lowLevel: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}low_level'],
+      )!,
+      stopAtZero: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}stop_at_zero'],
+      )!,
+      costPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}cost_paise'],
+      )!,
+      costQty: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}cost_qty'],
+      )!,
+      active: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}active'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $StockItemsTable createAlias(String alias) {
+    return $StockItemsTable(attachedDatabase, alias);
+  }
+}
+
+class StockItem extends DataClass implements Insertable<StockItem> {
+  final String id;
+  final String clientId;
+  final String? itemId;
+  final String name;
+  final String nameHi;
+  final String unit;
+  final int lowLevel;
+  final bool stopAtZero;
+
+  /// Last purchase: [costPaise] paid for [costQty] base units.
+  final int costPaise;
+  final int costQty;
+  final bool active;
+  final DateTime updatedAt;
+  const StockItem({
+    required this.id,
+    required this.clientId,
+    this.itemId,
+    required this.name,
+    required this.nameHi,
+    required this.unit,
+    required this.lowLevel,
+    required this.stopAtZero,
+    required this.costPaise,
+    required this.costQty,
+    required this.active,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['client_id'] = Variable<String>(clientId);
+    if (!nullToAbsent || itemId != null) {
+      map['item_id'] = Variable<String>(itemId);
+    }
+    map['name'] = Variable<String>(name);
+    map['name_hi'] = Variable<String>(nameHi);
+    map['unit'] = Variable<String>(unit);
+    map['low_level'] = Variable<int>(lowLevel);
+    map['stop_at_zero'] = Variable<bool>(stopAtZero);
+    map['cost_paise'] = Variable<int>(costPaise);
+    map['cost_qty'] = Variable<int>(costQty);
+    map['active'] = Variable<bool>(active);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  StockItemsCompanion toCompanion(bool nullToAbsent) {
+    return StockItemsCompanion(
+      id: Value(id),
+      clientId: Value(clientId),
+      itemId: itemId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(itemId),
+      name: Value(name),
+      nameHi: Value(nameHi),
+      unit: Value(unit),
+      lowLevel: Value(lowLevel),
+      stopAtZero: Value(stopAtZero),
+      costPaise: Value(costPaise),
+      costQty: Value(costQty),
+      active: Value(active),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory StockItem.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StockItem(
+      id: serializer.fromJson<String>(json['id']),
+      clientId: serializer.fromJson<String>(json['client_id']),
+      itemId: serializer.fromJson<String?>(json['item_id']),
+      name: serializer.fromJson<String>(json['name']),
+      nameHi: serializer.fromJson<String>(json['name_hi']),
+      unit: serializer.fromJson<String>(json['unit']),
+      lowLevel: serializer.fromJson<int>(json['low_level']),
+      stopAtZero: serializer.fromJson<bool>(json['stop_at_zero']),
+      costPaise: serializer.fromJson<int>(json['cost_paise']),
+      costQty: serializer.fromJson<int>(json['cost_qty']),
+      active: serializer.fromJson<bool>(json['active']),
+      updatedAt: serializer.fromJson<DateTime>(json['updated_at']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'client_id': serializer.toJson<String>(clientId),
+      'item_id': serializer.toJson<String?>(itemId),
+      'name': serializer.toJson<String>(name),
+      'name_hi': serializer.toJson<String>(nameHi),
+      'unit': serializer.toJson<String>(unit),
+      'low_level': serializer.toJson<int>(lowLevel),
+      'stop_at_zero': serializer.toJson<bool>(stopAtZero),
+      'cost_paise': serializer.toJson<int>(costPaise),
+      'cost_qty': serializer.toJson<int>(costQty),
+      'active': serializer.toJson<bool>(active),
+      'updated_at': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  StockItem copyWith({
+    String? id,
+    String? clientId,
+    Value<String?> itemId = const Value.absent(),
+    String? name,
+    String? nameHi,
+    String? unit,
+    int? lowLevel,
+    bool? stopAtZero,
+    int? costPaise,
+    int? costQty,
+    bool? active,
+    DateTime? updatedAt,
+  }) => StockItem(
+    id: id ?? this.id,
+    clientId: clientId ?? this.clientId,
+    itemId: itemId.present ? itemId.value : this.itemId,
+    name: name ?? this.name,
+    nameHi: nameHi ?? this.nameHi,
+    unit: unit ?? this.unit,
+    lowLevel: lowLevel ?? this.lowLevel,
+    stopAtZero: stopAtZero ?? this.stopAtZero,
+    costPaise: costPaise ?? this.costPaise,
+    costQty: costQty ?? this.costQty,
+    active: active ?? this.active,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  StockItem copyWithCompanion(StockItemsCompanion data) {
+    return StockItem(
+      id: data.id.present ? data.id.value : this.id,
+      clientId: data.clientId.present ? data.clientId.value : this.clientId,
+      itemId: data.itemId.present ? data.itemId.value : this.itemId,
+      name: data.name.present ? data.name.value : this.name,
+      nameHi: data.nameHi.present ? data.nameHi.value : this.nameHi,
+      unit: data.unit.present ? data.unit.value : this.unit,
+      lowLevel: data.lowLevel.present ? data.lowLevel.value : this.lowLevel,
+      stopAtZero: data.stopAtZero.present
+          ? data.stopAtZero.value
+          : this.stopAtZero,
+      costPaise: data.costPaise.present ? data.costPaise.value : this.costPaise,
+      costQty: data.costQty.present ? data.costQty.value : this.costQty,
+      active: data.active.present ? data.active.value : this.active,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StockItem(')
+          ..write('id: $id, ')
+          ..write('clientId: $clientId, ')
+          ..write('itemId: $itemId, ')
+          ..write('name: $name, ')
+          ..write('nameHi: $nameHi, ')
+          ..write('unit: $unit, ')
+          ..write('lowLevel: $lowLevel, ')
+          ..write('stopAtZero: $stopAtZero, ')
+          ..write('costPaise: $costPaise, ')
+          ..write('costQty: $costQty, ')
+          ..write('active: $active, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    clientId,
+    itemId,
+    name,
+    nameHi,
+    unit,
+    lowLevel,
+    stopAtZero,
+    costPaise,
+    costQty,
+    active,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StockItem &&
+          other.id == this.id &&
+          other.clientId == this.clientId &&
+          other.itemId == this.itemId &&
+          other.name == this.name &&
+          other.nameHi == this.nameHi &&
+          other.unit == this.unit &&
+          other.lowLevel == this.lowLevel &&
+          other.stopAtZero == this.stopAtZero &&
+          other.costPaise == this.costPaise &&
+          other.costQty == this.costQty &&
+          other.active == this.active &&
+          other.updatedAt == this.updatedAt);
+}
+
+class StockItemsCompanion extends UpdateCompanion<StockItem> {
+  final Value<String> id;
+  final Value<String> clientId;
+  final Value<String?> itemId;
+  final Value<String> name;
+  final Value<String> nameHi;
+  final Value<String> unit;
+  final Value<int> lowLevel;
+  final Value<bool> stopAtZero;
+  final Value<int> costPaise;
+  final Value<int> costQty;
+  final Value<bool> active;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const StockItemsCompanion({
+    this.id = const Value.absent(),
+    this.clientId = const Value.absent(),
+    this.itemId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.nameHi = const Value.absent(),
+    this.unit = const Value.absent(),
+    this.lowLevel = const Value.absent(),
+    this.stopAtZero = const Value.absent(),
+    this.costPaise = const Value.absent(),
+    this.costQty = const Value.absent(),
+    this.active = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  StockItemsCompanion.insert({
+    required String id,
+    required String clientId,
+    this.itemId = const Value.absent(),
+    required String name,
+    this.nameHi = const Value.absent(),
+    required String unit,
+    this.lowLevel = const Value.absent(),
+    this.stopAtZero = const Value.absent(),
+    this.costPaise = const Value.absent(),
+    this.costQty = const Value.absent(),
+    this.active = const Value.absent(),
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       clientId = Value(clientId),
+       name = Value(name),
+       unit = Value(unit),
+       updatedAt = Value(updatedAt);
+  static Insertable<StockItem> custom({
+    Expression<String>? id,
+    Expression<String>? clientId,
+    Expression<String>? itemId,
+    Expression<String>? name,
+    Expression<String>? nameHi,
+    Expression<String>? unit,
+    Expression<int>? lowLevel,
+    Expression<bool>? stopAtZero,
+    Expression<int>? costPaise,
+    Expression<int>? costQty,
+    Expression<bool>? active,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (clientId != null) 'client_id': clientId,
+      if (itemId != null) 'item_id': itemId,
+      if (name != null) 'name': name,
+      if (nameHi != null) 'name_hi': nameHi,
+      if (unit != null) 'unit': unit,
+      if (lowLevel != null) 'low_level': lowLevel,
+      if (stopAtZero != null) 'stop_at_zero': stopAtZero,
+      if (costPaise != null) 'cost_paise': costPaise,
+      if (costQty != null) 'cost_qty': costQty,
+      if (active != null) 'active': active,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  StockItemsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? clientId,
+    Value<String?>? itemId,
+    Value<String>? name,
+    Value<String>? nameHi,
+    Value<String>? unit,
+    Value<int>? lowLevel,
+    Value<bool>? stopAtZero,
+    Value<int>? costPaise,
+    Value<int>? costQty,
+    Value<bool>? active,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return StockItemsCompanion(
+      id: id ?? this.id,
+      clientId: clientId ?? this.clientId,
+      itemId: itemId ?? this.itemId,
+      name: name ?? this.name,
+      nameHi: nameHi ?? this.nameHi,
+      unit: unit ?? this.unit,
+      lowLevel: lowLevel ?? this.lowLevel,
+      stopAtZero: stopAtZero ?? this.stopAtZero,
+      costPaise: costPaise ?? this.costPaise,
+      costQty: costQty ?? this.costQty,
+      active: active ?? this.active,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (clientId.present) {
+      map['client_id'] = Variable<String>(clientId.value);
+    }
+    if (itemId.present) {
+      map['item_id'] = Variable<String>(itemId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (nameHi.present) {
+      map['name_hi'] = Variable<String>(nameHi.value);
+    }
+    if (unit.present) {
+      map['unit'] = Variable<String>(unit.value);
+    }
+    if (lowLevel.present) {
+      map['low_level'] = Variable<int>(lowLevel.value);
+    }
+    if (stopAtZero.present) {
+      map['stop_at_zero'] = Variable<bool>(stopAtZero.value);
+    }
+    if (costPaise.present) {
+      map['cost_paise'] = Variable<int>(costPaise.value);
+    }
+    if (costQty.present) {
+      map['cost_qty'] = Variable<int>(costQty.value);
+    }
+    if (active.present) {
+      map['active'] = Variable<bool>(active.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StockItemsCompanion(')
+          ..write('id: $id, ')
+          ..write('clientId: $clientId, ')
+          ..write('itemId: $itemId, ')
+          ..write('name: $name, ')
+          ..write('nameHi: $nameHi, ')
+          ..write('unit: $unit, ')
+          ..write('lowLevel: $lowLevel, ')
+          ..write('stopAtZero: $stopAtZero, ')
+          ..write('costPaise: $costPaise, ')
+          ..write('costQty: $costQty, ')
+          ..write('active: $active, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $RecipeLinesTable extends RecipeLines
+    with TableInfo<$RecipeLinesTable, RecipeLine> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RecipeLinesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _clientIdMeta = const VerificationMeta(
+    'clientId',
+  );
+  @override
+  late final GeneratedColumn<String> clientId = GeneratedColumn<String>(
+    'client_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _itemIdMeta = const VerificationMeta('itemId');
+  @override
+  late final GeneratedColumn<String> itemId = GeneratedColumn<String>(
+    'item_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _stockItemIdMeta = const VerificationMeta(
+    'stockItemId',
+  );
+  @override
+  late final GeneratedColumn<String> stockItemId = GeneratedColumn<String>(
+    'stock_item_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _qtyMeta = const VerificationMeta('qty');
+  @override
+  late final GeneratedColumn<int> qty = GeneratedColumn<int>(
+    'qty',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _activeMeta = const VerificationMeta('active');
+  @override
+  late final GeneratedColumn<bool> active = GeneratedColumn<bool>(
+    'active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("active" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    clientId,
+    itemId,
+    stockItemId,
+    qty,
+    active,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'recipe_lines';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<RecipeLine> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('client_id')) {
+      context.handle(
+        _clientIdMeta,
+        clientId.isAcceptableOrUnknown(data['client_id']!, _clientIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_clientIdMeta);
+    }
+    if (data.containsKey('item_id')) {
+      context.handle(
+        _itemIdMeta,
+        itemId.isAcceptableOrUnknown(data['item_id']!, _itemIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_itemIdMeta);
+    }
+    if (data.containsKey('stock_item_id')) {
+      context.handle(
+        _stockItemIdMeta,
+        stockItemId.isAcceptableOrUnknown(
+          data['stock_item_id']!,
+          _stockItemIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_stockItemIdMeta);
+    }
+    if (data.containsKey('qty')) {
+      context.handle(
+        _qtyMeta,
+        qty.isAcceptableOrUnknown(data['qty']!, _qtyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_qtyMeta);
+    }
+    if (data.containsKey('active')) {
+      context.handle(
+        _activeMeta,
+        active.isAcceptableOrUnknown(data['active']!, _activeMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  RecipeLine map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RecipeLine(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      clientId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}client_id'],
+      )!,
+      itemId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}item_id'],
+      )!,
+      stockItemId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}stock_item_id'],
+      )!,
+      qty: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}qty'],
+      )!,
+      active: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}active'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $RecipeLinesTable createAlias(String alias) {
+    return $RecipeLinesTable(attachedDatabase, alias);
+  }
+}
+
+class RecipeLine extends DataClass implements Insertable<RecipeLine> {
+  final String id;
+  final String clientId;
+  final String itemId;
+  final String stockItemId;
+  final int qty;
+  final bool active;
+  final DateTime updatedAt;
+  const RecipeLine({
+    required this.id,
+    required this.clientId,
+    required this.itemId,
+    required this.stockItemId,
+    required this.qty,
+    required this.active,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['client_id'] = Variable<String>(clientId);
+    map['item_id'] = Variable<String>(itemId);
+    map['stock_item_id'] = Variable<String>(stockItemId);
+    map['qty'] = Variable<int>(qty);
+    map['active'] = Variable<bool>(active);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  RecipeLinesCompanion toCompanion(bool nullToAbsent) {
+    return RecipeLinesCompanion(
+      id: Value(id),
+      clientId: Value(clientId),
+      itemId: Value(itemId),
+      stockItemId: Value(stockItemId),
+      qty: Value(qty),
+      active: Value(active),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory RecipeLine.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return RecipeLine(
+      id: serializer.fromJson<String>(json['id']),
+      clientId: serializer.fromJson<String>(json['client_id']),
+      itemId: serializer.fromJson<String>(json['item_id']),
+      stockItemId: serializer.fromJson<String>(json['stock_item_id']),
+      qty: serializer.fromJson<int>(json['qty']),
+      active: serializer.fromJson<bool>(json['active']),
+      updatedAt: serializer.fromJson<DateTime>(json['updated_at']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'client_id': serializer.toJson<String>(clientId),
+      'item_id': serializer.toJson<String>(itemId),
+      'stock_item_id': serializer.toJson<String>(stockItemId),
+      'qty': serializer.toJson<int>(qty),
+      'active': serializer.toJson<bool>(active),
+      'updated_at': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  RecipeLine copyWith({
+    String? id,
+    String? clientId,
+    String? itemId,
+    String? stockItemId,
+    int? qty,
+    bool? active,
+    DateTime? updatedAt,
+  }) => RecipeLine(
+    id: id ?? this.id,
+    clientId: clientId ?? this.clientId,
+    itemId: itemId ?? this.itemId,
+    stockItemId: stockItemId ?? this.stockItemId,
+    qty: qty ?? this.qty,
+    active: active ?? this.active,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  RecipeLine copyWithCompanion(RecipeLinesCompanion data) {
+    return RecipeLine(
+      id: data.id.present ? data.id.value : this.id,
+      clientId: data.clientId.present ? data.clientId.value : this.clientId,
+      itemId: data.itemId.present ? data.itemId.value : this.itemId,
+      stockItemId: data.stockItemId.present
+          ? data.stockItemId.value
+          : this.stockItemId,
+      qty: data.qty.present ? data.qty.value : this.qty,
+      active: data.active.present ? data.active.value : this.active,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RecipeLine(')
+          ..write('id: $id, ')
+          ..write('clientId: $clientId, ')
+          ..write('itemId: $itemId, ')
+          ..write('stockItemId: $stockItemId, ')
+          ..write('qty: $qty, ')
+          ..write('active: $active, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, clientId, itemId, stockItemId, qty, active, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RecipeLine &&
+          other.id == this.id &&
+          other.clientId == this.clientId &&
+          other.itemId == this.itemId &&
+          other.stockItemId == this.stockItemId &&
+          other.qty == this.qty &&
+          other.active == this.active &&
+          other.updatedAt == this.updatedAt);
+}
+
+class RecipeLinesCompanion extends UpdateCompanion<RecipeLine> {
+  final Value<String> id;
+  final Value<String> clientId;
+  final Value<String> itemId;
+  final Value<String> stockItemId;
+  final Value<int> qty;
+  final Value<bool> active;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const RecipeLinesCompanion({
+    this.id = const Value.absent(),
+    this.clientId = const Value.absent(),
+    this.itemId = const Value.absent(),
+    this.stockItemId = const Value.absent(),
+    this.qty = const Value.absent(),
+    this.active = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  RecipeLinesCompanion.insert({
+    required String id,
+    required String clientId,
+    required String itemId,
+    required String stockItemId,
+    required int qty,
+    this.active = const Value.absent(),
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       clientId = Value(clientId),
+       itemId = Value(itemId),
+       stockItemId = Value(stockItemId),
+       qty = Value(qty),
+       updatedAt = Value(updatedAt);
+  static Insertable<RecipeLine> custom({
+    Expression<String>? id,
+    Expression<String>? clientId,
+    Expression<String>? itemId,
+    Expression<String>? stockItemId,
+    Expression<int>? qty,
+    Expression<bool>? active,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (clientId != null) 'client_id': clientId,
+      if (itemId != null) 'item_id': itemId,
+      if (stockItemId != null) 'stock_item_id': stockItemId,
+      if (qty != null) 'qty': qty,
+      if (active != null) 'active': active,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  RecipeLinesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? clientId,
+    Value<String>? itemId,
+    Value<String>? stockItemId,
+    Value<int>? qty,
+    Value<bool>? active,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return RecipeLinesCompanion(
+      id: id ?? this.id,
+      clientId: clientId ?? this.clientId,
+      itemId: itemId ?? this.itemId,
+      stockItemId: stockItemId ?? this.stockItemId,
+      qty: qty ?? this.qty,
+      active: active ?? this.active,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (clientId.present) {
+      map['client_id'] = Variable<String>(clientId.value);
+    }
+    if (itemId.present) {
+      map['item_id'] = Variable<String>(itemId.value);
+    }
+    if (stockItemId.present) {
+      map['stock_item_id'] = Variable<String>(stockItemId.value);
+    }
+    if (qty.present) {
+      map['qty'] = Variable<int>(qty.value);
+    }
+    if (active.present) {
+      map['active'] = Variable<bool>(active.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RecipeLinesCompanion(')
+          ..write('id: $id, ')
+          ..write('clientId: $clientId, ')
+          ..write('itemId: $itemId, ')
+          ..write('stockItemId: $stockItemId, ')
+          ..write('qty: $qty, ')
+          ..write('active: $active, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $StockMovesTable extends StockMoves
+    with TableInfo<$StockMovesTable, StockMove> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StockMovesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _clientIdMeta = const VerificationMeta(
+    'clientId',
+  );
+  @override
+  late final GeneratedColumn<String> clientId = GeneratedColumn<String>(
+    'client_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _outletIdMeta = const VerificationMeta(
+    'outletId',
+  );
+  @override
+  late final GeneratedColumn<String> outletId = GeneratedColumn<String>(
+    'outlet_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
+  @override
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+    'device_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _stockItemIdMeta = const VerificationMeta(
+    'stockItemId',
+  );
+  @override
+  late final GeneratedColumn<String> stockItemId = GeneratedColumn<String>(
+    'stock_item_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _qtyMeta = const VerificationMeta('qty');
+  @override
+  late final GeneratedColumn<int> qty = GeneratedColumn<int>(
+    'qty',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _costPaiseMeta = const VerificationMeta(
+    'costPaise',
+  );
+  @override
+  late final GeneratedColumn<int> costPaise = GeneratedColumn<int>(
+    'cost_paise',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _refIdMeta = const VerificationMeta('refId');
+  @override
+  late final GeneratedColumn<String> refId = GeneratedColumn<String>(
+    'ref_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _createdByMeta = const VerificationMeta(
+    'createdBy',
+  );
+  @override
+  late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
+    'created_by',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    clientId,
+    outletId,
+    deviceId,
+    stockItemId,
+    kind,
+    qty,
+    costPaise,
+    refId,
+    note,
+    createdBy,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'stock_moves';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<StockMove> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('client_id')) {
+      context.handle(
+        _clientIdMeta,
+        clientId.isAcceptableOrUnknown(data['client_id']!, _clientIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_clientIdMeta);
+    }
+    if (data.containsKey('outlet_id')) {
+      context.handle(
+        _outletIdMeta,
+        outletId.isAcceptableOrUnknown(data['outlet_id']!, _outletIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_outletIdMeta);
+    }
+    if (data.containsKey('device_id')) {
+      context.handle(
+        _deviceIdMeta,
+        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_deviceIdMeta);
+    }
+    if (data.containsKey('stock_item_id')) {
+      context.handle(
+        _stockItemIdMeta,
+        stockItemId.isAcceptableOrUnknown(
+          data['stock_item_id']!,
+          _stockItemIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_stockItemIdMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('qty')) {
+      context.handle(
+        _qtyMeta,
+        qty.isAcceptableOrUnknown(data['qty']!, _qtyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_qtyMeta);
+    }
+    if (data.containsKey('cost_paise')) {
+      context.handle(
+        _costPaiseMeta,
+        costPaise.isAcceptableOrUnknown(data['cost_paise']!, _costPaiseMeta),
+      );
+    }
+    if (data.containsKey('ref_id')) {
+      context.handle(
+        _refIdMeta,
+        refId.isAcceptableOrUnknown(data['ref_id']!, _refIdMeta),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('created_by')) {
+      context.handle(
+        _createdByMeta,
+        createdBy.isAcceptableOrUnknown(data['created_by']!, _createdByMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  StockMove map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StockMove(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      clientId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}client_id'],
+      )!,
+      outletId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}outlet_id'],
+      )!,
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      )!,
+      stockItemId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}stock_item_id'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      qty: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}qty'],
+      )!,
+      costPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}cost_paise'],
+      ),
+      refId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ref_id'],
+      ),
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      )!,
+      createdBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_by'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $StockMovesTable createAlias(String alias) {
+    return $StockMovesTable(attachedDatabase, alias);
+  }
+}
+
+class StockMove extends DataClass implements Insertable<StockMove> {
+  final String id;
+  final String clientId;
+  final String outletId;
+  final String deviceId;
+  final String stockItemId;
+  final String kind;
+  final int qty;
+  final int? costPaise;
+  final String? refId;
+  final String note;
+  final String? createdBy;
+  final DateTime createdAt;
+  const StockMove({
+    required this.id,
+    required this.clientId,
+    required this.outletId,
+    required this.deviceId,
+    required this.stockItemId,
+    required this.kind,
+    required this.qty,
+    this.costPaise,
+    this.refId,
+    required this.note,
+    this.createdBy,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['client_id'] = Variable<String>(clientId);
+    map['outlet_id'] = Variable<String>(outletId);
+    map['device_id'] = Variable<String>(deviceId);
+    map['stock_item_id'] = Variable<String>(stockItemId);
+    map['kind'] = Variable<String>(kind);
+    map['qty'] = Variable<int>(qty);
+    if (!nullToAbsent || costPaise != null) {
+      map['cost_paise'] = Variable<int>(costPaise);
+    }
+    if (!nullToAbsent || refId != null) {
+      map['ref_id'] = Variable<String>(refId);
+    }
+    map['note'] = Variable<String>(note);
+    if (!nullToAbsent || createdBy != null) {
+      map['created_by'] = Variable<String>(createdBy);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  StockMovesCompanion toCompanion(bool nullToAbsent) {
+    return StockMovesCompanion(
+      id: Value(id),
+      clientId: Value(clientId),
+      outletId: Value(outletId),
+      deviceId: Value(deviceId),
+      stockItemId: Value(stockItemId),
+      kind: Value(kind),
+      qty: Value(qty),
+      costPaise: costPaise == null && nullToAbsent
+          ? const Value.absent()
+          : Value(costPaise),
+      refId: refId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(refId),
+      note: Value(note),
+      createdBy: createdBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(createdBy),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory StockMove.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StockMove(
+      id: serializer.fromJson<String>(json['id']),
+      clientId: serializer.fromJson<String>(json['client_id']),
+      outletId: serializer.fromJson<String>(json['outlet_id']),
+      deviceId: serializer.fromJson<String>(json['device_id']),
+      stockItemId: serializer.fromJson<String>(json['stock_item_id']),
+      kind: serializer.fromJson<String>(json['kind']),
+      qty: serializer.fromJson<int>(json['qty']),
+      costPaise: serializer.fromJson<int?>(json['cost_paise']),
+      refId: serializer.fromJson<String?>(json['ref_id']),
+      note: serializer.fromJson<String>(json['note']),
+      createdBy: serializer.fromJson<String?>(json['created_by']),
+      createdAt: serializer.fromJson<DateTime>(json['created_at']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'client_id': serializer.toJson<String>(clientId),
+      'outlet_id': serializer.toJson<String>(outletId),
+      'device_id': serializer.toJson<String>(deviceId),
+      'stock_item_id': serializer.toJson<String>(stockItemId),
+      'kind': serializer.toJson<String>(kind),
+      'qty': serializer.toJson<int>(qty),
+      'cost_paise': serializer.toJson<int?>(costPaise),
+      'ref_id': serializer.toJson<String?>(refId),
+      'note': serializer.toJson<String>(note),
+      'created_by': serializer.toJson<String?>(createdBy),
+      'created_at': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  StockMove copyWith({
+    String? id,
+    String? clientId,
+    String? outletId,
+    String? deviceId,
+    String? stockItemId,
+    String? kind,
+    int? qty,
+    Value<int?> costPaise = const Value.absent(),
+    Value<String?> refId = const Value.absent(),
+    String? note,
+    Value<String?> createdBy = const Value.absent(),
+    DateTime? createdAt,
+  }) => StockMove(
+    id: id ?? this.id,
+    clientId: clientId ?? this.clientId,
+    outletId: outletId ?? this.outletId,
+    deviceId: deviceId ?? this.deviceId,
+    stockItemId: stockItemId ?? this.stockItemId,
+    kind: kind ?? this.kind,
+    qty: qty ?? this.qty,
+    costPaise: costPaise.present ? costPaise.value : this.costPaise,
+    refId: refId.present ? refId.value : this.refId,
+    note: note ?? this.note,
+    createdBy: createdBy.present ? createdBy.value : this.createdBy,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  StockMove copyWithCompanion(StockMovesCompanion data) {
+    return StockMove(
+      id: data.id.present ? data.id.value : this.id,
+      clientId: data.clientId.present ? data.clientId.value : this.clientId,
+      outletId: data.outletId.present ? data.outletId.value : this.outletId,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      stockItemId: data.stockItemId.present
+          ? data.stockItemId.value
+          : this.stockItemId,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      qty: data.qty.present ? data.qty.value : this.qty,
+      costPaise: data.costPaise.present ? data.costPaise.value : this.costPaise,
+      refId: data.refId.present ? data.refId.value : this.refId,
+      note: data.note.present ? data.note.value : this.note,
+      createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StockMove(')
+          ..write('id: $id, ')
+          ..write('clientId: $clientId, ')
+          ..write('outletId: $outletId, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('stockItemId: $stockItemId, ')
+          ..write('kind: $kind, ')
+          ..write('qty: $qty, ')
+          ..write('costPaise: $costPaise, ')
+          ..write('refId: $refId, ')
+          ..write('note: $note, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    clientId,
+    outletId,
+    deviceId,
+    stockItemId,
+    kind,
+    qty,
+    costPaise,
+    refId,
+    note,
+    createdBy,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StockMove &&
+          other.id == this.id &&
+          other.clientId == this.clientId &&
+          other.outletId == this.outletId &&
+          other.deviceId == this.deviceId &&
+          other.stockItemId == this.stockItemId &&
+          other.kind == this.kind &&
+          other.qty == this.qty &&
+          other.costPaise == this.costPaise &&
+          other.refId == this.refId &&
+          other.note == this.note &&
+          other.createdBy == this.createdBy &&
+          other.createdAt == this.createdAt);
+}
+
+class StockMovesCompanion extends UpdateCompanion<StockMove> {
+  final Value<String> id;
+  final Value<String> clientId;
+  final Value<String> outletId;
+  final Value<String> deviceId;
+  final Value<String> stockItemId;
+  final Value<String> kind;
+  final Value<int> qty;
+  final Value<int?> costPaise;
+  final Value<String?> refId;
+  final Value<String> note;
+  final Value<String?> createdBy;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const StockMovesCompanion({
+    this.id = const Value.absent(),
+    this.clientId = const Value.absent(),
+    this.outletId = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.stockItemId = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.qty = const Value.absent(),
+    this.costPaise = const Value.absent(),
+    this.refId = const Value.absent(),
+    this.note = const Value.absent(),
+    this.createdBy = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  StockMovesCompanion.insert({
+    required String id,
+    required String clientId,
+    required String outletId,
+    required String deviceId,
+    required String stockItemId,
+    required String kind,
+    required int qty,
+    this.costPaise = const Value.absent(),
+    this.refId = const Value.absent(),
+    this.note = const Value.absent(),
+    this.createdBy = const Value.absent(),
+    required DateTime createdAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       clientId = Value(clientId),
+       outletId = Value(outletId),
+       deviceId = Value(deviceId),
+       stockItemId = Value(stockItemId),
+       kind = Value(kind),
+       qty = Value(qty),
+       createdAt = Value(createdAt);
+  static Insertable<StockMove> custom({
+    Expression<String>? id,
+    Expression<String>? clientId,
+    Expression<String>? outletId,
+    Expression<String>? deviceId,
+    Expression<String>? stockItemId,
+    Expression<String>? kind,
+    Expression<int>? qty,
+    Expression<int>? costPaise,
+    Expression<String>? refId,
+    Expression<String>? note,
+    Expression<String>? createdBy,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (clientId != null) 'client_id': clientId,
+      if (outletId != null) 'outlet_id': outletId,
+      if (deviceId != null) 'device_id': deviceId,
+      if (stockItemId != null) 'stock_item_id': stockItemId,
+      if (kind != null) 'kind': kind,
+      if (qty != null) 'qty': qty,
+      if (costPaise != null) 'cost_paise': costPaise,
+      if (refId != null) 'ref_id': refId,
+      if (note != null) 'note': note,
+      if (createdBy != null) 'created_by': createdBy,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  StockMovesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? clientId,
+    Value<String>? outletId,
+    Value<String>? deviceId,
+    Value<String>? stockItemId,
+    Value<String>? kind,
+    Value<int>? qty,
+    Value<int?>? costPaise,
+    Value<String?>? refId,
+    Value<String>? note,
+    Value<String?>? createdBy,
+    Value<DateTime>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return StockMovesCompanion(
+      id: id ?? this.id,
+      clientId: clientId ?? this.clientId,
+      outletId: outletId ?? this.outletId,
+      deviceId: deviceId ?? this.deviceId,
+      stockItemId: stockItemId ?? this.stockItemId,
+      kind: kind ?? this.kind,
+      qty: qty ?? this.qty,
+      costPaise: costPaise ?? this.costPaise,
+      refId: refId ?? this.refId,
+      note: note ?? this.note,
+      createdBy: createdBy ?? this.createdBy,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (clientId.present) {
+      map['client_id'] = Variable<String>(clientId.value);
+    }
+    if (outletId.present) {
+      map['outlet_id'] = Variable<String>(outletId.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (stockItemId.present) {
+      map['stock_item_id'] = Variable<String>(stockItemId.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (qty.present) {
+      map['qty'] = Variable<int>(qty.value);
+    }
+    if (costPaise.present) {
+      map['cost_paise'] = Variable<int>(costPaise.value);
+    }
+    if (refId.present) {
+      map['ref_id'] = Variable<String>(refId.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (createdBy.present) {
+      map['created_by'] = Variable<String>(createdBy.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StockMovesCompanion(')
+          ..write('id: $id, ')
+          ..write('clientId: $clientId, ')
+          ..write('outletId: $outletId, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('stockItemId: $stockItemId, ')
+          ..write('kind: $kind, ')
+          ..write('qty: $qty, ')
+          ..write('costPaise: $costPaise, ')
+          ..write('refId: $refId, ')
+          ..write('note: $note, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $StockLevelsTable extends StockLevels
+    with TableInfo<$StockLevelsTable, StockLevel> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StockLevelsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _outletIdMeta = const VerificationMeta(
+    'outletId',
+  );
+  @override
+  late final GeneratedColumn<String> outletId = GeneratedColumn<String>(
+    'outlet_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _stockItemIdMeta = const VerificationMeta(
+    'stockItemId',
+  );
+  @override
+  late final GeneratedColumn<String> stockItemId = GeneratedColumn<String>(
+    'stock_item_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _qtyMeta = const VerificationMeta('qty');
+  @override
+  late final GeneratedColumn<int> qty = GeneratedColumn<int>(
+    'qty',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [outletId, stockItemId, qty, updatedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'stock_levels';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<StockLevel> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('outlet_id')) {
+      context.handle(
+        _outletIdMeta,
+        outletId.isAcceptableOrUnknown(data['outlet_id']!, _outletIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_outletIdMeta);
+    }
+    if (data.containsKey('stock_item_id')) {
+      context.handle(
+        _stockItemIdMeta,
+        stockItemId.isAcceptableOrUnknown(
+          data['stock_item_id']!,
+          _stockItemIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_stockItemIdMeta);
+    }
+    if (data.containsKey('qty')) {
+      context.handle(
+        _qtyMeta,
+        qty.isAcceptableOrUnknown(data['qty']!, _qtyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_qtyMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {outletId, stockItemId};
+  @override
+  StockLevel map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StockLevel(
+      outletId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}outlet_id'],
+      )!,
+      stockItemId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}stock_item_id'],
+      )!,
+      qty: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}qty'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $StockLevelsTable createAlias(String alias) {
+    return $StockLevelsTable(attachedDatabase, alias);
+  }
+}
+
+class StockLevel extends DataClass implements Insertable<StockLevel> {
+  final String outletId;
+  final String stockItemId;
+  final int qty;
+  final DateTime updatedAt;
+  const StockLevel({
+    required this.outletId,
+    required this.stockItemId,
+    required this.qty,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['outlet_id'] = Variable<String>(outletId);
+    map['stock_item_id'] = Variable<String>(stockItemId);
+    map['qty'] = Variable<int>(qty);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  StockLevelsCompanion toCompanion(bool nullToAbsent) {
+    return StockLevelsCompanion(
+      outletId: Value(outletId),
+      stockItemId: Value(stockItemId),
+      qty: Value(qty),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory StockLevel.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StockLevel(
+      outletId: serializer.fromJson<String>(json['outlet_id']),
+      stockItemId: serializer.fromJson<String>(json['stock_item_id']),
+      qty: serializer.fromJson<int>(json['qty']),
+      updatedAt: serializer.fromJson<DateTime>(json['updated_at']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'outlet_id': serializer.toJson<String>(outletId),
+      'stock_item_id': serializer.toJson<String>(stockItemId),
+      'qty': serializer.toJson<int>(qty),
+      'updated_at': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  StockLevel copyWith({
+    String? outletId,
+    String? stockItemId,
+    int? qty,
+    DateTime? updatedAt,
+  }) => StockLevel(
+    outletId: outletId ?? this.outletId,
+    stockItemId: stockItemId ?? this.stockItemId,
+    qty: qty ?? this.qty,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  StockLevel copyWithCompanion(StockLevelsCompanion data) {
+    return StockLevel(
+      outletId: data.outletId.present ? data.outletId.value : this.outletId,
+      stockItemId: data.stockItemId.present
+          ? data.stockItemId.value
+          : this.stockItemId,
+      qty: data.qty.present ? data.qty.value : this.qty,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StockLevel(')
+          ..write('outletId: $outletId, ')
+          ..write('stockItemId: $stockItemId, ')
+          ..write('qty: $qty, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(outletId, stockItemId, qty, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StockLevel &&
+          other.outletId == this.outletId &&
+          other.stockItemId == this.stockItemId &&
+          other.qty == this.qty &&
+          other.updatedAt == this.updatedAt);
+}
+
+class StockLevelsCompanion extends UpdateCompanion<StockLevel> {
+  final Value<String> outletId;
+  final Value<String> stockItemId;
+  final Value<int> qty;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const StockLevelsCompanion({
+    this.outletId = const Value.absent(),
+    this.stockItemId = const Value.absent(),
+    this.qty = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  StockLevelsCompanion.insert({
+    required String outletId,
+    required String stockItemId,
+    required int qty,
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : outletId = Value(outletId),
+       stockItemId = Value(stockItemId),
+       qty = Value(qty),
+       updatedAt = Value(updatedAt);
+  static Insertable<StockLevel> custom({
+    Expression<String>? outletId,
+    Expression<String>? stockItemId,
+    Expression<int>? qty,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (outletId != null) 'outlet_id': outletId,
+      if (stockItemId != null) 'stock_item_id': stockItemId,
+      if (qty != null) 'qty': qty,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  StockLevelsCompanion copyWith({
+    Value<String>? outletId,
+    Value<String>? stockItemId,
+    Value<int>? qty,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return StockLevelsCompanion(
+      outletId: outletId ?? this.outletId,
+      stockItemId: stockItemId ?? this.stockItemId,
+      qty: qty ?? this.qty,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (outletId.present) {
+      map['outlet_id'] = Variable<String>(outletId.value);
+    }
+    if (stockItemId.present) {
+      map['stock_item_id'] = Variable<String>(stockItemId.value);
+    }
+    if (qty.present) {
+      map['qty'] = Variable<int>(qty.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StockLevelsCompanion(')
+          ..write('outletId: $outletId, ')
+          ..write('stockItemId: $stockItemId, ')
+          ..write('qty: $qty, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $SyncOutboxTable extends SyncOutbox
     with TableInfo<$SyncOutboxTable, OutboxEntry> {
   @override
@@ -11607,6 +13780,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $BillNumberBlocksTable billNumberBlocks = $BillNumberBlocksTable(
     this,
   );
+  late final $StockItemsTable stockItems = $StockItemsTable(this);
+  late final $RecipeLinesTable recipeLines = $RecipeLinesTable(this);
+  late final $StockMovesTable stockMoves = $StockMovesTable(this);
+  late final $StockLevelsTable stockLevels = $StockLevelsTable(this);
   late final $SyncOutboxTable syncOutbox = $SyncOutboxTable(this);
   late final $SettingsTable settings = $SettingsTable(this);
   @override
@@ -11632,6 +13809,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     voids,
     auditLog,
     billNumberBlocks,
+    stockItems,
+    recipeLines,
+    stockMoves,
+    stockLevels,
     syncOutbox,
     settings,
   ];
@@ -18411,6 +20592,1093 @@ typedef $$BillNumberBlocksTableProcessedTableManager =
       BillBlock,
       PrefetchHooks Function()
     >;
+typedef $$StockItemsTableCreateCompanionBuilder =
+    StockItemsCompanion Function({
+      required String id,
+      required String clientId,
+      Value<String?> itemId,
+      required String name,
+      Value<String> nameHi,
+      required String unit,
+      Value<int> lowLevel,
+      Value<bool> stopAtZero,
+      Value<int> costPaise,
+      Value<int> costQty,
+      Value<bool> active,
+      required DateTime updatedAt,
+      Value<int> rowid,
+    });
+typedef $$StockItemsTableUpdateCompanionBuilder =
+    StockItemsCompanion Function({
+      Value<String> id,
+      Value<String> clientId,
+      Value<String?> itemId,
+      Value<String> name,
+      Value<String> nameHi,
+      Value<String> unit,
+      Value<int> lowLevel,
+      Value<bool> stopAtZero,
+      Value<int> costPaise,
+      Value<int> costQty,
+      Value<bool> active,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$StockItemsTableFilterComposer
+    extends Composer<_$AppDatabase, $StockItemsTable> {
+  $$StockItemsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get clientId => $composableBuilder(
+    column: $table.clientId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get itemId => $composableBuilder(
+    column: $table.itemId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nameHi => $composableBuilder(
+    column: $table.nameHi,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get unit => $composableBuilder(
+    column: $table.unit,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lowLevel => $composableBuilder(
+    column: $table.lowLevel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get stopAtZero => $composableBuilder(
+    column: $table.stopAtZero,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get costPaise => $composableBuilder(
+    column: $table.costPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get costQty => $composableBuilder(
+    column: $table.costQty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$StockItemsTableOrderingComposer
+    extends Composer<_$AppDatabase, $StockItemsTable> {
+  $$StockItemsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get clientId => $composableBuilder(
+    column: $table.clientId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get itemId => $composableBuilder(
+    column: $table.itemId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nameHi => $composableBuilder(
+    column: $table.nameHi,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get unit => $composableBuilder(
+    column: $table.unit,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lowLevel => $composableBuilder(
+    column: $table.lowLevel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get stopAtZero => $composableBuilder(
+    column: $table.stopAtZero,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get costPaise => $composableBuilder(
+    column: $table.costPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get costQty => $composableBuilder(
+    column: $table.costQty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$StockItemsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $StockItemsTable> {
+  $$StockItemsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get clientId =>
+      $composableBuilder(column: $table.clientId, builder: (column) => column);
+
+  GeneratedColumn<String> get itemId =>
+      $composableBuilder(column: $table.itemId, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get nameHi =>
+      $composableBuilder(column: $table.nameHi, builder: (column) => column);
+
+  GeneratedColumn<String> get unit =>
+      $composableBuilder(column: $table.unit, builder: (column) => column);
+
+  GeneratedColumn<int> get lowLevel =>
+      $composableBuilder(column: $table.lowLevel, builder: (column) => column);
+
+  GeneratedColumn<bool> get stopAtZero => $composableBuilder(
+    column: $table.stopAtZero,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get costPaise =>
+      $composableBuilder(column: $table.costPaise, builder: (column) => column);
+
+  GeneratedColumn<int> get costQty =>
+      $composableBuilder(column: $table.costQty, builder: (column) => column);
+
+  GeneratedColumn<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$StockItemsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $StockItemsTable,
+          StockItem,
+          $$StockItemsTableFilterComposer,
+          $$StockItemsTableOrderingComposer,
+          $$StockItemsTableAnnotationComposer,
+          $$StockItemsTableCreateCompanionBuilder,
+          $$StockItemsTableUpdateCompanionBuilder,
+          (
+            StockItem,
+            BaseReferences<_$AppDatabase, $StockItemsTable, StockItem>,
+          ),
+          StockItem,
+          PrefetchHooks Function()
+        > {
+  $$StockItemsTableTableManager(_$AppDatabase db, $StockItemsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StockItemsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$StockItemsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$StockItemsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> clientId = const Value.absent(),
+                Value<String?> itemId = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> nameHi = const Value.absent(),
+                Value<String> unit = const Value.absent(),
+                Value<int> lowLevel = const Value.absent(),
+                Value<bool> stopAtZero = const Value.absent(),
+                Value<int> costPaise = const Value.absent(),
+                Value<int> costQty = const Value.absent(),
+                Value<bool> active = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => StockItemsCompanion(
+                id: id,
+                clientId: clientId,
+                itemId: itemId,
+                name: name,
+                nameHi: nameHi,
+                unit: unit,
+                lowLevel: lowLevel,
+                stopAtZero: stopAtZero,
+                costPaise: costPaise,
+                costQty: costQty,
+                active: active,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String clientId,
+                Value<String?> itemId = const Value.absent(),
+                required String name,
+                Value<String> nameHi = const Value.absent(),
+                required String unit,
+                Value<int> lowLevel = const Value.absent(),
+                Value<bool> stopAtZero = const Value.absent(),
+                Value<int> costPaise = const Value.absent(),
+                Value<int> costQty = const Value.absent(),
+                Value<bool> active = const Value.absent(),
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => StockItemsCompanion.insert(
+                id: id,
+                clientId: clientId,
+                itemId: itemId,
+                name: name,
+                nameHi: nameHi,
+                unit: unit,
+                lowLevel: lowLevel,
+                stopAtZero: stopAtZero,
+                costPaise: costPaise,
+                costQty: costQty,
+                active: active,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$StockItemsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $StockItemsTable,
+      StockItem,
+      $$StockItemsTableFilterComposer,
+      $$StockItemsTableOrderingComposer,
+      $$StockItemsTableAnnotationComposer,
+      $$StockItemsTableCreateCompanionBuilder,
+      $$StockItemsTableUpdateCompanionBuilder,
+      (StockItem, BaseReferences<_$AppDatabase, $StockItemsTable, StockItem>),
+      StockItem,
+      PrefetchHooks Function()
+    >;
+typedef $$RecipeLinesTableCreateCompanionBuilder =
+    RecipeLinesCompanion Function({
+      required String id,
+      required String clientId,
+      required String itemId,
+      required String stockItemId,
+      required int qty,
+      Value<bool> active,
+      required DateTime updatedAt,
+      Value<int> rowid,
+    });
+typedef $$RecipeLinesTableUpdateCompanionBuilder =
+    RecipeLinesCompanion Function({
+      Value<String> id,
+      Value<String> clientId,
+      Value<String> itemId,
+      Value<String> stockItemId,
+      Value<int> qty,
+      Value<bool> active,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$RecipeLinesTableFilterComposer
+    extends Composer<_$AppDatabase, $RecipeLinesTable> {
+  $$RecipeLinesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get clientId => $composableBuilder(
+    column: $table.clientId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get itemId => $composableBuilder(
+    column: $table.itemId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get stockItemId => $composableBuilder(
+    column: $table.stockItemId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get qty => $composableBuilder(
+    column: $table.qty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$RecipeLinesTableOrderingComposer
+    extends Composer<_$AppDatabase, $RecipeLinesTable> {
+  $$RecipeLinesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get clientId => $composableBuilder(
+    column: $table.clientId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get itemId => $composableBuilder(
+    column: $table.itemId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get stockItemId => $composableBuilder(
+    column: $table.stockItemId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get qty => $composableBuilder(
+    column: $table.qty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$RecipeLinesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $RecipeLinesTable> {
+  $$RecipeLinesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get clientId =>
+      $composableBuilder(column: $table.clientId, builder: (column) => column);
+
+  GeneratedColumn<String> get itemId =>
+      $composableBuilder(column: $table.itemId, builder: (column) => column);
+
+  GeneratedColumn<String> get stockItemId => $composableBuilder(
+    column: $table.stockItemId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get qty =>
+      $composableBuilder(column: $table.qty, builder: (column) => column);
+
+  GeneratedColumn<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$RecipeLinesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $RecipeLinesTable,
+          RecipeLine,
+          $$RecipeLinesTableFilterComposer,
+          $$RecipeLinesTableOrderingComposer,
+          $$RecipeLinesTableAnnotationComposer,
+          $$RecipeLinesTableCreateCompanionBuilder,
+          $$RecipeLinesTableUpdateCompanionBuilder,
+          (
+            RecipeLine,
+            BaseReferences<_$AppDatabase, $RecipeLinesTable, RecipeLine>,
+          ),
+          RecipeLine,
+          PrefetchHooks Function()
+        > {
+  $$RecipeLinesTableTableManager(_$AppDatabase db, $RecipeLinesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$RecipeLinesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$RecipeLinesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$RecipeLinesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> clientId = const Value.absent(),
+                Value<String> itemId = const Value.absent(),
+                Value<String> stockItemId = const Value.absent(),
+                Value<int> qty = const Value.absent(),
+                Value<bool> active = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RecipeLinesCompanion(
+                id: id,
+                clientId: clientId,
+                itemId: itemId,
+                stockItemId: stockItemId,
+                qty: qty,
+                active: active,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String clientId,
+                required String itemId,
+                required String stockItemId,
+                required int qty,
+                Value<bool> active = const Value.absent(),
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => RecipeLinesCompanion.insert(
+                id: id,
+                clientId: clientId,
+                itemId: itemId,
+                stockItemId: stockItemId,
+                qty: qty,
+                active: active,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$RecipeLinesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $RecipeLinesTable,
+      RecipeLine,
+      $$RecipeLinesTableFilterComposer,
+      $$RecipeLinesTableOrderingComposer,
+      $$RecipeLinesTableAnnotationComposer,
+      $$RecipeLinesTableCreateCompanionBuilder,
+      $$RecipeLinesTableUpdateCompanionBuilder,
+      (
+        RecipeLine,
+        BaseReferences<_$AppDatabase, $RecipeLinesTable, RecipeLine>,
+      ),
+      RecipeLine,
+      PrefetchHooks Function()
+    >;
+typedef $$StockMovesTableCreateCompanionBuilder =
+    StockMovesCompanion Function({
+      required String id,
+      required String clientId,
+      required String outletId,
+      required String deviceId,
+      required String stockItemId,
+      required String kind,
+      required int qty,
+      Value<int?> costPaise,
+      Value<String?> refId,
+      Value<String> note,
+      Value<String?> createdBy,
+      required DateTime createdAt,
+      Value<int> rowid,
+    });
+typedef $$StockMovesTableUpdateCompanionBuilder =
+    StockMovesCompanion Function({
+      Value<String> id,
+      Value<String> clientId,
+      Value<String> outletId,
+      Value<String> deviceId,
+      Value<String> stockItemId,
+      Value<String> kind,
+      Value<int> qty,
+      Value<int?> costPaise,
+      Value<String?> refId,
+      Value<String> note,
+      Value<String?> createdBy,
+      Value<DateTime> createdAt,
+      Value<int> rowid,
+    });
+
+class $$StockMovesTableFilterComposer
+    extends Composer<_$AppDatabase, $StockMovesTable> {
+  $$StockMovesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get clientId => $composableBuilder(
+    column: $table.clientId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get outletId => $composableBuilder(
+    column: $table.outletId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get stockItemId => $composableBuilder(
+    column: $table.stockItemId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get qty => $composableBuilder(
+    column: $table.qty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get costPaise => $composableBuilder(
+    column: $table.costPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get refId => $composableBuilder(
+    column: $table.refId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$StockMovesTableOrderingComposer
+    extends Composer<_$AppDatabase, $StockMovesTable> {
+  $$StockMovesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get clientId => $composableBuilder(
+    column: $table.clientId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get outletId => $composableBuilder(
+    column: $table.outletId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get stockItemId => $composableBuilder(
+    column: $table.stockItemId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get qty => $composableBuilder(
+    column: $table.qty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get costPaise => $composableBuilder(
+    column: $table.costPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get refId => $composableBuilder(
+    column: $table.refId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$StockMovesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $StockMovesTable> {
+  $$StockMovesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get clientId =>
+      $composableBuilder(column: $table.clientId, builder: (column) => column);
+
+  GeneratedColumn<String> get outletId =>
+      $composableBuilder(column: $table.outletId, builder: (column) => column);
+
+  GeneratedColumn<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => column);
+
+  GeneratedColumn<String> get stockItemId => $composableBuilder(
+    column: $table.stockItemId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<int> get qty =>
+      $composableBuilder(column: $table.qty, builder: (column) => column);
+
+  GeneratedColumn<int> get costPaise =>
+      $composableBuilder(column: $table.costPaise, builder: (column) => column);
+
+  GeneratedColumn<String> get refId =>
+      $composableBuilder(column: $table.refId, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$StockMovesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $StockMovesTable,
+          StockMove,
+          $$StockMovesTableFilterComposer,
+          $$StockMovesTableOrderingComposer,
+          $$StockMovesTableAnnotationComposer,
+          $$StockMovesTableCreateCompanionBuilder,
+          $$StockMovesTableUpdateCompanionBuilder,
+          (
+            StockMove,
+            BaseReferences<_$AppDatabase, $StockMovesTable, StockMove>,
+          ),
+          StockMove,
+          PrefetchHooks Function()
+        > {
+  $$StockMovesTableTableManager(_$AppDatabase db, $StockMovesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StockMovesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$StockMovesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$StockMovesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> clientId = const Value.absent(),
+                Value<String> outletId = const Value.absent(),
+                Value<String> deviceId = const Value.absent(),
+                Value<String> stockItemId = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<int> qty = const Value.absent(),
+                Value<int?> costPaise = const Value.absent(),
+                Value<String?> refId = const Value.absent(),
+                Value<String> note = const Value.absent(),
+                Value<String?> createdBy = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => StockMovesCompanion(
+                id: id,
+                clientId: clientId,
+                outletId: outletId,
+                deviceId: deviceId,
+                stockItemId: stockItemId,
+                kind: kind,
+                qty: qty,
+                costPaise: costPaise,
+                refId: refId,
+                note: note,
+                createdBy: createdBy,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String clientId,
+                required String outletId,
+                required String deviceId,
+                required String stockItemId,
+                required String kind,
+                required int qty,
+                Value<int?> costPaise = const Value.absent(),
+                Value<String?> refId = const Value.absent(),
+                Value<String> note = const Value.absent(),
+                Value<String?> createdBy = const Value.absent(),
+                required DateTime createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => StockMovesCompanion.insert(
+                id: id,
+                clientId: clientId,
+                outletId: outletId,
+                deviceId: deviceId,
+                stockItemId: stockItemId,
+                kind: kind,
+                qty: qty,
+                costPaise: costPaise,
+                refId: refId,
+                note: note,
+                createdBy: createdBy,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$StockMovesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $StockMovesTable,
+      StockMove,
+      $$StockMovesTableFilterComposer,
+      $$StockMovesTableOrderingComposer,
+      $$StockMovesTableAnnotationComposer,
+      $$StockMovesTableCreateCompanionBuilder,
+      $$StockMovesTableUpdateCompanionBuilder,
+      (StockMove, BaseReferences<_$AppDatabase, $StockMovesTable, StockMove>),
+      StockMove,
+      PrefetchHooks Function()
+    >;
+typedef $$StockLevelsTableCreateCompanionBuilder =
+    StockLevelsCompanion Function({
+      required String outletId,
+      required String stockItemId,
+      required int qty,
+      required DateTime updatedAt,
+      Value<int> rowid,
+    });
+typedef $$StockLevelsTableUpdateCompanionBuilder =
+    StockLevelsCompanion Function({
+      Value<String> outletId,
+      Value<String> stockItemId,
+      Value<int> qty,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$StockLevelsTableFilterComposer
+    extends Composer<_$AppDatabase, $StockLevelsTable> {
+  $$StockLevelsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get outletId => $composableBuilder(
+    column: $table.outletId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get stockItemId => $composableBuilder(
+    column: $table.stockItemId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get qty => $composableBuilder(
+    column: $table.qty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$StockLevelsTableOrderingComposer
+    extends Composer<_$AppDatabase, $StockLevelsTable> {
+  $$StockLevelsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get outletId => $composableBuilder(
+    column: $table.outletId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get stockItemId => $composableBuilder(
+    column: $table.stockItemId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get qty => $composableBuilder(
+    column: $table.qty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$StockLevelsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $StockLevelsTable> {
+  $$StockLevelsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get outletId =>
+      $composableBuilder(column: $table.outletId, builder: (column) => column);
+
+  GeneratedColumn<String> get stockItemId => $composableBuilder(
+    column: $table.stockItemId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get qty =>
+      $composableBuilder(column: $table.qty, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$StockLevelsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $StockLevelsTable,
+          StockLevel,
+          $$StockLevelsTableFilterComposer,
+          $$StockLevelsTableOrderingComposer,
+          $$StockLevelsTableAnnotationComposer,
+          $$StockLevelsTableCreateCompanionBuilder,
+          $$StockLevelsTableUpdateCompanionBuilder,
+          (
+            StockLevel,
+            BaseReferences<_$AppDatabase, $StockLevelsTable, StockLevel>,
+          ),
+          StockLevel,
+          PrefetchHooks Function()
+        > {
+  $$StockLevelsTableTableManager(_$AppDatabase db, $StockLevelsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StockLevelsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$StockLevelsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$StockLevelsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> outletId = const Value.absent(),
+                Value<String> stockItemId = const Value.absent(),
+                Value<int> qty = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => StockLevelsCompanion(
+                outletId: outletId,
+                stockItemId: stockItemId,
+                qty: qty,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String outletId,
+                required String stockItemId,
+                required int qty,
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => StockLevelsCompanion.insert(
+                outletId: outletId,
+                stockItemId: stockItemId,
+                qty: qty,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$StockLevelsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $StockLevelsTable,
+      StockLevel,
+      $$StockLevelsTableFilterComposer,
+      $$StockLevelsTableOrderingComposer,
+      $$StockLevelsTableAnnotationComposer,
+      $$StockLevelsTableCreateCompanionBuilder,
+      $$StockLevelsTableUpdateCompanionBuilder,
+      (
+        StockLevel,
+        BaseReferences<_$AppDatabase, $StockLevelsTable, StockLevel>,
+      ),
+      StockLevel,
+      PrefetchHooks Function()
+    >;
 typedef $$SyncOutboxTableCreateCompanionBuilder =
     SyncOutboxCompanion Function({
       required String id,
@@ -18861,6 +22129,14 @@ class $AppDatabaseManager {
       $$AuditLogTableTableManager(_db, _db.auditLog);
   $$BillNumberBlocksTableTableManager get billNumberBlocks =>
       $$BillNumberBlocksTableTableManager(_db, _db.billNumberBlocks);
+  $$StockItemsTableTableManager get stockItems =>
+      $$StockItemsTableTableManager(_db, _db.stockItems);
+  $$RecipeLinesTableTableManager get recipeLines =>
+      $$RecipeLinesTableTableManager(_db, _db.recipeLines);
+  $$StockMovesTableTableManager get stockMoves =>
+      $$StockMovesTableTableManager(_db, _db.stockMoves);
+  $$StockLevelsTableTableManager get stockLevels =>
+      $$StockLevelsTableTableManager(_db, _db.stockLevels);
   $$SyncOutboxTableTableManager get syncOutbox =>
       $$SyncOutboxTableTableManager(_db, _db.syncOutbox);
   $$SettingsTableTableManager get settings =>

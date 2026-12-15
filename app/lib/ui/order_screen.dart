@@ -4,6 +4,7 @@ import '../core/bill_math.dart';
 import '../core/format.dart';
 import '../data/db.dart';
 import '../printing/receipt.dart';
+import '../services/inventory.dart';
 import '../services/kitchen.dart';
 import '../services/pos_service.dart';
 import 'settle_dialog.dart';
@@ -386,7 +387,10 @@ class _OrderScreenState extends State<OrderScreen> {
               stream: app.pos.watchItems(),
               builder: (context, snap) => StreamBuilder<List<OrderLine>>(
                 stream: _order == null ? Stream.value(const []) : app.pos.watchLines(_order!.id),
-                builder: (context, lSnap) {
+                builder: (context, lSnap) => StreamBuilder<Map<String, DishStock>>(
+                  stream: app.pos.inventory.watchDishStock(),
+                  builder: (context, stSnap) {
+                  final stock = stSnap.data ?? const <String, DishStock>{};
                   final inCart = <String, int>{};
                   for (final l in (lSnap.data ?? const <OrderLine>[]).where((l) => l.status == 'active')) {
                     inCart[l.itemId] = (inCart[l.itemId] ?? 0) + l.qty;
@@ -418,10 +422,12 @@ class _OrderScreenState extends State<OrderScreen> {
                       lang: lang,
                       color: colors[items[i].categoryId] ?? Brand.maroon,
                       qty: inCart[items[i].id] ?? 0,
+                      stock: stock[items[i].id],
                       onTap: () => _guard(() => _add(items[i])),
                     ),
                   );
                 },
+                ),
               ),
             );
           },
@@ -620,18 +626,21 @@ class _CatTile extends StatelessWidget {
 }
 
 class _ItemCard extends StatelessWidget {
-  const _ItemCard({required this.item, required this.lang, required this.color, required this.qty, required this.onTap});
+  const _ItemCard(
+      {required this.item, required this.lang, required this.color, required this.qty, required this.onTap, this.stock});
   final MenuItem item;
   final String lang;
   final Color color;
   final int qty;
   final VoidCallback onTap;
+  /// For a counted dish (bakery, bottled drinks): what is left.
+  final DishStock? stock;
 
   @override
   Widget build(BuildContext context) {
     final primary = lang == 'hi' && item.nameHi.isNotEmpty ? item.nameHi : item.name;
     final secondary = lang == 'hi' ? item.name : item.nameHi;
-    return Material(
+    final card = Material(
       color: Colors.white,
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
@@ -684,14 +693,32 @@ class _ItemCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                Text(rupees(item.pricePaise, decimals: false),
-                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: Brand.maroon)),
+                Row(children: [
+                  Text(rupees(item.pricePaise, decimals: false),
+                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: Brand.maroon)),
+                  const Spacer(),
+                  if (stock != null)
+                    Flexible(
+                      child: Text(
+                        key: Key('left_${item.name}'),
+                        stock!.soldOut ? context.s.t('sold_out') : context.s.f('stock_left', {'n': stock!.left}),
+                        maxLines: 1,
+                        textAlign: TextAlign.end,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                            color: stock!.left <= 0 ? Brand.danger : Brand.muted),
+                      ),
+                    ),
+                ]),
               ]),
             ),
           ]),
         ),
       ),
     );
+    return stock?.soldOut == true ? Opacity(opacity: 0.45, child: card) : card;
   }
 }
 

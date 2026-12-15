@@ -116,8 +116,8 @@ Future<void> resetTransactions(AppDatabase db) async {
   await db.transaction(() async {
     await db.setSetting('allow_reset', '1');
     for (final t in [
-      'payments', 'voids', 'bill_lines', 'bills', 'kots', 'order_lines', 'orders',
-      'audit_log', 'bill_number_blocks', 'item_price_history', 'sync_outbox',
+      'payments', 'voids', 'bill_lines', 'bills', 'kot_line_status', 'kots', 'order_lines', 'orders',
+      'audit_log', 'bill_number_blocks', 'item_price_history', 'stock_moves', 'stock_levels', 'sync_outbox',
     ]) {
       await db.customStatement('DELETE FROM $t');
     }

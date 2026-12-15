@@ -9,6 +9,7 @@ import 'package:http/testing.dart';
 import 'package:marwar_pos/core/format.dart';
 import 'package:marwar_pos/data/db.dart';
 import 'package:marwar_pos/services/bootstrap.dart';
+import 'package:marwar_pos/services/inventory.dart';
 import 'package:marwar_pos/services/kitchen.dart';
 import 'package:marwar_pos/services/pos_service.dart';
 import 'package:marwar_pos/services/sync_service.dart';
@@ -22,6 +23,9 @@ class FakeServer {
   final lines = <String, Map<String, dynamic>>{};
   final kots = <String, Map<String, dynamic>>{};
   final marks = <String, Map<String, dynamic>>{};
+  final stockItems = <String, Map<String, dynamic>>{};
+  final recipes = <String, Map<String, dynamic>>{};
+  final moves = <String, Map<String, dynamic>>{};
   var nextBillNo = 1;
   var dropPushes = false; // acknowledge pushes without storing them
   late final String clientId;
@@ -31,6 +35,19 @@ class FakeServer {
     if (old == null || DateTime.parse(p['updated_at']).isAfter(DateTime.parse(old['updated_at']))) {
       m[p['id'] as String] = p;
     }
+  }
+
+  /// What the server's trigger keeps: the sum of the moves per outlet and item.
+  List<Map<String, dynamic>> _levels() {
+    final sum = <(String, String), int>{};
+    for (final m in moves.values) {
+      final k = (m['outlet_id'] as String, m['stock_item_id'] as String);
+      sum[k] = (sum[k] ?? 0) + (m['qty'] as int);
+    }
+    return [
+      for (final e in sum.entries)
+        {'outlet_id': e.key.$1, 'stock_item_id': e.key.$2, 'qty': e.value, 'updated_at': isoUtc(DateTime.now().toUtc())}
+    ];
   }
 
   late final client = MockClient((req) async {
@@ -50,6 +67,9 @@ class FakeServer {
           if (c['entity'] == 'order_lines') _lww(lines, p);
           if (c['entity'] == 'kots') kots.putIfAbsent(p['id'] as String, () => p);
           if (c['entity'] == 'kot_line_status') _lww(marks, p);
+          if (c['entity'] == 'stock_items') stockItems[p['id'] as String] = p;
+          if (c['entity'] == 'recipe_lines') recipes[p['id'] as String] = p;
+          if (c['entity'] == 'stock_moves') moves.putIfAbsent(p['id'] as String, () => p);
         }
         return ok({'accepted': ids, 'rejected': [], 'server_time': isoUtc(DateTime.now().toUtc())});
       case '/sync/pull':
@@ -60,6 +80,10 @@ class FakeServer {
             'kots': kots.values.toList(),
             'order_lines': lines.values.toList(),
             'kot_line_status': marks.values.toList(),
+            'stock_items': stockItems.values.toList(),
+            'recipe_lines': recipes.values.toList(),
+            'stock_moves': moves.values.toList(),
+            'stock_levels': _levels(),
           },
         });
       case '/bill-blocks/reserve':
@@ -198,5 +222,37 @@ void main() {
 
     await counter.close();
     await kitchen.close();
+  });
+
+  test('stock bought on one counter and sold on another adds up on both', () async {
+    final server = FakeServer();
+    server.clientId = (jsonDecode(File('assets/seed.json').readAsStringSync())['client'] as Map)['id'] as String;
+    final a = await Counter.connect(server);
+    final b = await Counter.connect(server);
+    final manager = await a.user('manager');
+    final atta = await a.pos.inventory.saveStockItem(name: 'Atta', unit: 'g', lowLevel: 2000);
+    await a.pos.inventory.setDishTracking(await a.item('Dal Baati Churma'), Tracking.recipe, recipe: {atta.id: 150});
+    await a.pos.inventory.purchase(atta, 10000, manager, costPaise: 40000);
+    expect((await a.pos.inventory.levels())[atta.id], 10000); // before any sync
+    await a.sync.syncNow(throwErrors: true);
+    expect((await a.pos.inventory.levels())[atta.id], 10000); // now counted by the server, not twice
+
+    // counter B gets the item, the recipe and the level, then sells 4 plates
+    await b.sync.syncNow(throwErrors: true);
+    expect((await b.pos.inventory.levels())[atta.id], 10000);
+    final cashier = await b.user('cashier');
+    final o = await b.pos.openOrder(orderType: 'takeaway', by: cashier);
+    await b.pos.addItem(o, await b.item('Dal Baati Churma'), cashier, qty: 4);
+    await b.pos.settle(o, cashier, method: 'cash');
+    expect((await b.pos.inventory.levels())[atta.id], 10000 - 600);
+    await b.sync.syncNow(throwErrors: true);
+    expect((await b.pos.inventory.levels())[atta.id], 10000 - 600);
+
+    await a.sync.syncNow(throwErrors: true);
+    expect((await a.pos.inventory.levels())[atta.id], 10000 - 600);
+    expect((await a.pos.inventory.history(atta.id)).map((m) => m.kind), ['sale', 'purchase']);
+
+    await a.close();
+    await b.close();
   });
 }

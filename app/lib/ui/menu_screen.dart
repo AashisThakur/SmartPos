@@ -4,6 +4,7 @@ import '../core/format.dart';
 import '../core/menu_import.dart';
 import '../data/db.dart';
 import '../services/pos_service.dart';
+import 'stock_screen.dart';
 import 'theme.dart';
 import 'widgets/common.dart';
 
@@ -136,6 +137,7 @@ class MenuScreen extends StatelessWidget {
                         _DishRow(
                           item: it,
                           onEdit: () => _dish(context, cats, item: it),
+                          onStock: () => showDialog(context: context, builder: (_) => DishStockDialog(dish: it)),
                           onActive: (v) => _run(context, () => app.pos.updateItem(it, app.user!, active: v)),
                         ),
                       ],
@@ -152,9 +154,11 @@ class MenuScreen extends StatelessWidget {
 }
 
 class _DishRow extends StatelessWidget {
-  const _DishRow({required this.item, required this.onEdit, required this.onActive});
+  const _DishRow({required this.item, required this.onEdit, required this.onStock, required this.onActive});
   final MenuItem item;
   final VoidCallback onEdit;
+  /// Stock tracking: counted or by recipe.
+  final VoidCallback onStock;
   final ValueChanged<bool> onActive;
 
   @override
@@ -180,6 +184,11 @@ class _DishRow extends StatelessWidget {
                 ])),
               ]),
             ),
+            IconButton(
+                key: Key('dish_stock_${it.name}'),
+                tooltip: s.t('nav_stock'),
+                onPressed: onStock,
+                icon: const Icon(Icons.inventory_2_outlined, color: Brand.muted)),
             Switch(value: it.active, activeTrackColor: Brand.maroon, onChanged: onActive),
           ]),
         ),
@@ -208,7 +217,13 @@ class _DishRow extends StatelessWidget {
             icon: const Icon(Icons.edit_outlined, size: 16),
             label: Text(rupees(it.pricePaise), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
           ),
-          const SizedBox(width: 18),
+          const SizedBox(width: 6),
+          IconButton(
+              key: Key('dish_stock_${it.name}'),
+              tooltip: s.t('nav_stock'),
+              onPressed: onStock,
+              icon: const Icon(Icons.inventory_2_outlined, color: Brand.muted)),
+          const SizedBox(width: 12),
           Text(s.t('active'), style: const TextStyle(color: Brand.muted)),
           Switch(value: it.active, activeTrackColor: Brand.maroon, onChanged: onActive),
         ]),

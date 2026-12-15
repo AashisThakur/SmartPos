@@ -380,6 +380,97 @@ CREATE TABLE sync_receipts (
 );
 
 -- ---------------------------------------------------------------------------
+-- Inventory. Stock items are counted dishes (bakery, bottled drinks) or raw
+-- materials; a dish with recipe lines uses up its ingredients when billed.
+-- Every change of stock is an insert-only stock move (devices bill offline at
+-- the same time, so a single "quantity" field would be overwritten); the
+-- server keeps the running total per outlet in stock_levels.
+-- Quantities are whole base units: pieces, grams or millilitres.
+-- ---------------------------------------------------------------------------
+CREATE TABLE stock_items (
+    id                uuid PRIMARY KEY,
+    client_id         uuid NOT NULL REFERENCES clients(id),
+    item_id           uuid,                 -- the dish, when the dish itself is counted
+    name              text NOT NULL,
+    name_hi           text,
+    unit              text NOT NULL CHECK (unit IN ('pcs', 'g', 'ml')),
+    low_level         bigint NOT NULL DEFAULT 0 CHECK (low_level >= 0),
+    stop_at_zero      boolean NOT NULL DEFAULT false,
+    cost_paise        bigint NOT NULL DEFAULT 0 CHECK (cost_paise >= 0),   -- last purchase: paid
+    cost_qty          bigint NOT NULL DEFAULT 0 CHECK (cost_qty >= 0),     -- ... for this quantity
+    active            boolean NOT NULL DEFAULT true,
+    updated_at        timestamptz NOT NULL DEFAULT now(),
+    server_updated_at timestamptz NOT NULL DEFAULT now(),
+    UNIQUE (client_id, id),
+    FOREIGN KEY (client_id, item_id) REFERENCES items(client_id, id)
+);
+
+CREATE TABLE recipe_lines (
+    id                uuid PRIMARY KEY,
+    client_id         uuid NOT NULL REFERENCES clients(id),
+    item_id           uuid NOT NULL,        -- the dish
+    stock_item_id     uuid NOT NULL,        -- the ingredient
+    qty               bigint NOT NULL CHECK (qty > 0),
+    active            boolean NOT NULL DEFAULT true,
+    updated_at        timestamptz NOT NULL DEFAULT now(),
+    server_updated_at timestamptz NOT NULL DEFAULT now(),
+    FOREIGN KEY (client_id, item_id)       REFERENCES items(client_id, id),
+    FOREIGN KEY (client_id, stock_item_id) REFERENCES stock_items(client_id, id)
+);
+
+CREATE TABLE stock_moves (
+    id                 uuid PRIMARY KEY,
+    client_id          uuid NOT NULL REFERENCES clients(id),
+    outlet_id          uuid NOT NULL,
+    device_id          uuid NOT NULL,
+    stock_item_id      uuid NOT NULL,
+    kind               text NOT NULL
+                       CHECK (kind IN ('sale', 'void', 'purchase', 'wastage', 'count', 'production', 'used')),
+    qty                bigint NOT NULL CHECK (qty <> 0),   -- signed: + in, - out
+    cost_paise         bigint CHECK (cost_paise IS NULL OR cost_paise >= 0),
+    ref_id             uuid,                -- the bill, for sales and voids
+    note               text,                -- wastage reason, supplier, count note
+    created_by         uuid,
+    created_at         timestamptz NOT NULL,
+    server_received_at timestamptz NOT NULL DEFAULT now(),
+    FOREIGN KEY (client_id, outlet_id)     REFERENCES outlets(client_id, id),
+    FOREIGN KEY (client_id, device_id)     REFERENCES devices(client_id, id),
+    FOREIGN KEY (client_id, stock_item_id) REFERENCES stock_items(client_id, id),
+    FOREIGN KEY (client_id, created_by)    REFERENCES users(client_id, id)
+);
+
+-- Running total per outlet, kept by the trigger below; devices pull it.
+CREATE TABLE stock_levels (
+    client_id         uuid NOT NULL REFERENCES clients(id),
+    outlet_id         uuid NOT NULL,
+    stock_item_id     uuid NOT NULL,
+    qty               bigint NOT NULL DEFAULT 0,
+    server_updated_at timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (outlet_id, stock_item_id),
+    FOREIGN KEY (client_id, outlet_id)     REFERENCES outlets(client_id, id),
+    FOREIGN KEY (client_id, stock_item_id) REFERENCES stock_items(client_id, id)
+);
+
+CREATE FUNCTION apply_stock_move() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    INSERT INTO stock_levels (client_id, outlet_id, stock_item_id, qty, server_updated_at)
+    VALUES (NEW.client_id, NEW.outlet_id, NEW.stock_item_id, NEW.qty, now())
+    ON CONFLICT (outlet_id, stock_item_id)
+    DO UPDATE SET qty = stock_levels.qty + EXCLUDED.qty, server_updated_at = now();
+    RETURN NULL;
+END$$;
+
+CREATE TRIGGER stock_moves_level AFTER INSERT ON stock_moves
+    FOR EACH ROW EXECUTE FUNCTION apply_stock_move();
+
+CREATE INDEX stock_items_pull_idx  ON stock_items (client_id, server_updated_at);
+CREATE INDEX recipe_lines_pull_idx ON recipe_lines (client_id, server_updated_at);
+CREATE INDEX stock_moves_pull_idx  ON stock_moves (client_id, server_received_at);
+CREATE INDEX stock_moves_item_idx  ON stock_moves (stock_item_id, created_at);
+CREATE INDEX stock_levels_pull_idx ON stock_levels (client_id, server_updated_at);
+-- end of inventory
+
+-- ---------------------------------------------------------------------------
 -- Online orders (Zomato, Swiggy, WhatsApp) waiting for a counter to accept
 -- them, and WhatsApp conversations. Server-only: not part of device sync.
 -- ---------------------------------------------------------------------------
@@ -431,7 +522,7 @@ DO $$
 DECLARE t text;
 BEGIN
     FOREACH t IN ARRAY ARRAY['bills', 'bill_lines', 'payments', 'voids', 'audit_log', 'kots',
-                             'item_price_history', 'bill_number_blocks', 'sync_receipts']
+                             'item_price_history', 'bill_number_blocks', 'sync_receipts', 'stock_moves']
     LOOP
         -- statement-level: fires even when the statement matches zero rows
         EXECUTE format('CREATE TRIGGER %I_insert_only BEFORE UPDATE OR DELETE OR TRUNCATE ON %I
@@ -513,7 +604,8 @@ BEGIN
     FOREACH t IN ARRAY ARRAY['outlets', 'users', 'devices', 'restaurant_tables', 'categories', 'items',
                              'item_price_history', 'orders', 'kots', 'order_lines', 'bills', 'bill_lines',
                              'payments', 'voids', 'audit_log', 'bill_number_blocks', 'sync_receipts',
-                             'online_orders', 'wa_chats', 'kot_line_status']
+                             'online_orders', 'wa_chats', 'kot_line_status',
+                             'stock_items', 'recipe_lines', 'stock_moves', 'stock_levels']
     LOOP
         EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t);
         EXECUTE format('ALTER TABLE %I FORCE ROW LEVEL SECURITY', t);
@@ -531,9 +623,10 @@ GRANT USAGE ON SCHEMA pos TO marwar_app;
 GRANT EXECUTE ON FUNCTION current_client() TO marwar_app;
 GRANT SELECT (id, name, code, created_at) ON clients TO marwar_app;
 GRANT SELECT, INSERT, UPDATE ON outlets, users, devices, restaurant_tables, categories, items,
-                                orders, order_lines, online_orders, wa_chats, kot_line_status TO marwar_app;
+                                orders, order_lines, online_orders, wa_chats, kot_line_status,
+                                stock_items, recipe_lines, stock_levels TO marwar_app;
 GRANT SELECT, INSERT ON item_price_history, kots, bills, bill_lines, payments, voids, audit_log,
-                        bill_number_blocks, sync_receipts TO marwar_app;
+                        bill_number_blocks, sync_receipts, stock_moves TO marwar_app;
 -- A non-superuser (hosted Postgres) may only hand ownership to a role that can CREATE in
 -- the schema; grant it just for the ALTER, so marwar_app keeps no CREATE afterwards.
 GRANT CREATE ON SCHEMA pos TO marwar_app;

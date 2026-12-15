@@ -75,8 +75,9 @@ class TablesScreen extends StatelessWidget {
                     ]),
                   ] else
                     Row(children: [
-                      for (final st in stats) ...[st, const SizedBox(width: 12)],
-                      const Spacer(),
+                      // the figures wrap onto a second line on a narrower tablet
+                      Expanded(child: Wrap(spacing: 12, runSpacing: 8, children: stats)),
+                      const SizedBox(width: 12),
                       _Legend(color: Colors.white, label: s.t('free')),
                       const SizedBox(width: 14),
                       _Legend(color: Brand.saffron, label: s.t('occupied')),

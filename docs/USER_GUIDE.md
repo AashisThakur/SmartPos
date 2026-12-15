@@ -69,6 +69,30 @@ under **Ticket colours**). New tickets beep.
   about 3–5 seconds). Keep printing KOTs as a backup. On an Android tablet, set
   the screen timeout to "never"; in a browser the screen stays on by itself.
 
+## Stock
+
+**Stock** shows what is left of each item, low items first, with a number on
+the menu when something is running low.
+
+- **Raw materials** (atta, ghee, oil, bottles): **Add stock item**, counted in
+  kg, litres or pieces, with a level to warn at.
+- **A dish by recipe:** Menu → the box icon next to a dish → **By recipe**, then
+  the ingredients for one plate, e.g. 150 g atta and 30 g ghee. Each bill uses
+  them up.
+- **A counted dish** (cakes, sweets by the piece, bottled drinks): **Count the
+  dish**. Optionally **Stop selling at 0**: the counter then shows "6 left" on
+  the dish and "Sold out" when none are left. Its ingredients (optional) are
+  used when you record a batch with **Made**.
+- **Every day:** **Purchase** when goods arrive (quantity, total paid,
+  supplier), **Made** for a batch, **Wastage** with a reason (anyone can record
+  it), **Count** to correct the records after a physical count (managers; the
+  difference is kept in the item's history and the audit log).
+- Bills take stock off when they are settled and a voided bill puts it back.
+  Zomato, Swiggy and WhatsApp orders are always accepted, even when the dish
+  shows sold out.
+- Counters share stock through the server, like tables. Offline, each counter
+  keeps counting its own sales and catches up when it is back online.
+
 ## Manager
 
 - **Bills**: search by bill number or table. Open a bill to reprint it (marked

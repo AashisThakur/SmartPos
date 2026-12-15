@@ -7,6 +7,7 @@ import '../core/format.dart';
 import '../core/gstin.dart';
 import '../core/menu_import.dart';
 import '../data/db.dart';
+import 'inventory.dart';
 
 /// Serialises rows for the sync API: ISO-8601 UTC timestamps, plain bools/ints.
 class SyncSerializer extends ValueSerializer {
@@ -114,6 +115,13 @@ class PosService {
   static const localBlockSize = 500;
 
   // ------------------------------------------------------------------ outbox + audit
+
+  /// Stock: counted dishes, recipes, purchases, wastage, counts.
+  late final InventoryService inventory = InventoryService(this);
+
+  /// Queues a row for the server (for the services built on this one).
+  Future<void> enqueue(String entity, String entityId, String op, Insertable row) =>
+      _enqueue(entity, entityId, op, row);
 
   Future<void> _enqueue(String entity, String entityId, String op, Insertable row) async {
     final dynamic r = row;
@@ -406,8 +414,11 @@ class PosService {
   }
 
   /// Adds [qty] of [item]; merges into an existing not-yet-sent line.
-  Future<void> addItem(PosOrder order, MenuItem item, User by, {int qty = 1, String note = ''}) {
+  /// Throws `sold_out` for a counted dish set to stop at zero, unless
+  /// [checkStock] is false (an online order already accepted).
+  Future<void> addItem(PosOrder order, MenuItem item, User by, {int qty = 1, String note = '', bool checkStock = true}) {
     return db.transaction(() async {
+      if (checkStock) await inventory.checkCanSell(item, qty);
       final existing = await (db.select(db.orderLines)
             ..where((l) =>
                 l.orderId.equals(order.id) &
@@ -449,6 +460,10 @@ class PosService {
   Future<void> changeQty(OrderLine line, int delta) {
     return db.transaction(() async {
       if (line.kotId != null) throw PosException('line_already_sent');
+      if (delta > 0) {
+        final dish = await (db.select(db.items)..where((i) => i.id.equals(line.itemId))).getSingleOrNull();
+        if (dish != null) await inventory.checkCanSell(dish, delta);
+      }
       final q = line.qty + delta;
       final u = q <= 0
           ? line.copyWith(status: 'cancelled', updatedAt: now())
@@ -740,6 +755,7 @@ class PosService {
         await _enqueue('bill_lines', bl.id, 'insert', bl);
         billLines.add(bl);
       }
+      await inventory.onBilled(bill, billLines, by);
       final pay = Payment(
         id: newId(),
         clientId: ctx.clientId,
@@ -791,6 +807,7 @@ class PosService {
       );
       await db.into(db.voids).insert(v);
       await _enqueue('voids', v.id, 'insert', v);
+      await inventory.onVoided(bill, by);
       await audit(by.id, 'bill_voided', 'bills', bill.id,
           before: {'bill_number': bill.billNumber, 'total_paise': bill.totalPaise},
           after: {'void': true, 'reason': v.reason, 'approved_by': approver.id});

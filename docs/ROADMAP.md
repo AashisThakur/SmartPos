@@ -70,7 +70,8 @@ Legend: ✅ done · 🟡 partly done · ⏳ to do
 | ✅ | Printing from the browser counter: straight to Epson network printers (ePOS, tested on a real Epson TM), or through the print window with Hindi and ₹; test print; a failed KOT print is always shown with Retry |
 | ✅ | Online orders demo: test Zomato and Swiggy orders and a WhatsApp ordering phone (`/online-demo.html`); the counter accepts, prints the KOT, marks ready and picked up; WhatsApp customers hear back at each step; an owner WhatsApp agent answers sales questions. Claude answers when `ANTHROPIC_API_KEY` is set. Costs and challenges in [ONLINE_ORDERS.md](ONLINE_ORDERS.md) |
 | ✅ | Kitchen display: KOTs from every counter on a kitchen tablet, TV or browser, with a running timer that turns amber, then red; tap a dish when it is cooked or Ready for the whole ticket; recall; a station shows only its categories; the counter gets a "food ready" message, a Ready chip on the table and Served on the order; finishing a Zomato, Swiggy or WhatsApp order marks it ready for the customer. Kitchen mode needs no sign-in; a manager PIN leaves it |
-| ✅ | Tests: 69 app, 78 server, plus an end-to-end test |
+| ✅ | Inventory: raw materials (kg, litre or pieces) and counted dishes (cakes, sweets by the piece, bottled drinks); a dish can use a recipe; bills take stock off when settled and voids put it back; purchases with cost and supplier, batches made (using their recipe), wastage with a reason, counts that record the difference; low-stock list and a badge on Stock; a counted dish can stop selling at 0 ("Sold out" and "6 left" on the counter); stock value at the last purchase price. Every change is an insert-only stock move; the server keeps the totals |
+| ✅ | Tests: 75 app, 81 server, plus an end-to-end test |
 | 🟡 | Windows build exists in the code but was never built or tested |
 
 ### The flow that works today
@@ -119,8 +120,11 @@ send welcome msg       imports menu, adds       send KOT, bill with         sale
 
 Live Swiggy, Zomato and WhatsApp orders (the demo is built; see
 [ONLINE_ORDERS.md](ONLINE_ORDERS.md) for the work, costs and the GST rule for
-aggregator orders), stock and recipe costing, customer loyalty, QR menu
-ordering at the table. Kitchen display next steps: a printer per station,
+aggregator orders), customer loyalty, QR menu ordering at the table.
+Inventory next steps: food cost per dish and food cost % in the owner
+reports, expected vs counted per item over a period, stock on the web
+dashboard, low-stock questions for Munim on WhatsApp, purchase units (a
+25 kg bag), suppliers and purchase orders, batches and expiry dates. Kitchen display next steps: a printer per station,
 average cooking time per dish in the owner reports, an option to stop
 printing KOTs once the kitchen trusts the screen, and an Android setting to
 keep the tablet screen on (the browser already does).

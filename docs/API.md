@@ -19,12 +19,14 @@ for the token's `client_id`.
 | Method | Path | Notes |
 |---|---|---|
 | POST | `/sync/push` | `{device_id, changes:[{change_id, entity, op, payload, created_at}]}` → `{accepted[], rejected[{change_id,error}], server_time}`. Idempotent by `change_id`. A bill must arrive in the same batch as all of its `bill_lines`; the server recomputes the maths and rejects mismatches. |
-| GET | `/sync/pull?since=<ISO>` | `{server_time, changes:{outlets, users, restaurant_tables, categories, items, orders, kots, order_lines, kot_line_status}}`; a device's first pull gets only open orders with their lines, KOTs and kitchen progress |
+| GET | `/sync/pull?since=<ISO>` | `{server_time, changes:{outlets, users, restaurant_tables, categories, items, orders, kots, order_lines, kot_line_status, stock_items, recipe_lines, stock_moves, stock_levels}}`; a device's first pull gets only open orders with their lines, KOTs and kitchen progress, and the last 3 days of stock moves. `stock_levels` (`outlet_id, stock_item_id, qty, updated_at`) are the server's running totals and cannot be pushed |
 | POST | `/bill-blocks/reserve` | `{outlet_id, device_id, fy, size}` → `{id, fy, start_no, end_no}`; blocks never overlap |
 
 Entity rules: insert-only entities use `ON CONFLICT (id) DO NOTHING`. `orders`,
 `order_lines` and `kot_line_status` keep the newer `updated_at`. Master data is last-write-wins by server
 receipt time. A payload whose `client_id` differs from the token's is rejected.
+`stock_moves` are insert-only; each new one is added to `stock_levels` by a
+trigger, so a retried move is never counted twice.
 
 ## Admin (header `X-Admin-Key`)
 

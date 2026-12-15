@@ -260,7 +260,7 @@ class SyncService extends ChangeNotifier {
   /// Removes the previous restaurant's staff, menu and tables (transactions are
   /// already gone) and records the new restaurant and this device.
   Future<void> _replaceRestaurant(DeviceContext ctx, Map<String, dynamic> client) async {
-    final tables = <TableInfo>[db.items, db.categories, db.restaurantTables, db.users, db.devices, db.outlets, db.clients];
+    final tables = <TableInfo>[db.recipeLines, db.stockItems, db.items, db.categories, db.restaurantTables, db.users, db.devices, db.outlets, db.clients];
     for (final TableInfo t in tables) {
       await db.customStatement('DELETE FROM ${t.actualTableName}');
     }
@@ -412,8 +412,13 @@ class SyncService extends ChangeNotifier {
 
   Future<void> _pull() async {
     final since = await db.getSetting('pull_cursor') ?? '';
+    // stock levels in this response include every move pushed before now
+    final started = DateTime.now().toUtc();
     final res = await _json(_http.get(_u('/sync/pull', {'since': since}), headers: _headers));
-    await db.transaction(() => _applyPull(res));
+    await db.transaction(() async {
+      await _applyPull(res);
+      await db.setSetting('stock_pulled_at', isoUtc(started));
+    });
   }
 
   /// Writes a pull response; the caller runs it inside a transaction.
@@ -425,6 +430,8 @@ class SyncService extends ChangeNotifier {
       'restaurant_tables': ['area'],
       'categories': ['name_hi'],
       'items': ['name_hi'],
+      'stock_items': ['name_hi'],
+      'stock_moves': ['note'],
     };
     List<Map<String, dynamic>> rows(String k) => [
           for (final r in ((ch[k] as List?) ?? const []).cast<Map<String, dynamic>>())
@@ -449,6 +456,7 @@ class SyncService extends ChangeNotifier {
       }
       await _applyRunningOrders(rows('orders'), rows('kots'), rows('order_lines'));
       await _applyKitchenMarks(rows('kot_line_status'));
+      await _applyStock(rows('stock_items'), rows('recipe_lines'), rows('stock_moves'), rows('stock_levels'));
       await db.setSetting('pull_cursor', res['server_time'] as String);
     }
   }
@@ -500,6 +508,25 @@ class SyncService extends ChangeNotifier {
       if (mine == null || m.updatedAt.isAfter(mine.updatedAt)) {
         await db.into(db.kotLineStatus).insertOnConflictUpdate(m.toCompanion(false));
       }
+    }
+  }
+
+  /// Stock items and recipes (newest wins, like the menu), stock history
+  /// (insert-only) and the server's running totals.
+  Future<void> _applyStock(List<Map<String, dynamic>> items, List<Map<String, dynamic>> recipes,
+      List<Map<String, dynamic>> moves, List<Map<String, dynamic>> levels) async {
+    const s = syncSerializer;
+    for (final r in items) {
+      await db.into(db.stockItems).insertOnConflictUpdate(StockItem.fromJson(r, serializer: s).toCompanion(false));
+    }
+    for (final r in recipes) {
+      await db.into(db.recipeLines).insertOnConflictUpdate(RecipeLine.fromJson(r, serializer: s));
+    }
+    for (final r in moves) {
+      await db.into(db.stockMoves).insert(StockMove.fromJson(r, serializer: s), mode: InsertMode.insertOrIgnore);
+    }
+    for (final r in levels) {
+      await db.into(db.stockLevels).insertOnConflictUpdate(StockLevel.fromJson(r, serializer: s));
     }
   }
 

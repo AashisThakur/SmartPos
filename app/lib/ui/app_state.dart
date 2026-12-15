@@ -197,7 +197,8 @@ class AppState extends ChangeNotifier {
     await sync.onlineAction(o.id, 'accept', orderId: orderId);
     final order = await pos.openOrder(orderType: 'takeaway', covers: 1, by: by, id: orderId);
     for (final (m, i) in dishes) {
-      await pos.addItem(order, m, by, qty: i.qty, note: i.note);
+      // already promised to the customer: stock may go below zero
+      await pos.addItem(order, m, by, qty: i.qty, note: i.note, checkStock: false);
     }
     final t = (await pos.sendKot(order, by))!;
     final kot = kotTicket(

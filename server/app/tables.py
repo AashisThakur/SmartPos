@@ -32,6 +32,13 @@ SPECS: Dict[str, tuple] = {
     "item_price_history": ("insert", {
         "id": "uuid", "client_id": "uuid", "item_id": "uuid", "old_price_paise": "int",
         "new_price_paise": "int", "changed_by": "uuid", "changed_at": "ts"}),
+    "stock_items": ("master", {
+        "id": "uuid", "client_id": "uuid", "item_id": "uuid", "name": "text", "name_hi": "text", "unit": "text",
+        "low_level": "int", "stop_at_zero": "bool", "cost_paise": "int", "cost_qty": "int", "active": "bool",
+        "updated_at": "ts"}),
+    "recipe_lines": ("master", {
+        "id": "uuid", "client_id": "uuid", "item_id": "uuid", "stock_item_id": "uuid", "qty": "int",
+        "active": "bool", "updated_at": "ts"}),
     "bill_number_blocks": ("insert", {
         "id": "uuid", "client_id": "uuid", "outlet_id": "uuid", "device_id": "uuid", "fy": "text",
         "start_no": "int", "end_no": "int", "created_at": "ts"}),
@@ -66,6 +73,10 @@ SPECS: Dict[str, tuple] = {
     "voids": ("insert", {
         "id": "uuid", "client_id": "uuid", "bill_id": "uuid", "reason": "text", "voided_by": "uuid",
         "approved_by": "uuid", "device_id": "uuid", "created_at": "ts"}),
+    "stock_moves": ("insert", {
+        "id": "uuid", "client_id": "uuid", "outlet_id": "uuid", "device_id": "uuid", "stock_item_id": "uuid",
+        "kind": "text", "qty": "int", "cost_paise": "int", "ref_id": "uuid", "note": "text", "created_by": "uuid",
+        "created_at": "ts"}),
     "audit_log": ("insert", {
         "id": "uuid", "client_id": "uuid", "outlet_id": "uuid", "device_id": "uuid", "user_id": "uuid",
         "action": "text", "entity": "text", "entity_id": "text", "before_json": "json",
@@ -74,7 +85,8 @@ SPECS: Dict[str, tuple] = {
 
 ENTITY_RANK = {name: i for i, name in enumerate(SPECS)}
 PULL_ENTITIES = ("outlets", "users", "restaurant_tables", "categories", "items",
-                 "orders", "kots", "order_lines", "kot_line_status")
+                 "orders", "kots", "order_lines", "kot_line_status",
+                 "stock_items", "recipe_lines", "stock_moves")
 
 
 class CoercionError(ValueError):

@@ -142,7 +142,7 @@ def test_pull_full_and_cursor(client, device_h):
     r = client.get("/api/v1/sync/pull", headers=device_h).json()
     ch = r["changes"]
     assert set(ch) == {"outlets", "users", "restaurant_tables", "categories", "items",
-                       "orders", "kots", "order_lines", "kot_line_status"}
+                       "orders", "kots", "order_lines", "kot_line_status", "stock_items", "recipe_lines", "stock_moves", "stock_levels"}
     assert len(ch["items"]) == 26 and len(ch["restaurant_tables"]) == 14
     assert all(row["client_id"] == CLIENT_ID for rows in ch.values() for row in rows)
     item = ch["items"][0]

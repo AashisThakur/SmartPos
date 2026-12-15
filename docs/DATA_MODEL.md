@@ -99,6 +99,10 @@ erDiagram
 | | `kot_line_status` | Kitchen display progress, one row per order line (same `id`) once the kitchen touches it: `state` cooking / done / served, `done_at`, `served_at`, the device that changed it. No row = still cooking. Newer `updated_at` wins. |
 | | `bills` + `bill_lines` | **Insert-only.** Item name, price and tax rate are copied, so menu edits never change old bills. |
 | | `payments` | `cash`, `upi` or `card` (online payments come in M6). |
+| Stock | `stock_items` | A raw material or a counted dish (`item_id`); `unit` pcs, g or ml; `low_level`, `stop_at_zero`; last purchase `cost_paise` for `cost_qty`. |
+| | `recipe_lines` | Ingredient of a dish: `qty` base units of `stock_item_id` per dish (per piece made, for a counted dish). |
+| | `stock_moves` | **Insert-only**, signed `qty`: sale, void, purchase, wastage, count, production, used. `ref_id` = the bill for sales and voids. |
+| | `stock_levels` | Server only: running total per outlet and stock item, kept by a trigger on `stock_moves`; devices pull it and add their own moves sent since. |
 | Integrity | `voids` | At most one per bill; reason and approving manager required. |
 | | `audit_log` | Before/after JSON, hash-chained per device. |
 | | `bill_number_blocks` | `[start_no, end_no]` per device per financial year; blocks never overlap (server: exclusion constraint). |

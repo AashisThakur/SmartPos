@@ -136,8 +136,10 @@ void main() {
         await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text(tab)));
         await settle();
       }
-      for (final more in ['nav_reports', 'nav_menu', 'nav_staff', 'nav_audit', 'nav_kitchen', 'nav_settings']) {
+      for (final more in ['nav_reports', 'nav_menu', 'nav_stock', 'nav_staff', 'nav_audit', 'nav_kitchen', 'nav_settings']) {
         await tester.tap(find.byKey(const Key('nav_more')));
+        await settle();
+        await tester.ensureVisible(find.byKey(Key('more_$more')));
         await settle();
         await tester.tap(find.byKey(Key('more_$more')));
         await settle();

@@ -71,6 +71,28 @@ def _create_kitchen_table(cur) -> None:
     cur.execute("GRANT SELECT, INSERT, UPDATE ON kot_line_status TO marwar_app")
 
 
+INVENTORY_TABLES = ("stock_items", "recipe_lines", "stock_moves", "stock_levels")
+
+
+def _create_inventory_tables(cur) -> None:
+    # 2026-12: inventory (stock items, recipes, stock moves, levels)
+    cur.execute("SELECT to_regclass('stock_items') IS NOT NULL AS ok")
+    if cur.fetchone()["ok"]:
+        return
+    text = SCHEMA_SQL.read_text()
+    start = text.index("CREATE TABLE stock_items")
+    cur.execute(text[start:text.index("-- end of inventory", start)])
+    for t in INVENTORY_TABLES:
+        cur.execute(f"ALTER TABLE {t} ENABLE ROW LEVEL SECURITY")
+        cur.execute(f"ALTER TABLE {t} FORCE ROW LEVEL SECURITY")
+        cur.execute(f"""CREATE POLICY tenant_isolation ON {t}
+                        USING (client_id = current_client()) WITH CHECK (client_id = current_client())""")
+    cur.execute("GRANT SELECT, INSERT, UPDATE ON stock_items, recipe_lines, stock_levels TO marwar_app")
+    cur.execute("GRANT SELECT, INSERT ON stock_moves TO marwar_app")
+    cur.execute("""CREATE TRIGGER stock_moves_insert_only BEFORE UPDATE OR DELETE OR TRUNCATE ON stock_moves
+                   FOR EACH STATEMENT EXECUTE FUNCTION forbid_mutation()""")
+
+
 def run() -> None:
     try:
         with transaction(admin=True) as cur:
@@ -78,5 +100,6 @@ def run() -> None:
                 cur.execute(sql)
             _create_online_tables(cur)
             _create_kitchen_table(cur)
+            _create_inventory_tables(cur)
     except Exception:  # noqa: BLE001 - a failed migration must not stop the server
         log.exception("schema migration failed")
