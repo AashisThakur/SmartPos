@@ -78,7 +78,7 @@ Serve `app/build/web` (for example `python3 -m http.server 8090` inside it), the
 
 | Suite | Command | Result |
 |---|---|---|
-| App: bill maths, POS flows, receipts, sync, staff, menu, onboarding, printing, phone layout, online orders, kitchen display | `cd app && flutter test` | 67 passed |
+| App: bill maths, POS flows, receipts, sync, staff, menu, onboarding, printing, phone layout, online orders, kitchen display | `cd app && flutter test` | 69 passed |
 | App ↔ server end to end | `MARWAR_E2E_URL=http://localhost:8000 flutter test test/e2e_sync_test.dart` | 1 passed |
 | Server: maths, sync, RLS, reports, audit, admin, online orders and WhatsApp agents, kitchen display | `cd server && python3 -m pytest` | 78 passed |
 | Static analysis | `cd app && flutter analyze` | no issues |

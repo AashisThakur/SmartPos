@@ -142,6 +142,17 @@ void main() {
     expect(m.doneAt, ahead);
   });
 
+  test('a counter updated from the version without the kitchen display pulls everything once more', () async {
+    // marks made while it still ran the old version were skipped by its pulls
+    await db.setSetting('pull_version', '2');
+    await db.setSetting('pull_cursor', '2026-12-15T09:00:00.000Z');
+    final sync = SyncService(db, pos);
+    await sync.init();
+    expect(await db.getSetting('pull_cursor'), '');
+    expect(await db.getSetting('pull_version'), SyncService.pullVersion);
+    sync.dispose();
+  });
+
   test('ticket timers read mm:ss, then hours', () {
     expect(kitchenClock(const Duration(minutes: 7, seconds: 5)), '07:05');
     expect(kitchenClock(const Duration(minutes: 72)), '1h 12m');
@@ -211,6 +222,30 @@ void main() {
       }
       expect(state.kitchenMode, isFalse);
       expect(find.byType(LoginScreen), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      await settle();
+    });
+
+    testWidgets('a read error is shown, not a blank screen, and clears by itself', (tester) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final settle = settler(tester);
+      await tester.runAsync(() async {
+        await sendKot();
+        await state.setKitchenMode(true);
+        await db.customStatement('DROP TABLE kot_line_status');
+      });
+      await tester.pumpWidget(MarwarApp(state: state));
+      await settle();
+      expect(find.byKey(const Key('kds_load_error')), findsOneWidget);
+
+      await tester.runAsync(() => db.createMigrator().createTable(db.kotLineStatus));
+      await tester.pump(const Duration(seconds: 3)); // the next retry
+      await settle();
+      expect(find.byKey(const Key('kds_load_error')), findsNothing);
+      expect(find.byKey(const Key('kds_ticket_1')), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox());
       await settle();

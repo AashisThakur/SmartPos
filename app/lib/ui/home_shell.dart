@@ -67,7 +67,8 @@ class _HomeShellState extends State<HomeShell> {
       _sync?.removeListener(_onSync);
       _sync = sync..addListener(_onSync);
     }
-    _readySub ??= context.app.kitchen.watchReady().listen(_onFoodReady);
+    // a read error only means no food-ready messages; the kitchen screen shows it
+    _readySub ??= context.app.kitchen.watchReady().listen(_onFoodReady, onError: (Object e) => debugPrint('Food ready: $e'));
   }
 
   /// Food the kitchen marked ready: tell the waiter, unless they are looking

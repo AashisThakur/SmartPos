@@ -70,7 +70,7 @@ Legend: ✅ done · 🟡 partly done · ⏳ to do
 | ✅ | Printing from the browser counter: straight to Epson network printers (ePOS, tested on a real Epson TM), or through the print window with Hindi and ₹; test print; a failed KOT print is always shown with Retry |
 | ✅ | Online orders demo: test Zomato and Swiggy orders and a WhatsApp ordering phone (`/online-demo.html`); the counter accepts, prints the KOT, marks ready and picked up; WhatsApp customers hear back at each step; an owner WhatsApp agent answers sales questions. Claude answers when `ANTHROPIC_API_KEY` is set. Costs and challenges in [ONLINE_ORDERS.md](ONLINE_ORDERS.md) |
 | ✅ | Kitchen display: KOTs from every counter on a kitchen tablet, TV or browser, with a running timer that turns amber, then red; tap a dish when it is cooked or Ready for the whole ticket; recall; a station shows only its categories; the counter gets a "food ready" message, a Ready chip on the table and Served on the order; finishing a Zomato, Swiggy or WhatsApp order marks it ready for the customer. Kitchen mode needs no sign-in; a manager PIN leaves it |
-| ✅ | Tests: 67 app, 78 server, plus an end-to-end test |
+| ✅ | Tests: 69 app, 78 server, plus an end-to-end test |
 | 🟡 | Windows build exists in the code but was never built or tested |
 
 ### The flow that works today

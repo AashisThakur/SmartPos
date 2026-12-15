@@ -47,6 +47,8 @@ class _KitchenBoardState extends State<KitchenBoard> {
   Timer? _poll;
   StreamSubscription<List<KitchenTicket>>? _sub;
   List<KitchenTicket>? _tickets;
+  /// Why the tickets could not be read; shown instead of a blank screen.
+  Object? _error;
   final _seen = <String>{};
   final _busy = <String>{};
 
@@ -54,13 +56,14 @@ class _KitchenBoardState extends State<KitchenBoard> {
   void initState() {
     super.initState();
     final app = AppScope.read(context);
-    _sub = app.kitchen.watch().listen(_onTickets);
+    _listen(app);
     // the timers on the tickets
     _clock = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) setState(() {});
     });
     // tickets from the other counters: faster than the 10-second sync
     _poll = Timer.periodic(const Duration(seconds: 3), (_) {
+      if (_error != null) _listen(app); // try again
       if (!app.sync.busy) app.sync.syncNow();
     });
     if (widget.kitchenMode) keepScreenOn(true);
@@ -75,6 +78,14 @@ class _KitchenBoardState extends State<KitchenBoard> {
     super.dispose();
   }
 
+  void _listen(AppState app) {
+    _sub?.cancel();
+    _sub = app.kitchen.watch().listen(_onTickets, onError: (Object e, StackTrace st) {
+      debugPrint('Kitchen tickets could not be read: $e\n$st');
+      if (mounted) setState(() => _error = e);
+    });
+  }
+
   void _onTickets(List<KitchenTicket> all) {
     if (!mounted) return;
     final cats = AppScope.read(context).kitchenCategories;
@@ -82,7 +93,10 @@ class _KitchenBoardState extends State<KitchenBoard> {
     // a new ticket beeps (not the ones already there when the screen opened)
     if (_tickets != null && waiting.any((id) => !_seen.contains(id))) beep();
     _seen.addAll(waiting);
-    setState(() => _tickets = all);
+    setState(() {
+      _tickets = all;
+      _error = null;
+    });
   }
 
   Future<void> _guard(String id, Future<void> Function() f) async {
@@ -190,8 +204,10 @@ class _KitchenBoardState extends State<KitchenBoard> {
         child: Align(alignment: Alignment.centerLeft, child: toolbar),
       ),
       Expanded(
-        child: _tickets == null
-            ? const SizedBox.shrink()
+        child: _error != null
+            ? _LoadError(error: _error!, dark: dark, onRetry: () => _listen(app))
+            : _tickets == null
+            ? const Center(child: CircularProgressIndicator())
             : waiting.isEmpty
                 ? _Empty(dark: dark)
                 : SingleChildScrollView(
@@ -458,6 +474,35 @@ class _ToolButton extends StatelessWidget {
         onPressed: onPressed,
         icon: Icon(icon, size: 18),
         label: Text(label),
+      );
+}
+
+class _LoadError extends StatelessWidget {
+  const _LoadError({required this.error, required this.dark, required this.onRetry});
+  final Object error;
+  final bool dark;
+  final VoidCallback onRetry;
+  @override
+  Widget build(BuildContext context) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const Icon(Icons.error_outline, size: 52, color: Brand.danger),
+            const SizedBox(height: 12),
+            Text(context.s.t('kds_load_error'),
+                key: const Key('kds_load_error'),
+                textAlign: TextAlign.center,
+                style: TextStyle(color: dark ? Colors.white : Brand.ink, fontSize: 16, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 6),
+            Text('$error',
+                textAlign: TextAlign.center,
+                maxLines: 4,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: dark ? const Color(0xFFB9AA9A) : Brand.muted, fontSize: 12.5)),
+            const SizedBox(height: 14),
+            FilledButton.icon(onPressed: onRetry, icon: const Icon(Icons.refresh), label: Text(context.s.t('retry'))),
+          ]),
+        ),
       );
 }
 

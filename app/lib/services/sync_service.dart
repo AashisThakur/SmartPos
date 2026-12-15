@@ -52,7 +52,8 @@ class SyncService extends ChangeNotifier {
 
   /// Bump when the pull starts returning new entities: devices then re-pull
   /// from scratch once. 2 = running orders are shared between devices.
-  static const pullVersion = '2';
+  /// 3 = kitchen display progress (marks pulled before the update were skipped).
+  static const pullVersion = '3';
 
   bool standalone = true;
   String? serverUrl;
